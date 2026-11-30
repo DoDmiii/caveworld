@@ -7,6 +7,7 @@ import { FOG_BANKS, FOREST_ART, fogDensity } from './forest-ambience';
 import { discoverBodies, type HiddenBody } from './body-discovery';
 import { indoorGoal } from './indoor-life';
 import { bodyFoundOutcome, witnessesOf, resolveDeed, startRumor, spreadRumors, EMPTY_RUMORS, type RumorState, type DeedKind, type Observer } from './events';
+import { openEscape, steerAround } from './flee-steer';
 import { EMPTY_CARRIERS, startCarriers, stepCarriers, isCarrier, pruneCarriers, type CarrierState, type CarrierView } from './chase';
 import { EMPTY_LORE, recordLore, tribeOfVillage, LORE, type LoreState, type LoreEvent, type TribeId } from './lore';
 import { EMPTY_FEAR, addFear, addFearAmount, decayFear, fearOf, moraleBreaks, canDemandTribute, demandTribute, fearTier, TRIBUTE_REL_COST, type FearState, type FearEvent } from './fear';
@@ -2589,6 +2590,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if (e) escorts.add(e.id);
       }
       const armedFolk = this.folk.filter(o => o.combat.phase === 'ready' && o.c.state === 'free' && (this.folkMood.get(o.c.id)?.armedUntil ?? 0) > time);
+      let fleeCache: Block[] | undefined; const fleeBlocks = () => (fleeCache ??= this.obstacleBlocks());
       for (const f of this.folk) {
         if (!this.inCurrentSpace(f.c.id)) { this.folkMood.get(f.c.id)?.icon.setVisible(false); this.folkMood.get(f.c.id)?.weapon?.setVisible(false); continue; }
         if (duelIds.has(f.c.id) && f.combat.phase !== 'dead') { if (f.combat.phase !== 'downed') this.folkMood.get(f.c.id)?.weapon?.setVisible(false); continue; }
@@ -2668,7 +2670,11 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if (f.c.state === 'free' && (!isWarrior(f.t) || ((m as { broken?: number }).broken ?? 0) > time) && panicUntil > time && !stop) {
           const ax = s.x - p.x, ay = s.y - p.y, al = Math.max(1, Math.hypot(ax, ay));
           const hx = v.x - s.x, hy = v.y - s.y, far = Math.hypot(hx, hy) > v.r * 1.2;
-          const vx = far ? hx : ax / al * 100 + Math.sin(time / 300 + f.seed) * 30, vy = far ? hy : ay / al * 100 + Math.cos(time / 300 + f.seed) * 30, vl = Math.max(1, Math.hypot(vx, vy));
+          const fm = m as { escDir?: { x: number; y: number }; escAt?: number; side?: 1 | -1 };
+          if (!far && (!fm.escDir || time > (fm.escAt ?? 0))) { fm.escDir = openEscape({ x: s.x, y: s.y }, { x: p.x, y: p.y }, fleeBlocks()); fm.escAt = time + 600; }
+          const wx = far ? hx : (fm.escDir?.x ?? ax / al) * 100 + Math.sin(time / 300 + f.seed) * 20, wy = far ? hy : (fm.escDir?.y ?? ay / al) * 100 + Math.cos(time / 300 + f.seed) * 20;
+          const st = steerAround({ x: s.x, y: s.y }, { x: wx, y: wy }, fleeBlocks(), fm.side ?? (f.seed % 2 ? 1 : -1)); fm.side = st.side;
+          const vx = st.x, vy = st.y, vl = Math.max(1e-3, Math.hypot(vx, vy));
           if (d < 200) { s.setVelocity(vx / vl * 78, vy / vl * 78); f.facing = (Math.round(Math.atan2(vy, vx) / (Math.PI / 4)) + 8) % 8; s.play(`${folkTex(f)}-walk-${f.facing}`, true); }
           else { s.setVelocity(0, 0); s.anims.stop(); s.setFrame(surrenderFrameOf(f)); }
           m.icon.setText('!!').setPosition(s.x, s.y - 14).setDepth(s.y + 2000).setVisible(true); s.setDepth(s.y);
@@ -2966,11 +2972,14 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       const views = new Map<string, CarrierView>();
       for (const c of this.carriers.carriers) { const f = this.folk.find(o => o.c.id === c.id); if (f) views.set(c.id, { id: c.id, x: f.sprite.x, y: f.sprite.y, alive: f.combat.phase === 'ready', free: f.c.state === 'free', child: false }); }
       const r = stepCarriers(this.carriers, views, { x: p.x, y: p.y }, stop ? 0 : Math.min(this.game.loop.delta, 100) / 1000);
+      let cache: Block[] | undefined; const blocks = () => (cache ??= this.obstacleBlocks()); this.routeBudget = Math.max(this.routeBudget, 1);
       for (const st of r.steps) {
         const f = this.folk.find(o => o.c.id === st.id); if (!f) continue;
         const s = f.sprite;
         if (stop) { s.setVelocity(0, 0); continue; }
-        s.setVelocity(st.vx, st.vy); f.facing = (Math.round(Math.atan2(st.vy, st.vx) / (Math.PI / 4)) + 8) % 8; s.play(`${folkTex(f)}-walk-${f.facing}`, true); s.setDepth(s.y);
+        const sp = Math.hypot(st.vx, st.vy), want = this.carrierHeading(f, st, blocks(), time);
+        const vx = want.x * sp, vy = want.y * sp;
+        s.setVelocity(vx, vy); f.facing = (Math.round(Math.atan2(vy, vx) / (Math.PI / 4)) + 8) % 8; s.play(`${folkTex(f)}-walk-${f.facing}`, true); s.setDepth(s.y);
         const m = this.folkMood.get(f.c.id); if (m) { m.icon.setText('!!').setPosition(s.x, s.y - 14).setDepth(s.y + 2000).setVisible(true); m.weapon?.setVisible(false); }
       }
       for (const c of [...r.escaped, ...r.silenced]) { const f = this.folk.find(o => o.c.id === c.id); this.folkMood.get(c.id)?.icon.setVisible(false); if (f && f.combat.phase === 'ready' && f.c.state === 'free') { f.sprite.setVelocity(0, 0); f.sprite.anims.stop(); poseFolk(f); } }
@@ -2980,7 +2989,25 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       }
       if (r.silenced.length && !r.escaped.length) { this.message = 'Der Zeuge schweigt · niemand erfährt davon'; this.messageUntil = time + 2600; }
       this.carriers = pruneCarriers(r.state);
+      for (const id of this.fleeRoutes.keys()) if (!this.carriers.carriers.some(c => c.id === id && c.status === 'fleeing')) this.fleeRoutes.delete(id);
       if (r.escaped.length) this.persist();
+    }
+    fleeRoutes = new Map<string, { pts: { x: number; y: number }[]; i: number; side: 1 | -1; stuck: number; last: { x: number; y: number }; retry: number }>();
+    /** Witnesses slide along fences; when they stay stuck they search a path around the obstacle towards home. */
+    carrierHeading(f: Folk, st: { id: string; vx: number; vy: number }, blocks: Block[], time: number) {
+      const s = f.sprite, c = this.carriers.carriers.find(o => o.id === f.c.id);
+      let r = this.fleeRoutes.get(f.c.id); if (!r) { r = { pts: [], i: 0, side: f.seed % 2 ? 1 : -1, stuck: 0, last: { x: s.x, y: s.y }, retry: 0 }; this.fleeRoutes.set(f.c.id, r); }
+      const moved = Math.hypot(s.x - r.last.x, s.y - r.last.y); r.last = { x: s.x, y: s.y };
+      r.stuck = moved < 0.4 ? r.stuck + 1 : Math.max(0, r.stuck - 2);
+      if (c && r.stuck > 20 && time > r.retry && this.routeBudget > 0) {
+        this.routeBudget--; r.pts = this.raidPath({ x: s.x, y: s.y }, { x: c.homeX, y: c.homeY }, blocks); r.i = 0; r.stuck = 0; r.retry = time + 1500;
+      }
+      while (r.pts[r.i] && Math.hypot(r.pts[r.i]!.x - s.x, r.pts[r.i]!.y - s.y) < 12) r.i++;
+      const wp = r.pts[r.i];
+      // Follow the route only while the player is not close; near the player, dodging matters more.
+      const pl = this.player, close = pl && Math.hypot(pl.x - s.x, pl.y - s.y) < 120;
+      const want = wp && !close ? { x: wp.x - s.x, y: wp.y - s.y } : { x: st.vx, y: st.vy };
+      const h = steerAround({ x: s.x, y: s.y }, want, blocks, r.side); r.side = h.side; return h;
     }
     villageFear(village: number) { this.fear = decayFear(this.fear, clockOf(this.clock).day); return fearOf(this.fear, villageKey(FOLK_HOMES[village]!.name)); }
     tickRaid(time: number) {
