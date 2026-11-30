@@ -4,8 +4,8 @@ import { EMPTY_REPRO, conceive, advanceDay, PLAYER } from '@/game/reproduction';
 
 describe('children', () => {
   it('does not give Aruun children sprites from another ethnicity', () => {
-    expect(childLook({ mother: 'aruun-w0', father: 'aruun-m0', hair: 'dunkel', name: 'Tuu' })).toBeUndefined();
-    expect(childLook({ mother: 'nordic-w0', father: 'aruun-m0', hair: 'dunkel', name: 'Keno' })).toBeUndefined();
+    expect(childLook({ mother: 'aruun-w0', father: 'aruun-m0', hair: 'dunkel', name: 'Tuu' })).toBe('aruun-boy');
+    expect(childLook({ mother: 'nordic-w0', father: 'aruun-m0', hair: 'dunkel', name: 'Keno', girl: true })).toBe('aruun-girl');
   });
   it('a Nordic couple gets a blond child, the player a dark-haired one', () => {
     expect(childLook({ hair: 'blond', name: 'Keno' })).toBe('nordic-boy');

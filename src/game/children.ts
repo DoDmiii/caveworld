@@ -1,10 +1,10 @@
 /** Visible children: look selection (hair + sex) and where a child stays. Engine-free. */
 import { NAMES, type Child } from './reproduction';
 
-export type ChildLook = 'nordic-boy' | 'nordic-girl' | 'wenja-boy' | 'wenja-girl' | 'dragon-boy' | 'dragon-girl';
+export type ChildLook = 'nordic-boy' | 'nordic-girl' | 'wenja-boy' | 'wenja-girl' | 'dragon-boy' | 'dragon-girl' | 'aruun-boy' | 'aruun-girl';
 /** Blond Nordic children only have idle turns; the others also walk (8 frames per direction). */
 export const CHILD_WALKS: Record<ChildLook, boolean> = {
-  'nordic-boy': false, 'nordic-girl': false, 'wenja-boy': true, 'wenja-girl': true, 'dragon-boy': true, 'dragon-girl': true,
+  'nordic-boy': false, 'nordic-girl': false, 'wenja-boy': true, 'wenja-girl': true, 'dragon-boy': true, 'dragon-girl': true, 'aruun-boy': true, 'aruun-girl': true,
 };
 export const CHILD_WALK_FRAMES = 8;
 /** Children stay this close to a free mother and wander a little further around the village centre otherwise. */
@@ -22,10 +22,10 @@ export function isGirl(c: Pick<Child, 'name' | 'girl'>): boolean {
 }
 
 /** The hair decides the people the child looks like – a dark-haired child in a blond village gives the cuckoo away. */
-export function childLook(c: Pick<Child, 'hair' | 'name' | 'girl'> & Partial<Pick<Child, 'mother' | 'father'>>): ChildLook | undefined {
-  // Keep family records, but never borrow another ethnicity's sprites for Aruun children.
-  if (c.mother?.startsWith('aruun') || c.father?.startsWith('aruun')) return undefined;
-  const tribe = c.hair === 'blond' ? 'nordic' : c.hair === 'dunkel' ? 'wenja' : 'dragon';
+export function childLook(c: Pick<Child, 'hair' | 'name' | 'girl'> & Partial<Pick<Child, 'mother' | 'father'>>): ChildLook {
+  // Aruun blood shows (dark skin, blue eyes); the two Aruun sheets are shared by all three forest villages.
+  const tribe = c.mother?.startsWith('aruun') || c.father?.startsWith('aruun') ? 'aruun'
+    : c.hair === 'blond' ? 'nordic' : c.hair === 'dunkel' ? 'wenja' : 'dragon';
   return `${tribe}-${isGirl(c) ? 'girl' : 'boy'}`;
 }
 

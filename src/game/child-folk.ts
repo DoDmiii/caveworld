@@ -5,6 +5,8 @@ import wenjaBoy from '@/assets/children/child-wenja-boy.png.asset.json';
 import wenjaGirl from '@/assets/children/child-wenja-girl.png.asset.json';
 import dragonBoy from '@/assets/children/child-dragon-boy.png.asset.json';
 import dragonGirl from '@/assets/children/child-dragon-girl.png.asset.json';
+import aruunBoy from '@/assets/children/child-aruun-boy.png.asset.json';
+import aruunGirl from '@/assets/children/child-aruun-girl.png.asset.json';
 import { CHILD_SPEED, CHILD_WALKS, CHILD_WALK_FRAMES, NAME_RADIUS, childAnchor, childLook, type ChildLook } from './children';
 import { FOLK_HOMES, type Folk } from './nordic-folk';
 import type { Child } from './reproduction';
@@ -13,6 +15,7 @@ import type { Child } from './reproduction';
 const URLS: Record<ChildLook, string> = {
   'nordic-boy': nordicBoy.url, 'nordic-girl': nordicGirl.url, 'wenja-boy': wenjaBoy.url,
   'wenja-girl': wenjaGirl.url, 'dragon-boy': dragonBoy.url, 'dragon-girl': dragonGirl.url,
+  'aruun-boy': aruunBoy.url, 'aruun-girl': aruunGirl.url,
 };
 /** Child feet sit 7 px below the sprite centre; adults' 14 px – shift so both stand on the same line. */
 const FEET = 7;
