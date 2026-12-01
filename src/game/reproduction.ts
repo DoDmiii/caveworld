@@ -1,7 +1,10 @@
+import type { ChildFate } from './child-life';
 /** Pregnancy, birth, real vs. social fathers and cuckoo suspicion. Engine-free. */
 export type Hair = 'blond' | 'dunkel' | 'schwarz';
 export type Pregnancy = { father: string; social?: string | undefined; day: number };
-export type Child = { id: string; name: string; mother: string; father: string; social?: string | undefined; born: number; hair: Hair; girl?: boolean | undefined };
+export type Child = { id: string; name: string; mother: string; father: string; social?: string | undefined; born: number; hair: Hair; girl?: boolean | undefined;
+  /** Set once a child was struck, tied up, carried, adopted or killed (child-life.ts). */
+  fate?: ChildFate | undefined; hp?: number | undefined; x?: number | undefined; y?: number | undefined; died?: number | undefined };
 export type ReproState = { pregnant: Record<string, Pregnancy>; children: Child[]; day: number };
 export const EMPTY_REPRO: ReproState = { pregnant: {}, children: [], day: -1 };
 

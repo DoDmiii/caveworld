@@ -7,9 +7,10 @@ import dragonBoy from '@/assets/children/child-dragon-boy.png.asset.json';
 import dragonGirl from '@/assets/children/child-dragon-girl.png.asset.json';
 import aruunBoy from '@/assets/children/child-aruun-boy.png.asset.json';
 import aruunGirl from '@/assets/children/child-aruun-girl.png.asset.json';
-import { CHILD_SPEED, CHILD_WALKS, CHILD_WALK_FRAMES, NAME_RADIUS, childAnchor, childLook, type ChildLook } from './children';
+import { CHILD_SPEED, CHILD_WALKS, CHILD_WALK_FRAMES, HOME_RADIUS, NAME_RADIUS, childAnchor, childLook, type ChildLook } from './children';
 import { FOLK_HOMES, type Folk } from './nordic-folk';
 import type { Child } from './reproduction';
+import { childPose, shouldKneel, type ChildPose } from './child-life';
 
 // Atlas per look (16×16 frames, 8 columns): row 0 idle E,SE,S,SW,W,NW,N,NE; rows 1–8 walk per direction.
 const URLS: Record<ChildLook, string> = {
@@ -20,7 +21,7 @@ const URLS: Record<ChildLook, string> = {
 /** Child feet sit 7 px below the sprite centre; adults' 14 px – shift so both stand on the same line. */
 const FEET = 7;
 
-export type Kid = { c: Child; look: ChildLook; sprite: Phaser.GameObjects.Sprite; label: Phaser.GameObjects.Text; facing: number; tx: number; ty: number; next: number; until: number; seed: number };
+export type Kid = { pose?: ChildPose; c: Child; look: ChildLook; sprite: Phaser.GameObjects.Sprite; label: Phaser.GameObjects.Text; facing: number; tx: number; ty: number; next: number; until: number; seed: number };
 
 export function preloadChildren(scene: Phaser.Scene) {
   for (const [k, url] of Object.entries(URLS)) scene.load.spritesheet(`child-${k}`, url, { frameWidth: 16, frameHeight: 16 });
@@ -53,22 +54,42 @@ export function syncChildren(scene: Phaser.Scene, kids: Kid[], children: readonl
     if (keep.some(k => k.c.id === c.id)) return;
     const m = motherOf(folk, c.mother), home = FOLK_HOMES[m?.f.t.village ?? 0];
     const a = childAnchor(m?.spot, home);
-    const kid = makeKid(scene, c, a.x + ((i * 13) % 20) - 10, a.y + 12, i);
+    // Tied-up, adopted or dead children reappear where they were left.
+    const kid = c.fate && c.x !== undefined && c.y !== undefined ? makeKid(scene, c, c.x, c.y, i) : makeKid(scene, c, a.x + ((i * 13) % 20) - 10, a.y + 12, i);
     if (kid) keep.push(kid);
   });
   return keep;
 }
 
-export function tickChildren(kids: Kid[], folk: Folk[], obstacles: Phaser.Physics.Arcade.StaticGroup | undefined, time: number, dt: number, stopped: boolean, player: { x: number; y: number }) {
+export type ChildWorld = { night: boolean; indoors: (id: string) => boolean; camp: { x: number; y: number } };
+
+/** Fixed poses until the uploaded kneel/bound/sleep/death rows arrive: tilt and tint the idle frame. */
+function showPose(k: Kid, pose: ChildPose, player: { x: number; y: number }) {
+  const s = k.sprite;
+  s.setVisible(pose !== 'hidden').setAngle(0).setScale(1).clearTint().setAlpha(1);
+  if (pose === 'kneel') s.setScale(1, 0.78);
+  else if (pose === 'bound') s.setScale(1, 0.78).setTint(0xc8b898);
+  else if (pose === 'sleep') s.setAngle(90).setTint(0xb8c0d8);
+  else if (pose === 'dead') s.setAngle(90).setTint(0x9a5a50);
+  if (k.c.fate === 'carried') s.setAngle(90).setScale(1, 0.78).setTint(0xc8b898).setPosition(player.x, player.y - 12).setDepth(player.y + 1);
+}
+
+export function tickChildren(kids: Kid[], folk: Folk[], obstacles: Phaser.Physics.Arcade.StaticGroup | undefined, time: number, dt: number, stopped: boolean, player: { x: number; y: number }, world?: ChildWorld) {
   // Only the nearest child within reach shows its name, so names never stack.
   let nearest: Kid | undefined, best = NAME_RADIUS;
-  for (const k of kids) { const d = Math.hypot(player.x - k.sprite.x, player.y - (k.sprite.y - FEET)); if (d < best) { best = d; nearest = k; } }
+  for (const k of kids) { if (k.pose === 'hidden') continue; const d = Math.hypot(player.x - k.sprite.x, player.y - (k.sprite.y - FEET)); if (d < best) { best = d; nearest = k; } }
   for (const k of kids) {
     const s = k.sprite, x = s.x, y = s.y - FEET;
-    k.label.setVisible(k === nearest).setPosition(x, y - 1).setDepth(y + 3000);
-    if (stopped) { s.anims.stop(); s.setFrame(k.facing); continue; }
+    k.label.setVisible(k === nearest && k.pose !== 'hidden' && k.c.fate !== 'carried').setPosition(x, y - 1).setDepth(y + 3000);
     const m = motherOf(folk, k.c.mother), home = FOLK_HOMES[m?.f.t.village ?? 0];
-    const a = childAnchor(m?.spot, home);
+    // An orphaned child, or one whose mother was taken, drops to its knees when the player comes close.
+    if (!stopped && m && !k.c.fate && shouldKneel(k.c, { alive: m.spot.alive, free: m.spot.state !== 'other' }, false) && Math.hypot(player.x - x, player.y - y) < 40) { k.c.fate = 'kneel'; k.c.x = Math.round(x); k.c.y = Math.round(y); }
+    const pose = childPose(k.c, { night: !!world?.night, motherIndoors: !!m && !!world?.indoors(m.f.c.id), moving: time < k.until });
+    k.pose = pose;
+    if (pose !== 'walk' && pose !== 'idle') { s.anims.stop(); s.setFrame(pose === 'sleep' || pose === 'dead' ? 2 : k.facing); showPose(k, pose, player); if (k.c.fate !== 'carried') s.setDepth(s.y - FEET); continue; }
+    showPose(k, pose, player);
+    if (stopped) { s.anims.stop(); s.setFrame(k.facing); continue; }
+    const a = k.c.fate === 'camp' && world ? { x: world.camp.x, y: world.camp.y, r: HOME_RADIUS } : childAnchor(m?.spot, home);
     // Far away (mother carried off to camp, reload): appear beside her instead of crossing the map.
     if (Math.hypot(a.x - x, a.y - y) > 320) { s.setPosition(a.x + 10, a.y + 10 + FEET); k.tx = a.x + 10; k.ty = a.y + 10; continue; }
     const rnd = () => { k.seed = k.seed * 16807 % 2147483647; return k.seed / 2147483647; };

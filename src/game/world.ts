@@ -116,6 +116,7 @@ import { bedTrespass } from './bed-trespass';
 import { isWolfHunter, bareTex, wearsFur, isCold, FIRE_WARMTH_RANGE } from './wolf-fur';
 import { championFallen, assignAllyTargets, recordChampionDeath, villagesToRespawn, clearRespawn, CHAMPION_HP, CHAMPION_DAMAGE, CHAMPION_ALLY_DAMAGE, CHAMPION_NAMES, type RaidState } from './raid';
 import { interact, drop, CARRY_SPEED , canExecute } from './captives';
+import { CHILD_GRAB, canStrikeChild, dropChild, hitChild, interactChild, savedFate } from './child-life';
 import { assignPost, postSpots, canPostHere, GUARD_POST_LABEL, type GuardBook, type GuardPostId } from './guards';
 import { EMPTY_ESCAPE, loosen, isLoose, guarded, syncBound, rescueDue, sentRescue, runnerStep, RUNNER_SPEED, SCOUT_SPEED, SCOUT_SPOT, type EscapeState } from './escape';
 import { woundFrom, bleedDamage, isBleeding, limpFactor, hitstopMs } from './wounds';
@@ -1573,6 +1574,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     folkMood = new Map<string, { icon: Phaser.GameObjects.Text; next: number; dec?: BehaviorDecision | undefined; armedUntil?: number; weapon?: Phaser.GameObjects.Image }>();
     talk: TalkTarget | null = null;
     carried: Folk | undefined = undefined;
+    /** A tied-up child on the shoulders (child-life.ts); separate from adult captives. */
+    carriedKid: Kid | undefined = undefined;
     carryImg?: Phaser.GameObjects.Image;
     villageSupplies = new Map<string, Phaser.GameObjects.Image>();
     hunger = 100;
@@ -1659,7 +1662,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         tutorial: { ...this.tutorial },
         campSocial: { bonds: { ...this.campSocial.bonds }, resolved: { ...this.campSocial.resolved } },
         couples: { lure: { ...this.couples.lure }, affairs: { ...this.couples.affairs }, suspicion: { ...this.couples.suspicion }, broken: [...this.couples.broken] },
-        repro: { pregnant: { ...this.repro.pregnant }, children: [...this.repro.children], day: this.repro.day },
+        repro: { pregnant: { ...this.repro.pregnant }, children: this.repro.children.map(c => c.fate === 'carried' ? { ...c, fate: savedFate(c.fate), x: Math.round(p.x), y: Math.round(p.y + 6) } : { ...c }), day: this.repro.day },
         trustProgress: this.trustProgress,
         profiles: Object.fromEntries(Object.entries(this.profiles).map(([id, state]) => [id, { trust: state.trust, skills: { ...state.skills } }])),
         // A captive on the shoulders is saved lying bound at the player's feet.
@@ -2282,7 +2285,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       tickFolk(this.folk, this.obstacles, time, input.paused || this.dead || this.health <= 0 || this.sleeping, controlled);
       this.tickWolfFur(time);
       if (this.kids.length !== this.repro.children.length) this.kids = syncChildren(this, this.kids, this.repro.children, this.folk);
-      tickChildren(this.kids, this.folk, this.obstacles, time, delta, input.paused || this.dead || this.health <= 0 || this.sleeping, p);
+      tickChildren(this.kids, this.folk, this.obstacles, time, delta, input.paused || this.dead || this.health <= 0 || this.sleeping, p, { night: isNight(clockOf(this.clock).minutesOfDay), indoors: id => this.indoors.has(id), camp: { x: CAMP.x, y: CAMP.y + 40 } });
       this.tickIlvar(time, input.paused || this.dead || this.health <= 0);
       this.tickEscapes(time, delta, input.paused || this.dead || this.health <= 0);
       const blocks: Block[] = (this.obstacles?.getChildren() ?? []).flatMap(o => {
@@ -2468,8 +2471,22 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         const house = NORDIC_HOUSES.find(h => Math.hypot(p.x-h.x,p.y-h.y-38)<28);
         const fireHouse = this.fireHouseNear(p);
         const hutDoor = this.openHutAt(p.x, p.y);
-        const captive = this.carried ? undefined : this.folk.find(f=>(f.c.state==='surrender'||f.c.state==='bound')&&Math.hypot(p.x-f.sprite.x,p.y-f.sprite.y)<30);
-        if(this.carried){
+        const kidNear = this.carried || this.carriedKid ? undefined : this.kids.find(k => (k.c.fate === 'kneel' || k.c.fate === 'bound') && Math.hypot(p.x - k.sprite.x, p.y - k.sprite.y + 7) < CHILD_GRAB);
+        const captive = this.carried || this.carriedKid || kidNear ? undefined : this.folk.find(f=>(f.c.state==='surrender'||f.c.state==='bound')&&Math.hypot(p.x-f.sprite.x,p.y-f.sprite.y)<30);
+        if(this.carriedKid){
+          const k=this.carriedKid,inCamp=Math.hypot(p.x-CAMP.x,p.y-CAMP.y-50)<130;
+          k.c.fate=dropChild(k.c,inCamp);k.c.x=Math.round(p.x);k.c.y=Math.round(p.y+6);k.sprite.setPosition(p.x,p.y+13);this.carriedKid=undefined;
+          this.message=inCamp?`${k.c.name} ist jetzt Teil des Stammes`:`${k.c.name} abgesetzt · [E] wieder aufheben`;this.persist();
+        }
+        else if(kidNear){
+          const was=kidNear.c.fate;kidNear.c.fate=interactChild(kidNear.c,false);
+          if(was==='kneel')this.message=`${kidNear.c.name} gefesselt · [E] auf die Schultern nehmen`;
+          else{this.carriedKid=kidNear;this.message=`${kidNear.c.name} auf den Schultern · bring es ins Höhlenlager`;}
+          const mom=this.folk.find(f=>f.c.id===kidNear.c.mother);
+          if(mom)this.witnessDeed({t:{village:mom.t.village},c:{id:kidNear.c.id},sprite:{x:kidNear.sprite.x,y:kidNear.sprite.y}},'capture');
+          this.persist();
+        }
+        else if(this.carried){
           const f=this.carried;const inCamp=Math.hypot(p.x-CAMP.x,p.y-CAMP.y-50)<130;
           f.c=drop(f.c,p.x,p.y+6,inCamp);this.carried=undefined;this.carryImg?.setVisible(false);poseFolk(f);
           this.message=inCamp?'Im Lager abgesetzt · Optionsrad: Aufnehmen, Freilassen oder Hinrichten':'Gefangene abgesetzt · [E] wieder aufheben';
@@ -3413,6 +3430,21 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
           else{f.sprite.setTint(0xff6b4a);this.time.delayedCall(140,()=>{f.sprite.clearTint();if(isChampion(f.t))f.sprite.setTint(0xffe6c0);});this.message=isChampion(f.t)?`Treffer! ${CHAMPION_NAMES[f.t.village]} brüllt vor Wut`:'Treffer! Das Dorf greift an!';}
           this.messageUntil=time+2000;
           if(f.combat.phase!=='dead')this.witnessDeed(f,'attack');
+        }
+        // Children are fragile: a hit makes them kneel, a second usually kills them.
+        if (!this.hut) for (const k of this.kids) {
+          if (!canStrikeChild(k.pose ?? 'idle', k.c)) continue;
+          const kx = k.sprite.x, ky = k.sprite.y - 7, ddx = kx - p.x, ddy = ky - p.y, d = Math.hypot(ddx, ddy);
+          if (d > reach || (ddx * fx + ddy * fy) / Math.max(0.1, d) < 0.3) continue;
+          struck = true;
+          const r = hitChild(k.c, (hw === 'wedge' ? 24 : hw === 'spear' ? 22 : hw === 'axe' ? 18 : this.clubNow() ? 16 : 10) * armorDamage(this.armorNow()));
+          k.c.hp = r.hp; k.c.fate = r.fate; k.c.x = Math.round(kx); k.c.y = Math.round(ky);
+          this.bleed(kx, ky, fx, fy, r.died ? 18 : 8);
+          const mom = this.folk.find(f => f.c.id === k.c.mother);
+          const victim = { t: { village: mom?.t.village ?? 0 }, c: { id: k.c.id }, sprite: { x: kx, y: ky } };
+          if (r.died) { k.c.died = this.clock; this.message = `${k.c.name} ist tot`; if (mom) this.witnessDeed(victim, 'kill', 'kill'); }
+          else { this.message = `${k.c.name} sinkt weinend auf die Knie · [E] fesseln`; if (mom) this.witnessDeed(victim, 'attack'); }
+          this.messageUntil = time + 2200; this.persist();
         }
         if (struck) this.sfx(hitSound(hw, this.clubNow()));
         if (!this.hut) this.chop(time, fx, fy);
