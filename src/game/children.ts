@@ -1,12 +1,31 @@
 /** Visible children: look selection (hair + sex) and where a child stays. Engine-free. */
 import { NAMES, type Child } from './reproduction';
 
-export type ChildLook = 'nordic-boy' | 'nordic-girl' | 'wenja-boy' | 'wenja-girl' | 'dragon-boy' | 'dragon-girl' | 'aruun-boy' | 'aruun-girl';
-/** Blond Nordic children only have idle turns; the others also walk (8 frames per direction). */
+export type ChildLook = 'nordic-boy' | 'nordic-girl' | 'wenja-boy' | 'wenja-girl' | 'dragon-boy' | 'dragon-girl' | 'dragon-girl-2' | 'aruun-boy' | 'aruun-girl' | 'oshkora-boy' | 'oshkora-girl';
+/** The old Nordic boy has idle turns only; every other uploaded look also walks. */
 export const CHILD_WALKS: Record<ChildLook, boolean> = {
-  'nordic-boy': false, 'nordic-girl': false, 'wenja-boy': true, 'wenja-girl': true, 'dragon-boy': true, 'dragon-girl': true, 'aruun-boy': true, 'aruun-girl': true,
+  'nordic-boy': false, 'nordic-girl': true, 'wenja-boy': true, 'wenja-girl': true,
+  'dragon-boy': true, 'dragon-girl': true, 'dragon-girl-2': true,
+  'aruun-boy': true, 'aruun-girl': true, 'oshkora-boy': true, 'oshkora-girl': true,
+};
+/** New sheets preserve their 16/20/24/32px source frames centred on a 32px canvas. */
+export const CHILD_FRAMES: Record<ChildLook, number> = {
+  'nordic-boy': 16, 'nordic-girl': 32, 'wenja-boy': 16, 'wenja-girl': 16,
+  'dragon-boy': 32, 'dragon-girl': 32, 'dragon-girl-2': 32,
+  'aruun-boy': 32, 'aruun-girl': 32, 'oshkora-boy': 32, 'oshkora-girl': 32,
+};
+export const CHILD_DEATHS: Record<ChildLook, boolean> = {
+  'nordic-boy': false, 'nordic-girl': true, 'wenja-boy': false, 'wenja-girl': false,
+  'dragon-boy': true, 'dragon-girl': true, 'dragon-girl-2': true,
+  'aruun-boy': true, 'aruun-girl': true, 'oshkora-boy': true, 'oshkora-girl': true,
 };
 export const CHILD_WALK_FRAMES = 8;
+/** Atlas: idle row, eight walking rows, then eight rows of seven death frames in eight slots. */
+export const CHILD_DEATH_START = 72;
+export const CHILD_DEATH_FRAMES = 7;
+export const CHILD_DEATH_STRIDE = 8;
+export const childDeathFrame = (facing: number, frame = CHILD_DEATH_FRAMES - 1) =>
+  CHILD_DEATH_START + (((Math.round(facing) % 8) + 8) % 8) * CHILD_DEATH_STRIDE + frame;
 /** Children stay this close to a free mother and wander a little further around the village centre otherwise. */
 export const FOLLOW_RADIUS = 34;
 export const HOME_RADIUS = 60;
@@ -21,12 +40,16 @@ export function isGirl(c: Pick<Child, 'name' | 'girl'>): boolean {
   return false;
 }
 
-/** The hair decides the people the child looks like – a dark-haired child in a blond village gives the cuckoo away. */
+/** Parentage decides the visible people; a dark-haired child in a blond village can still give the cuckoo away. */
 export function childLook(c: Pick<Child, 'hair' | 'name' | 'girl'> & Partial<Pick<Child, 'mother' | 'father'>>): ChildLook {
-  // Aruun blood shows (dark skin, blue eyes); the two Aruun sheets are shared by all three forest villages.
+  const girl = isGirl(c);
+  // Aruun and Oshkora blood shows in skin, eyes and clothing; sheets are shared by their villages.
   const tribe = c.mother?.startsWith('aruun') || c.father?.startsWith('aruun') ? 'aruun'
+    : c.mother?.startsWith('desert') || c.father?.startsWith('desert') ? 'oshkora'
     : c.hair === 'blond' ? 'nordic' : c.hair === 'dunkel' ? 'wenja' : 'dragon';
-  return `${tribe}-${isGirl(c) ? 'girl' : 'boy'}`;
+  // Mei-Ra's second uploaded girl look is stable for all of her daughters.
+  if (tribe === 'dragon' && girl && c.mother === 'dragon-w1') return 'dragon-girl-2';
+  return `${tribe}-${girl ? 'girl' : 'boy'}`;
 }
 
 export type MotherSpot = { x: number; y: number; state: 'free' | 'camp' | 'other'; alive: boolean };

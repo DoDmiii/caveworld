@@ -7,6 +7,12 @@ describe('children', () => {
     expect(childLook({ mother: 'aruun-w0', father: 'aruun-m0', hair: 'dunkel', name: 'Tuu' })).toBe('aruun-boy');
     expect(childLook({ mother: 'nordic-w0', father: 'aruun-m0', hair: 'dunkel', name: 'Keno', girl: true })).toBe('aruun-girl');
   });
+  it('gives Oshkora children their own looks and Mei-Ras daughters the second dragon look', () => {
+    expect(childLook({ mother: 'desert-w0', father: 'desert-m0', hair: 'dunkel', name: 'Haddar' })).toBe('oshkora-boy');
+    expect(childLook({ mother: 'desert-w1', father: 'desert-m2', hair: 'dunkel', name: 'Nuzza', girl: true })).toBe('oshkora-girl');
+    expect(childLook({ mother: 'dragon-w1', father: 'dragon-m1', hair: 'schwarz', name: 'Lin', girl: true })).toBe('dragon-girl-2');
+    expect(childLook({ mother: 'dragon-w0', father: 'dragon-m2', hair: 'schwarz', name: 'Lin', girl: true })).toBe('dragon-girl');
+  });
   it('a Nordic couple gets a blond child, the player a dark-haired one', () => {
     expect(childLook({ hair: 'blond', name: 'Keno' })).toBe('nordic-boy');
     expect(childLook({ hair: 'dunkel', name: 'Alva' })).toBe('wenja-girl');
@@ -16,6 +22,12 @@ describe('children', () => {
     expect(isGirl({ name: 'Sigra' })).toBe(true);
     expect(isGirl({ name: 'Hu' })).toBe(false);
     expect(isGirl({ name: 'Hu', girl: true })).toBe(true);
+  });
+  it('an Oshkora birth uses the desert name list and look', () => {
+    const s = { ...conceive(EMPTY_REPRO, 'desert-w0', 'desert-m0', 'desert-m0', 1, 0), day: 1 };
+    const child = advanceDay(s, 4, {}, () => 1).state.children[0];
+    expect(child?.name).toBe('Haddar');
+    expect(child && childLook(child)).toBe('oshkora-boy');
   });
   it('the second child born in a tribe is a girl', () => {
     let s = { ...conceive(EMPTY_REPRO, 'nordic-w1', PLAYER, undefined, 1, 0), day: 1 };

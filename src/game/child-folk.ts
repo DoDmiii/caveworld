@@ -5,26 +5,30 @@ import wenjaBoy from '@/assets/children/child-wenja-boy.png.asset.json';
 import wenjaGirl from '@/assets/children/child-wenja-girl.png.asset.json';
 import dragonBoy from '@/assets/children/child-dragon-boy.png.asset.json';
 import dragonGirl from '@/assets/children/child-dragon-girl.png.asset.json';
+import dragonGirl2 from '@/assets/children/child-dragon-girl-2.png.asset.json';
 import aruunBoy from '@/assets/children/child-aruun-boy.png.asset.json';
 import aruunGirl from '@/assets/children/child-aruun-girl.png.asset.json';
-import { CHILD_SPEED, CHILD_WALKS, CHILD_WALK_FRAMES, HOME_RADIUS, NAME_RADIUS, childAnchor, childLook, type ChildLook } from './children';
+import oshkoraBoy from '@/assets/children/child-oshkora-boy.png.asset.json';
+import oshkoraGirl from '@/assets/children/child-oshkora-girl.png.asset.json';
+import { CHILD_SPEED, CHILD_WALKS, CHILD_WALK_FRAMES, CHILD_FRAMES, CHILD_DEATHS, CHILD_DEATH_FRAMES, HOME_RADIUS, NAME_RADIUS, childAnchor, childDeathFrame, childLook, type ChildLook } from './children';
 import { FOLK_HOMES, type Folk } from './nordic-folk';
 import type { Child } from './reproduction';
 import { childPose, shouldKneel, type ChildPose } from './child-life';
 
-// Atlas per look (16×16 frames, 8 columns): row 0 idle E,SE,S,SW,W,NW,N,NE; rows 1–8 walk per direction.
+// Every atlas starts with idle E,SE,S,SW,W,NW,N,NE, followed by eight walking rows.
 const URLS: Record<ChildLook, string> = {
   'nordic-boy': nordicBoy.url, 'nordic-girl': nordicGirl.url, 'wenja-boy': wenjaBoy.url,
   'wenja-girl': wenjaGirl.url, 'dragon-boy': dragonBoy.url, 'dragon-girl': dragonGirl.url,
-  'aruun-boy': aruunBoy.url, 'aruun-girl': aruunGirl.url,
+  'dragon-girl-2': dragonGirl2.url, 'aruun-boy': aruunBoy.url, 'aruun-girl': aruunGirl.url,
+  'oshkora-boy': oshkoraBoy.url, 'oshkora-girl': oshkoraGirl.url,
 };
 /** Child feet sit 7 px below the sprite centre; adults' 14 px – shift so both stand on the same line. */
 const FEET = 7;
 
-export type Kid = { pose?: ChildPose; c: Child; look: ChildLook; sprite: Phaser.GameObjects.Sprite; label: Phaser.GameObjects.Text; facing: number; tx: number; ty: number; next: number; until: number; seed: number };
+export type Kid = { pose?: ChildPose; shownPose?: ChildPose; c: Child; look: ChildLook; sprite: Phaser.GameObjects.Sprite; label: Phaser.GameObjects.Text; facing: number; tx: number; ty: number; next: number; until: number; seed: number };
 
 export function preloadChildren(scene: Phaser.Scene) {
-  for (const [k, url] of Object.entries(URLS)) scene.load.spritesheet(`child-${k}`, url, { frameWidth: 16, frameHeight: 16 });
+  for (const k of Object.keys(URLS) as ChildLook[]) scene.load.spritesheet(`child-${k}`, URLS[k], { frameWidth: CHILD_FRAMES[k], frameHeight: CHILD_FRAMES[k] });
 }
 
 function makeKid(scene: Phaser.Scene, c: Child, x: number, y: number, i: number): Kid | undefined {
@@ -63,15 +67,22 @@ export function syncChildren(scene: Phaser.Scene, kids: Kid[], children: readonl
 
 export type ChildWorld = { night: boolean; indoors: (id: string) => boolean; camp: { x: number; y: number } };
 
-/** Fixed poses until the uploaded kneel/bound/sleep/death rows arrive: tilt and tint the idle frame. */
+/** Uploaded death rows play for real; missing kneel/bound/sleep rows keep the restrained pose fallback. */
 function showPose(k: Kid, pose: ChildPose, player: { x: number; y: number }) {
   const s = k.sprite;
   s.setVisible(pose !== 'hidden').setAngle(0).setScale(1).clearTint().setAlpha(1);
   if (pose === 'kneel') s.setScale(1, 0.78);
   else if (pose === 'bound') s.setScale(1, 0.78).setTint(0xc8b898);
   else if (pose === 'sleep') s.setAngle(90).setTint(0xb8c0d8);
-  else if (pose === 'dead') s.setAngle(90).setTint(0x9a5a50);
+  else if (pose === 'dead' && !CHILD_DEATHS[k.look]) s.setAngle(90).setTint(0x9a5a50);
   if (k.c.fate === 'carried') s.setAngle(90).setScale(1, 0.78).setTint(0xc8b898).setPosition(player.x, player.y - 12).setDepth(player.y + 1);
+}
+
+function showDeath(k: Kid, replay: boolean, stopped: boolean) {
+  const s = k.sprite, tex = `child-${k.look}`, key = `${tex}-death-${k.facing}`;
+  if (!s.scene.anims.exists(key)) s.scene.anims.create({ key, frames: s.scene.anims.generateFrameNumbers(tex, { start: childDeathFrame(k.facing, 0), end: childDeathFrame(k.facing, CHILD_DEATH_FRAMES - 1) }), frameRate: 10, repeat: 0 });
+  if (replay && !stopped) s.play(key);
+  else if (!s.anims.isPlaying || stopped) { s.anims.stop(); s.setFrame(childDeathFrame(k.facing)); }
 }
 
 export function tickChildren(kids: Kid[], folk: Folk[], obstacles: Phaser.Physics.Arcade.StaticGroup | undefined, time: number, dt: number, stopped: boolean, player: { x: number; y: number }, world?: ChildWorld) {
@@ -85,8 +96,15 @@ export function tickChildren(kids: Kid[], folk: Folk[], obstacles: Phaser.Physic
     // An orphaned child, or one whose mother was taken, drops to its knees when the player comes close.
     if (!stopped && m && !k.c.fate && shouldKneel(k.c, { alive: m.spot.alive, free: m.spot.state !== 'other' }, false) && Math.hypot(player.x - x, player.y - y) < 40) { k.c.fate = 'kneel'; k.c.x = Math.round(x); k.c.y = Math.round(y); }
     const pose = childPose(k.c, { night: !!world?.night, motherIndoors: !!m && !!world?.indoors(m.f.c.id), moving: time < k.until });
-    k.pose = pose;
-    if (pose !== 'walk' && pose !== 'idle') { s.anims.stop(); s.setFrame(pose === 'sleep' || pose === 'dead' ? 2 : k.facing); showPose(k, pose, player); if (k.c.fate !== 'carried') s.setDepth(s.y - FEET); continue; }
+    const replay = k.shownPose !== pose;
+    k.pose = pose; k.shownPose = pose;
+    if (pose !== 'walk' && pose !== 'idle') {
+      showPose(k, pose, player);
+      if (pose === 'dead' && CHILD_DEATHS[k.look]) showDeath(k, replay, stopped);
+      else { s.anims.stop(); s.setFrame(pose === 'sleep' || pose === 'dead' ? 2 : k.facing); }
+      if (k.c.fate !== 'carried') s.setDepth(s.y - FEET);
+      continue;
+    }
     showPose(k, pose, player);
     if (stopped) { s.anims.stop(); s.setFrame(k.facing); continue; }
     const a = k.c.fate === 'camp' && world ? { x: world.camp.x, y: world.camp.y, r: HOME_RADIUS } : childAnchor(m?.spot, home);
