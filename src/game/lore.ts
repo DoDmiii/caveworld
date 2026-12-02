@@ -30,7 +30,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
       {
         level: 1,
         title: "Heimat und Aussehen",
-        text: "Im Herzen des Landes, unterhalb des Nordgebirges, liegt das grüne Tal. Dort leben die Wenja, seit sich jemand erinnern kann. Sie sind groß, breit gebaut und von einer Kraft, die man ihnen schon beim Gehen ansieht. Ihr Haar reicht von hellem bis dunklem Braun, ihre Haut von hell bis leicht dunkel, und viele haben helle Augen, aber nicht alle. Die Kälte macht ihnen weniger zu schaffen als anderen Völkern, doch die Gipfel des Nordens meiden auch sie.",
+        text: "Im Herzen des Landes, unterhalb des Nordgebirges, liegt das grüne Tal. Dort leben die Wenja, seit sich jemand erinnern kann. Sie sind groß, breit gebaut und von einer Kraft, die man ihnen schon beim Gehen ansieht. Ihr Haar reicht von hellem bis dunklem Braun, ihre Haut von hell bis leicht dunkel, und viele haben helle Augen, aber nicht alle. Die Kälte macht ihnen weniger zu schaffen als anderen Völkern, doch die Gipfel des Nordens meiden sie auch.",
       },
       {
         level: 2,
@@ -55,8 +55,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
     id: "nordics",
     name: "Die Nordics",
     subtitle: "Das Volk der Tundra",
-    rumor:
-      "Aus dem Norden erzählt man sich von einem weißen Land hinter dem Gebirge, wo Fremde nicht willkommen sind.",
+    rumor: "Aus dem Norden erzählt man sich von einem weißen Land hinter dem Gebirge, wo Fremde nicht willkommen sind.",
     sections: [
       {
         level: 1,
@@ -86,8 +85,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
     id: "dragon",
     name: "Die Drachenmenschen",
     subtitle: "Das Volk der Terrassen",
-    rumor:
-      "Reisende sprechen von Terrassen im fernen Nordosten, wo ein Volk einen Drachen anbetet.",
+    rumor: "Reisende sprechen von Terrassen im fernen Nordosten, wo ein Volk einen Drachen anbetet.",
     sections: [
       {
         level: 1,
