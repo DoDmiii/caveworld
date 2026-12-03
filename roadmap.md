@@ -1,6 +1,7 @@
 # Roadmap
 - [x] Schnelle Schritte: geliefertes Yamar-Erbe ergänzt; Oshkora beim Betreten ohne Gespräch auf Stufe 1, nach Neuladen erhalten. Beides live geprüft; 553 Tests grün.
-- [x] Phase 0 geplant: Terrain-Fassade und Völker-Register bei unverändertem Spielverhalten; noch nicht implementiert.
+- [x] Phase 0 geplant und freigegeben: Terrain-Fassade und Völker-Register bei unverändertem Spielverhalten.
+- [x] Phase 0 umgesetzt: engine-freie Geländeauskunft mit identischen Kollisionsrechtecken, fünf Völker und acht unveränderte Heimatnummern; Notizbuch, Bewohner, Wetter-/Statusauskunft und Trinken angebunden. Alter v1-Spielstand, reale Arcade-Flächen, Oshkora, Aruun-Seerand/Trinken, Drachenpass, Reload und Handy-Hoch-/Querformat live geprüft; 567 Tests grün.
 - [x] Kuckuckskinder: helle Haut bei Oshkora und graue statt leuchtend blauer Augen bei Aruun als Geburtsverdacht; Steckbriefe und konkrete Aufdeckungstexte. Beide Geburten mit Vorverdacht live ausgelöst, Konfrontation und Speicherstand geprüft; 552 Tests grün.
 - [x] Kinder-Atlanten: acht gelieferte Pakete ohne Skalierung gepackt; Drachen (zwei Mädchenvarianten), Oshkora, Aruun und Nordic-Mädchen mit Laufen und acht Todesrichtungen; Oshkora-Familien und zweite Drachenvariante fest zugeordnet. Alle acht neuen Looks, echter Oshkora-Laufzyklus, zweimaliger Angriff, korrekter Todes-Endframe und Neuladen live geprüft; 549 Tests grün.
 - [x] Hütten: lebendige Bewohner, Gespräche und Begleiter-Befehle innen; Bewegung, Pause, Morgenaufbruch und Gruß live geprüft. Unbeobachteter Mord blieb nach Neuladen unbekannt, bis die Mitbewohnerin das Haus betrat und die Leiche fand; kein bekanntgewordener Täter, kein Tätergerücht. 538 Tests grün.

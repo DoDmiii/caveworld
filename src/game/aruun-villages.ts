@@ -1,7 +1,8 @@
 // Aruun villages: three clearings in the fir forest beside the fishing lakes. A cult lodge backs each
 // plaza, dwelling huts ring a sacrificial altar and a fire pit, skull palisades close north and south and
 // skull totems flank the gate. Engine-free except for asset URLs.
-import { OSHKORA_HOME } from './biomes';
+import { OSHKORA_HOME, ARUUN_VILLAGES } from './biomes';
+export { ARUUN_VILLAGES } from './biomes';
 import type { Piece } from './camp';
 import h0 from '@/assets/aruun/aruun-hut-0.png.asset.json';
 import h1 from '@/assets/aruun/aruun-hut-1.png.asset.json';
@@ -43,12 +44,6 @@ export const ARUUN_RUINS: Record<string, string> = Object.fromEntries([
   ...[lr0, lr1, lr2].map((a, i) => [`aruun-lodge-${i}-ruin`, a.url]),
 ]);
 
-/** Village centres beside Schwarzsee, Nebelsee and Knochensee; `r` is the tree-free clearing. */
-export const ARUUN_VILLAGES = [
-  { name: 'Rabenhain', x: 2516, y: 644, r: 165 },
-  { name: 'Nebelwacht', x: 2696, y: 1410, r: 165 },
-  { name: 'Knochenufer', x: 2203, y: 1577, r: 165 },
-] as const;
 /** Fire/rebuild village index of the first Aruun village; they follow Oshkora. */
 export const ARUUN_HOME = OSHKORA_HOME + 1;
 

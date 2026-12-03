@@ -4,6 +4,14 @@ export const MAP = { x: -1024, y: -1536, w: 4096, h: 5120 } as const;
 export const START_REGION = 2048;
 export const CAMP_POS = { x: 1000, y: 640 } as const;
 
+/** Existing start-region massif edge; shared by its drawing and collision geometry. */
+export function massifEdge(x: number) {
+  const base = 440 + 55 * Math.sin(x / 150) + 30 * Math.sin(x / 57 + 2) + 18 * Math.sin(x / 23);
+  const w = Math.exp(-(((x - CAMP_POS.x) / 200) ** 2));
+  const spur = 110 * Math.exp(-(((Math.abs(x - CAMP_POS.x) - 210) / 55) ** 2));
+  return base * (1 - w) + 560 * w + spur;
+}
+
 export type Biome = 'nordics' | 'dragon' | 'wenjaWest' | 'wenjaEast' | 'dry' | 'jungle';
 
 export const BIOME_NAME: Record<Biome, string> = {
@@ -71,6 +79,12 @@ export const DRAGON_VILLAGE = { name: 'Drachenterrasse', x: 2330, y: -720, r: 20
 export const OSHKORA = { name: 'Oshkora', x: 420, y: 2980, r: 280 } as const;
 /** Fire/rebuild village index for Oshkora, after the Nordic villages and the dragon village. */
 export const OSHKORA_HOME = VILLAGES.length + 1;
+/** Stable Aruun settlement geography, independent of village artwork. */
+export const ARUUN_VILLAGES = [
+  { name: 'Rabenhain', x: 2516, y: 644, r: 165 },
+  { name: 'Nebelwacht', x: 2696, y: 1410, r: 165 },
+  { name: 'Knochenufer', x: 2203, y: 1577, r: 165 },
+] as const;
 export const dragonVillageAt = (x: number, y: number, margin = 0) =>
   Math.hypot(x - DRAGON_VILLAGE.x, y - DRAGON_VILLAGE.y) < DRAGON_VILLAGE.r + margin;
 

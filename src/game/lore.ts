@@ -1,9 +1,7 @@
 // Engine-freies Notizbuch: Hintergrundgeschichte der Stämme, die sich durch Spielen freischaltet.
 // Texte und Freischalt-Regeln stehen hier, damit sie ohne Phaser und React testbar bleiben.
-import { VILLAGES, OSHKORA_HOME } from "./biomes";
-
-export type TribeId = "wenja" | "nordics" | "dragon" | "oshkora" | "aruun";
-export const TRIBE_IDS: readonly TribeId[] = ["wenja", "nordics", "dragon", "oshkora", "aruun"];
+import { TRIBES, type TribeId } from "./tribe-registry";
+export { TRIBE_IDS, tribeOfVillage, type TribeId } from "./tribe-registry";
 
 /** 0 = nur ein Gerücht, 1 = gesehen, 2 = Kontakt gehabt, 3 = gut bekannt. */
 export type Knowledge = 0 | 1 | 2 | 3;
@@ -23,7 +21,7 @@ export type LoreTribe = {
 export const LORE: Record<TribeId, LoreTribe> = {
   wenja: {
     id: "wenja",
-    name: "Die Wenja",
+    name: TRIBES.wenja.name,
     subtitle: "Das Volk des grünen Tals",
     rumor: "",
     sections: [
@@ -59,7 +57,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
   },
   nordics: {
     id: "nordics",
-    name: "Die Nordics",
+    name: TRIBES.nordics.name,
     subtitle: "Das Volk der Tundra",
     rumor: "Aus dem Norden erzählt man sich von einem weißen Land hinter dem Gebirge, wo Fremde nicht willkommen sind.",
     sections: [
@@ -89,7 +87,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
   },
   dragon: {
     id: "dragon",
-    name: "Die Drachenmenschen",
+    name: TRIBES.dragon.name,
     subtitle: "Das Volk der Terrassen",
     rumor: "Reisende sprechen von Terrassen im fernen Nordosten, wo ein Volk einen Drachen anbetet.",
     sections: [
@@ -125,7 +123,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
   },
   oshkora: {
     id: "oshkora",
-    name: "Die Oshkora",
+    name: TRIBES.oshkora.name,
     subtitle: "Das Volk der roten Quelle",
     rumor:
       "Im Süden, wo das Land zu Sand wird, erzählt man sich von Ziegenhirten, die ihre Quelle hüten wie ein Heiligtum.",
@@ -167,7 +165,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
   },
   aruun: {
     id: "aruun",
-    name: "Die Aruun",
+    name: TRIBES.aruun.name,
     subtitle: "Das Volk der dunklen Wälder",
     rumor:
       "Östlich des großen Flusses, heißt es, verschwinden Jäger spurlos. Wer ihre Spuren findet, findet am Ufer nur Pfähle mit Schädeln.",
@@ -219,19 +217,6 @@ export const EMPTY_LORE: LoreState = {};
 export type LoreEvent = "met" | "contact" | "champion";
 /** So viele Kontakte (Gespräche, Handel, Kämpfe) machen ein Volk gut bekannt. */
 export const CONTACTS_FOR_FULL = 4;
-
-/**
- * Dorf-Index (FOLK_HOMES) -> Volk: zuerst die Nordic-Dörfer, dann die Drachenterrasse, der Oshkora-Kral
- * (OSHKORA_HOME) und danach alle Aruun-Dörfer. Die Grenzen kommen aus biomes.ts, nichts ist hart eingetragen.
- */
-export const tribeOfVillage = (village: number): Exclude<TribeId, "wenja"> =>
-  village > OSHKORA_HOME
-    ? "aruun"
-    : village === OSHKORA_HOME
-      ? "oshkora"
-      : village === VILLAGES.length
-        ? "dragon"
-        : "nordics";
 
 export function knowledgeOf(state: LoreState, tribe: TribeId): Knowledge {
   if (tribe === "wenja") return 3;

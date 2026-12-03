@@ -79,6 +79,14 @@ describe('save', () => {
     localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, savedAt: 1, game }));
     expect(loadSave()?.game).toEqual(game);
   });
+  it('Phase 0 loads version-1 village, household and lore identities without migration', () => {
+    const old = { ...game, hut: 'Nebelwacht:2', captives: [{ id: 'desert-w0', state: 'bound' as const, x: 420, y: 3000 }], lore: { oshkora: { met: 1, contact: 0 }, aruun: { met: 1, contact: 4 } } };
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, savedAt: 1, game: old }));
+    expect(loadSave()?.game).toEqual(old);
+    expect(saveGame({ game: old })).toBe(true);
+    expect(loadSave()?.v).toBe(1);
+    expect(loadSave()?.game).toEqual(old);
+  });
   it('rejects trust outside 0–100', () => {
     localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, savedAt: 1, game: { ...game, profiles: { 'nordic-m0': { trust: 101, skills: { hunt: 3, tough: 3, gather: 1, watch: 5, fire: 1 } } } } }));
     expect(loadSave()).toBeNull();
