@@ -33,8 +33,26 @@ export function hairFor(mother: string, father: string): Hair {
   if (f === 'dragon' || m === 'dragon') return 'schwarz';
   return 'blond';
 }
-export const looksForeign = (c: Pick<Child, 'mother' | 'father' | 'social'>) =>
-  !!c.social && hairFor(c.mother, c.father) !== hairFor(c.mother, c.social);
+export type ForeignTrait = 'hair' | 'skin' | 'eyes';
+type Phenotype = { hair: Hair; skin: 'hell' | 'gebräunt' | 'dunkel'; eyes: 'grau' | 'blau' | 'dunkel' };
+
+/** Visible inherited traits; Wenja player blood stays recognisable in every village. */
+function phenotypeFor(mother: string, father: string): Phenotype {
+  const tribes = new Set([tribeOf(mother), tribeOf(father)]);
+  return {
+    hair: hairFor(mother, father),
+    skin: tribes.has('wenja') ? 'hell' : tribes.has('aruun') || tribes.has('oshkora') ? 'dunkel' : tribes.has('dragon') ? 'gebräunt' : 'hell',
+    eyes: tribes.has('wenja') ? 'grau' : tribes.has('aruun') ? 'blau' : 'dunkel',
+  };
+}
+
+/** Hair reveals Nordic affairs; pale skin and grey eyes reveal Wenja blood in Oshkora and Aruun. */
+export function foreignTraits(c: Pick<Child, 'mother' | 'father' | 'social'>): ForeignTrait[] {
+  if (!c.social) return [];
+  const actual = phenotypeFor(c.mother, c.father), expected = phenotypeFor(c.mother, c.social);
+  return (['hair', 'skin', 'eyes'] as const).filter(trait => actual[trait] !== expected[trait]);
+}
+export const looksForeign = (c: Pick<Child, 'mother' | 'father' | 'social'>) => foreignTraits(c).length > 0;
 
 /** A completed moment may start a pregnancy; never twice at once. */
 export function conceive(s: ReproState, woman: string, father: string, social: string | undefined, day: number, roll: number, chance = CONCEIVE_CHANCE): ReproState {
@@ -76,6 +94,19 @@ export function birthSuspicion(b: Birth, suspicion: number): { suspicion: number
 }
 
 const HAIR_TEXT: Record<Hair, string> = { blond: 'hellblondem Flaum', dunkel: 'dunklen Locken', schwarz: 'schwarzem Haar' };
+/** Profile wording names the concrete clue instead of reducing every affair to hair colour. */
+export function childAppearanceText(c: Pick<Child, 'mother' | 'father' | 'social' | 'hair'>): string {
+  const traits = foreignTraits(c), mother = tribeOf(c.mother), father = tribeOf(c.father);
+  if (mother === 'oshkora' && father === 'wenja' && traits.includes('skin')) return `auffällig heller Haut und ${HAIR_TEXT[c.hair]}`;
+  if (mother === 'aruun' && father === 'wenja' && traits.includes('eyes')) return `fremden, grauen Augen und ${HAIR_TEXT[c.hair]}`;
+  return HAIR_TEXT[c.hair];
+}
+export function foreignTraitLabel(c: Pick<Child, 'mother' | 'father' | 'social'>): string {
+  const traits = foreignTraits(c), mother = tribeOf(c.mother), father = tribeOf(c.father);
+  if (mother === 'oshkora' && father === 'wenja' && traits.includes('skin')) return 'die auffällig helle Haut';
+  if (mother === 'aruun' && father === 'wenja' && traits.includes('eyes')) return 'die fremden, grauen Augen';
+  return 'das fremde Haar';
+}
 export function reproLabels(s: ReproState, id: string, day: number, nameOf: (id: string) => string): string[] {
   const out: string[] = [];
   const p = s.pregnant[id];
@@ -83,7 +114,7 @@ export function reproLabels(s: ReproState, id: string, day: number, nameOf: (id:
   for (const c of s.children) {
     const age = day - c.born, ageText = age <= 0 ? 'neugeboren' : `${age} ${age === 1 ? 'Tag' : 'Tage'} alt`;
     const mine = c.father === PLAYER;
-    if (c.mother === id) out.push(`Mutter von ${c.name} (${ageText}, mit ${HAIR_TEXT[c.hair]})${mine ? ' · dein Kind' : ''}`);
+    if (c.mother === id) out.push(`Mutter von ${c.name} (${ageText}, mit ${childAppearanceText(c)})${mine ? ' · dein Kind' : ''}`);
     else if (c.social === id) out.push(`Vater von ${c.name} (${ageText})${c.father !== id ? ' · glaubt er' : ''}`);
   }
   void nameOf;

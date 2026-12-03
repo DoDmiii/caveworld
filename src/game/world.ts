@@ -27,7 +27,7 @@ import { TERRACES, cliffPoints, heightAt, nearCliff, CLIFF_H } from './terrain';
 import { canRecruit, MAX_COMPANIONS, companionWeapon, ALLY_REACH, ALLY_STRIKE_MS, ALLY_DAMAGE, newAllyHealth, hitAlly, tickAllyHealth, allyDowned, pickVictim, type AllyHealth, type CompanionOrder, type Foe } from './companions';
 import { CompanionMovement, findCompanionPath, clearCompanionPoint, type CompanionActor, type Block } from './companion-movement';
 import { getAvailableInteractions } from './interactions';
-import { EMPTY_REPRO, conceive, advanceDay, birthSuspicion, reproLabels, PLAYER, type ReproState } from './reproduction';
+import { EMPTY_REPRO, conceive, advanceDay, birthSuspicion, foreignTraitLabel, reproLabels, PLAYER, type ReproState } from './reproduction';
 import { EMPTY_COUPLES, addLure, seductionRefusal, witnessReaction, discover, secretAffair, relationLabel, GIFT_LURE, GREET_LURE, COUPLES, womanOf, LURE_NEEDED, lureNeeded, lureGain, type CouplesState, type WitnessReaction } from './partners';
 import { ADULT_WOMEN, CLOSENESS_MS, closenessRefusal, isWillingByRelationship, closenessReluctance, closenessWitnesses, blocksSight, type ClosenessContext } from './bonding';
 import { surfaceAt, STEP_SOUND, stepAdvance, hitSound, finisherSound, distanceGain, type SoundEvent, type SoundId } from './sfx';
@@ -1321,7 +1321,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if (b.foreign && social && this.folkAlive(social)) {
           const sus = birthSuspicion(b, this.couples.suspicion[social] ?? 0);
           this.couples = { ...this.couples, suspicion: { ...this.couples.suspicion, [social]: sus.suspicion }, broken: sus.exposed && !this.couples.broken.includes(b.child.mother) ? [...this.couples.broken, b.child.mother] : this.couples.broken };
-          msg += sus.exposed ? ` · ${this.personName(social)} erkennt das fremde Haar!` : ` · ${this.personName(social)} zweifelt: „Das Kind sieht mir nicht ähnlich…“`;
+          msg += sus.exposed ? ` · ${this.personName(social)} erkennt ${foreignTraitLabel(b.child)}!` : ` · ${this.personName(social)} zweifelt: „Das Kind sieht mir nicht ähnlich…“`;
           if (sus.exposed) this.confrontPartner(social, time);
         }
         this.message = msg; this.messageUntil = time + 4000;
