@@ -3,6 +3,7 @@ import type * as Phaser from 'phaser';
 import { separation, type Pt } from './combat';
 import { companionSpeed, formationSlot, type CompanionOrder } from './companions';
 import { MAP } from './biomes';
+import { coastWalkable } from './coast';
 
 export type Block = Pt & { width: number; height: number };
 export type CompanionActor = { id: string; sprite: Phaser.Physics.Arcade.Sprite; texture: string; home: Pt; facing: number; face: (direction: number) => void; pace?: number };
@@ -12,6 +13,7 @@ const finder = new PF.AStarFinder({ allowDiagonal: true, dontCrossCorners: true 
 /** Feet-anchored actor footprint, matching the Arcade collision body. */
 export function clearCompanionPoint(p: Pt, blocks: Block[]) {
   return p.x >= MAP.x + 8 && p.x <= MAP.x + MAP.w - 8 && p.y >= MAP.y + 8 && p.y <= MAP.y + MAP.h - 16
+    && coastWalkable(p.x, p.y)
     && !blocks.some(b => p.x + 7 > b.x && p.x - 7 < b.x + b.width && p.y + 15 > b.y && p.y + 5 < b.y + b.height);
 }
 export function findCompanionPath(start: Pt, goal: Pt, blocks: Block[]): Pt[] {
@@ -25,12 +27,12 @@ export function findCompanionPath(start: Pt, goal: Pt, blocks: Block[]): Pt[] {
   // Local grid limits per-frame work, while leaving room to walk around buildings.
   const x0 = length > 800 ? MAP.x : Math.floor((Math.min(start.x, goal.x) - 128) / CELL) * CELL;
   const y0 = length > 800 ? MAP.y : Math.floor((Math.min(start.y, goal.y) - 128) / CELL) * CELL;
-  const w = length > 800 ? MAP.w / CELL : Math.ceil((Math.abs(start.x - goal.x) + 256) / CELL);
-  const h = length > 800 ? MAP.h / CELL : Math.ceil((Math.abs(start.y - goal.y) + 256) / CELL);
+  const w = length > 800 ? Math.ceil(MAP.w / CELL) : Math.ceil((Math.abs(start.x - goal.x) + 256) / CELL);
+  const h = length > 800 ? Math.ceil(MAP.h / CELL) : Math.ceil((Math.abs(start.y - goal.y) + 256) / CELL);
   const grid = new PF.Grid(w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const p = { x: x0 + x * CELL, y: y0 + y * CELL };
-    if (p.x < MAP.x + 8 || p.x > MAP.x + MAP.w - 8 || p.y < MAP.y + 8 || p.y > MAP.y + MAP.h - 16) grid.setWalkableAt(x, y, false);
+    if (p.x < MAP.x + 8 || p.x > MAP.x + MAP.w - 8 || p.y < MAP.y + 8 || p.y > MAP.y + MAP.h - 16 || !coastWalkable(p.x, p.y)) grid.setWalkableAt(x, y, false);
   }
   for (const b of blocks) {
     const left = Math.max(0, Math.floor((b.x - 7 - x0) / CELL));

@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Phase 1a Küste: Land nicht mehr rechteckig, sondern von Ozean umringt (coast.ts): Strände mit Flachwasser im Osten/Süden, Kliffküste im Norden/Nordwesten, Fjord und Golf an den Flussmündungen, Platz für die Velka im Nordwesten. Karte auf 7400×7340 vergrößert; alte Deko bleibt unverändert; Meer als Wand (Kollision), Terrain-Fassade kennt `sea`/`coast`. Cheat `tp x y`. Tests grün (573+), Texturfarben als Vorschau geprüft, im Spiel noch nicht live gesehen.
+- [ ] Phase 1b Meer: Schwimmen mit Flossen, Inseln, Velka-Biom und -Dörfer, Wellen/Schaum, Meeresgeräusche.
 - [x] Schnelle Schritte: geliefertes Yamar-Erbe ergänzt; Oshkora beim Betreten ohne Gespräch auf Stufe 1, nach Neuladen erhalten. Beides live geprüft; 553 Tests grün.
 - [x] Phase 0 geplant und freigegeben: Terrain-Fassade und Völker-Register bei unverändertem Spielverhalten.
 - [x] Phase 0 umgesetzt: engine-freie Geländeauskunft mit identischen Kollisionsrechtecken, fünf Völker und acht unveränderte Heimatnummern; Notizbuch, Bewohner, Wetter-/Statusauskunft und Trinken angebunden. Alter v1-Spielstand, reale Arcade-Flächen, Oshkora, Aruun-Seerand/Trinken, Drachenpass, Reload und Handy-Hoch-/Querformat live geprüft; 567 Tests grün.

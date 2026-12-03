@@ -17,7 +17,8 @@ import { cameraZoom } from './mobile-controls';
 import { eat, roast, FOOD, type Food, type Pantry } from './food';
 import * as Phaser from 'phaser';
 import { terrainAt, TERRAIN_BLOCKS } from './world-terrain';
-import { type Biome, massifEdge as mEdge, MAP, BIOME_COLOR, BIOME_FLORA, BIOME_NAME, biomeAt, riverX, isFord, FORDS, villageAt, VILLAGES, dragonVillageAt, OSHKORA, OSHKORA_HOME, streamDist, STREAM_HALF } from './biomes';
+import { coastColor, coastDepth, onLand } from './coast';
+import { type Biome, massifEdge as mEdge, MAP, LEGACY_MAP, BIOME_COLOR, BIOME_FLORA, BIOME_NAME, biomeAt, riverX, isFord, FORDS, villageAt, VILLAGES, dragonVillageAt, OSHKORA, OSHKORA_HOME, streamDist, STREAM_HALF } from './biomes';
 import { DRAGON_TEXTURES, DRAGON_HOUSES, DRAGON_GATE, DRAGON_PROPS, DRAGON_FIRE, DRAGON_GROUND_BOX, dragonGroundsAt, dragonPaddyAt } from './dragon';
 import { paintDragonGround, DRAGON_PROP_ART } from './dragon-render';
 import { OSHKORA_TEXTURES, OSHKORA_HOUSES, OSHKORA_FENCES, oshkoraAt, oshkoraGround } from './oshkora';
@@ -178,7 +179,7 @@ import { newTutorial, tutorialEvent, TUTORIAL_DONE, type TutorialEvent, type Tut
 import { TREE_HP, ROCK_HP, TREE_DROP, ROCK_DROP, RESOURCE_NAME, emptyStock, gain, type Resource, type Stock } from './harvest';
 
 export type CaveCommand = { op: 'paint'; id: PaintingId } | { op: 'sharpen' | 'fire' | 'shelter' };
-export type GameInput = { cheatRaid?: boolean; guardPost?: { id: string; post: GuardPostId } | null; duelChoice?: 'accept' | 'flee' | null; torch?: 'main' | 'off' | null; armor?: ArmorId | null; fly?: boolean; horn?: boolean; drumToggle?: boolean; zoomScale?: number; focus?: boolean; throwSpear?: boolean; caveCommand?: CaveCommand | null; x: number; y: number; sprint: boolean; action: number; attack: number; paused: boolean; weapon: Weapon; sleep: boolean; crouch: boolean; respawn: number; eat: Food | null; club: boolean; craft: ItemId | null; save: number; interaction?: { id: InteractionId; target: string } | null; dialogueChoice?: { target: string; dialogue: string; choice: string } | null; chestTransfer?: { kind: Storable; n: number } | null; chestToggle?: number; build?: BuildCommand | null };
+export type GameInput = { cheatRaid?: boolean; cheatTeleport?: { x: number; y: number } | null; guardPost?: { id: string; post: GuardPostId } | null; duelChoice?: 'accept' | 'flee' | null; torch?: 'main' | 'off' | null; armor?: ArmorId | null; fly?: boolean; horn?: boolean; drumToggle?: boolean; zoomScale?: number; focus?: boolean; throwSpear?: boolean; caveCommand?: CaveCommand | null; x: number; y: number; sprint: boolean; action: number; attack: number; paused: boolean; weapon: Weapon; sleep: boolean; crouch: boolean; respawn: number; eat: Food | null; club: boolean; craft: ItemId | null; save: number; interaction?: { id: InteractionId; target: string } | null; dialogueChoice?: { target: string; dialogue: string; choice: string } | null; chestTransfer?: { kind: Storable; n: number } | null; chestToggle?: number; build?: BuildCommand | null };
 export type TalkTarget = InteractionContext & { id: string; name: string; profile?: ProfileView | undefined; dialogues?: CampDialogue[] };
 export type DuelStatus = { phase: 'approach' | 'prompt' | 'gather' | 'fight' | 'done'; name: string; rules: string; cause: DuelCause; line?: string; woman?: string };
 export type CampGuard = { id: string; name: string; post: GuardPostId; label: string; away: boolean };
@@ -1128,6 +1129,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       const p = this.player; if (!p) return;
       VILLAGES.forEach((v, vi) => { const lvl = this.villageLevel.get(villageKey(v.name)) ?? 0; this.warband = scheduleRaid(this.warband, vi, lvl >= 3, this.clock, championFallen(this.raid, vi)); });
       if (input.cheatRaid) { input.cheatRaid = false; this.cheatRaid(time); }
+      if (input.cheatTeleport) { p.setPosition(input.cheatTeleport.x, input.cheatTeleport.y); input.cheatTeleport = null; }
       const before = this.warband.active; this.warband = launchDue(this.warband, this.clock);
       if (this.warband.active && this.warband.active !== before && !before) {
         this.raidRoster.clear(); this.clearRaidFx();
@@ -2037,7 +2039,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if(bt){const ctx=bt.context;const img=ctx.createImageData(bw,bh);let ns=99;const nr=()=>{ns=ns*16807%2147483647;return ns/2147483647;};
         for(let j=0;j<bh;j++){const wy=MAP.y+j*BS;const rx=riverX(wy);const ford=isFord(wy);
           for(let i=0;i<bw;i++){const wx=MAP.x+i*BS;const d=Math.abs(wx-rx);let col:readonly [number,number,number];
-            if(d<56)col=ford?[125,154,146]:d<32?[92,135,138]:[75,115,120];else if(d<72)col=[122,124,112];
+            const cd=coastDepth(wx,wy),cc=coastColor(wx,wy,nr(),cd);if(cc&&cd<0)col=cc;else if(d<56)col=ford?[125,154,146]:d<32?[92,135,138]:[75,115,120];else if(d<72)col=[122,124,112];else if(cc)col=cc;
             else{const sd=wy<400?streamDist(wx,wy):Infinity;const ad=wx>1600&&wy>250&&wy<2350?aruunRiverDist(wx,wy):Infinity,al=ad<Infinity?aruunLakeAt(wx,wy,1.08):undefined,an=al?lakeNorm(al,wx,wy):9;if(sd<STREAM_HALF)col=sd<STREAM_HALF-5?[88,132,140]:[110,140,138];else if(sd<STREAM_HALF+5)col=[128,124,110];else if(an<1)col=an<LAKE_DEEP?[34,58,66]:an<0.9?[46,78,84]:[62,92,94];else if(ad<ARUUN_RIVER_HALF)col=ad<ARUUN_RIVER_HALF-6?[44,74,82]:[60,90,92];else if(an<1.08||ad<ARUUN_RIVER_HALF+5)col=[66,62,50];else{const wh=WATERHOLES.find(h=>Math.hypot(wx-h.x,wy-h.y)<h.r+10),oc=OUTCROPS.find(o=>Math.hypot(wx-o.x,wy-o.y)<o.r*0.7);if(wh){const d=Math.hypot(wx-wh.x,wy-wh.y);col=d<wh.r-8?[70,118,138]:d<wh.r?[96,140,140]:[96,112,62];}else if(oc){col=nr()<.3?[150,96,62]:[176,116,72];}else if(oshkoraAt(wx,wy,8)&&oshkoraGround(wx,wy))col=oshkoraGround(wx,wy)!;else if(wx>2000&&aruunVillageGround(wx,wy))col=aruunVillageGround(wx,wy)!;else{const b=biomeAt(wx+(nr()-.5)*48,wy+(nr()-.5)*48);col=b==='dragon'&&(sd<90||nr()<.18)?[70,98,62]:b==='dragon'&&nr()<.12?[74,74,82]:BIOME_COLOR[b];}}}
             const n=(nr()-.5)*16,o=(j*bw+i)*4;img.data[o]=col[0]+n;img.data[o+1]=col[1]+n;img.data[o+2]=col[2]+n;img.data[o+3]=255;}}
         ctx.putImageData(img,0,0);bt.refresh();}
@@ -2104,9 +2106,16 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       for(const [i,pc] of CAMP_LAYOUT.entries()){const o=obstacle(pc.x,pc.y,pc.key,pc.bw,pc.bh);if(o&&pc.flip)o.setFlipX(true);if(o&&pc.key.startsWith('hut-'))this.houseSprites.set(`camp:${i}`,o);}
       // Outer biomes beyond the start region, density driven by each biome's flora.
       let os=7717;const orr=()=>{os=os*16807%2147483647;return os/2147483647;};
-      for(let i=0;i<1800;i++){const x=MAP.x+40+orr()*(MAP.w-80),y=MAP.y+40+orr()*(MAP.h-80);
+      for(let i=0;i<1800;i++){const x=LEGACY_MAP.x+40+orr()*(LEGACY_MAP.w-80),y=LEGACY_MAP.y+40+orr()*(LEGACY_MAP.h-80);
         if(x>-20&&x<WORLD+20&&y>-20&&y<WORLD+20)continue;if(Math.abs(x-riverX(y))<120)continue;
         if(villageAt(x,y,40)||dragonGroundsAt(x,y,30)||oshkoraAt(x,y,40)||aruunVillageAt(x,y,60)||WATERHOLES.some(h=>Math.hypot(x-h.x,y-h.y)<h.r+30)||nearCliff(x,y)||streamDist(x,y)<STREAM_HALF+16||aruunWaterAt(x,y,22))continue;const f=BIOME_FLORA[biomeAt(x,y)],r=orr();if(r<f.rocks*0.4)mineable(x,y);else if(r<f.rocks*0.4+f.trees*0.6)choppable(x,y,i%8);}
+      // New land beyond the old rectangle (coasts, north-west tundra): same density rules, never on beaches, cliffs or at sea.
+      {let es=9103;const er=()=>{es=es*16807%2147483647;return es/2147483647;};
+        for(let i=0;i<2600;i++){const x=MAP.x+40+er()*(MAP.w-80),y=MAP.y+40+er()*(MAP.h-80);
+          if(x>LEGACY_MAP.x&&x<LEGACY_MAP.x+LEGACY_MAP.w&&y>LEGACY_MAP.y&&y<LEGACY_MAP.y+LEGACY_MAP.h)continue;
+          if(!onLand(x,y,90)||Math.abs(x-riverX(y))<120||streamDist(x,y)<STREAM_HALF+16)continue;
+          const f=BIOME_FLORA[biomeAt(x,y)],r=er();if(r<f.rocks*0.4)mineable(x,y);else if(r<f.rocks*0.4+f.trees*0.6)choppable(x,y,i%8);}
+        for(const b of TERRAIN_BLOCKS.sea){const z=this.add.zone(b.x,b.y,b.w,b.h);this.physics.add.existing(z,true);this.obstacles.add(z);}}
       // Aruun fir forest: extra density east of the great river (also inside the start region), lake cores block.
       {let fs=5531;const fr=()=>{fs=fs*16807%2147483647;return fs/2147483647;};
         for(let i=0;i<900;i++){const x=1650+fr()*1410,y=300+fr()*2000;if(biomeAt(x,y)!=='wenjaEast'||Math.abs(x-riverX(y))<130||aruunWaterAt(x,y,22)||aruunVillageAt(x,y,60)||dragonGroundsAt(x,y,30))continue;
@@ -2215,7 +2224,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       // Snow animals roam only the Nordic mountains, never inside villages or near the river.
       const snowSpot = () => {
         for (let t = 0; t < 80; t++) {
-          const x = MAP.x + 120 + wr() * (MAP.w - 240), y = MAP.y + 120 + wr() * (1700);
+          const x = LEGACY_MAP.x + 120 + wr() * (LEGACY_MAP.w - 240), y = LEGACY_MAP.y + 120 + wr() * (1700);
           if (biomeAt(x, y) !== 'nordics' || villageAt(x, y, 140) || Math.abs(x - riverX(y)) < 160) continue;
           return { x, y };
         }

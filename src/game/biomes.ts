@@ -1,6 +1,9 @@
 // Engine-free world geography: map bounds, river course and biome zones.
 // The original 2048² start region keeps its coordinates; the world grows around it.
-export const MAP = { x: -1024, y: -1536, w: 4096, h: 5120 } as const;
+/** The whole world including the surrounding ocean; land and shore are defined by coast.ts. */
+export const MAP = { x: -3280, y: -2700, w: 7400, h: 7340 } as const;
+/** The pre-ocean rectangle. Its deterministic scenery keeps these bounds so existing layouts do not shift. */
+export const LEGACY_MAP = { x: -1024, y: -1536, w: 4096, h: 5120 } as const;
 export const START_REGION = 2048;
 export const CAMP_POS = { x: 1000, y: 640 } as const;
 

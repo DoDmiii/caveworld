@@ -48,6 +48,7 @@ import { InteractionWheel } from './InteractionWheel';
 import type { TalkTarget } from './world';
 import { loadSave, saveGame, clearSave, blockSaving, type UiSave } from './save';
 import { MAP, CAMP_POS, BIOME_COLOR, biomeAt, riverX, isFord, streamDist, STREAM_HALF } from './biomes';
+import { coastColor, coastDepth, BEACH_WIDTH } from './coast';
 import { STORABLES, chestTotal, type Storable } from './storage';
 import chestIcon from '@/assets/camp/storage-chest.png.asset.json';
 import jerkyIcon from '@/assets/build/jerky-icon.png.asset.json';
@@ -68,9 +69,9 @@ const STORABLE_ICON: Record<Storable, string> = { wood: resWood.url, stone: resS
 const MAP_LABELS = [['Schneegebirge der Nordics',300,-700],['Gebirge der Drachenmenschen',2450,-700],['Westliches Tal der Wenja',500,1300],['Tal der unbekannten Wenja',2450,1200],['Trockengebiet',-350,3200],['Oshkora',420,2960],['Dschungel der Afrikans',2450,3000]] as const;
 /** Paints the biome layout into a small image for the mini and world map. */
 function renderBiomeMap(){
- const S=32,w=MAP.w/S,h=MAP.h/S;const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');if(!c)return '';
+ const S=32,w=Math.ceil(MAP.w/S),h=Math.ceil(MAP.h/S);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');if(!c)return '';
  const img=c.createImageData(w,h);
- for(let j=0;j<h;j++){const y=MAP.y+j*S;const rx=riverX(y);for(let i=0;i<w;i++){const x=MAP.x+i*S;const col=Math.abs(x-rx)<64?(isFord(y)?[150,170,160]:[70,120,150]):(y<400&&streamDist(x,y)<STREAM_HALF+6?[80,125,145]:BIOME_COLOR[biomeAt(x,y)]);const o=(j*w+i)*4;img.data[o]=col[0] ?? 0;img.data[o+1]=col[1] ?? 0;img.data[o+2]=col[2] ?? 0;img.data[o+3]=255;}}
+ for(let j=0;j<h;j++){const y=MAP.y+j*S;const rx=riverX(y);for(let i=0;i<w;i++){const x=MAP.x+i*S;const cd=coastDepth(x,y),cc=cd<0||cd<BEACH_WIDTH?coastColor(x,y,0.5,cd):undefined;const col=cc&&cd<0?cc:cc&&Math.abs(x-rx)>=64?cc:Math.abs(x-rx)<64?(isFord(y)?[150,170,160]:[70,120,150]):(y<400&&streamDist(x,y)<STREAM_HALF+6?[80,125,145]:BIOME_COLOR[biomeAt(x,y)]);const o=(j*w+i)*4;img.data[o]=col[0] ?? 0;img.data[o+1]=col[1] ?? 0;img.data[o+2]=col[2] ?? 0;img.data[o+3]=255;}}
  c.putImageData(img,0,0);return cv.toDataURL();
 }
 
@@ -309,7 +310,7 @@ function CheatConsole({input}:{input:GameInput}){
  const [open,setOpen]=useState(false);const [text,setText]=useState('');const [msg,setMsg]=useState('');
  useEffect(()=>{const f=(e:KeyboardEvent)=>{if((e.target as HTMLElement|null)?.dataset?.['cheat']){e.stopImmediatePropagation();if(e.key==='Escape')setOpen(false);}};window.addEventListener('keydown',f,true);window.addEventListener('keyup',f,true);return()=>{window.removeEventListener('keydown',f,true);window.removeEventListener('keyup',f,true);};},[]);
  useEffect(()=>{const k=(e:KeyboardEvent)=>{if(e.key==='#'&&!e.repeat&&e.target===document.body){e.preventDefault();setOpen(o=>!o);}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);},[]);
- const run=()=>{const c=text.trim().toLowerCase();if(c==='fly'){input.fly=true;setMsg('Fliegen an');}else if(c==='walk'){input.fly=false;setMsg('Normal laufen');}else if(c==='raid'){input.cheatRaid=true;setMsg('Rachetrupp losgeschickt');}else setMsg('Unbekannt: fly / walk / raid');setText('');};
+ const run=()=>{const c=text.trim().toLowerCase();if(c==='fly'){input.fly=true;setMsg('Fliegen an');}else if(c==='walk'){input.fly=false;setMsg('Normal laufen');}else if(c==='raid'){input.cheatRaid=true;setMsg('Rachetrupp losgeschickt');}else if(/^tp -?\d+ -?\d+$/.test(c)){const [,a,b]=c.split(' ');input.cheatTeleport={x:Number(a),y:Number(b)};setMsg(`Teleport nach ${a} ${b}`);}else setMsg('Unbekannt: fly / walk / raid / tp x y');setText('');};
  return <div style={{position:'absolute',right:4,bottom:44,zIndex:50,display:'flex',gap:4,alignItems:'center',opacity:open?1:0.35}}>
   {open&&<form onSubmit={e=>{e.preventDefault();run();}} style={{display:'flex',gap:4,alignItems:'center'}}><span className="text-xs text-muted-foreground">{msg}</span><input autoFocus value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>e.stopPropagation()} placeholder="fly / walk / raid" className="h-7 w-28 rounded border border-border bg-background px-2 text-xs text-foreground"/></form>}
   <button type="button" aria-label="Cheat-Konsole" title="Cheat-Konsole" onClick={()=>setOpen(o=>!o)} className="h-6 w-6 rounded text-xs text-muted-foreground">⌘</button>
