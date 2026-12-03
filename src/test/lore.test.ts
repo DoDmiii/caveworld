@@ -89,6 +89,14 @@ describe("Notizbuch", () => {
     expect(view.hidden).toBe(0);
     expect(view.sections.length).toBe(LORE.oshkora.sections.length);
   });
+  it("Oshkora-Ankunft schaltet Stufe 1 ohne Gespräch frei und bleibt nach Neuladen bekannt", () => {
+    const arrival = recordLore(EMPTY_LORE, "oshkora", "met");
+    const restored = JSON.parse(JSON.stringify(arrival.state)) as typeof arrival.state;
+    expect(knowledgeOf(restored, "oshkora")).toBe(1);
+    expect(restored.oshkora?.met).toBe(1);
+    expect(restored.oshkora?.contact).toBe(0);
+    expect(knowledgeOf(restored, "aruun")).toBe(0);
+  });
   it("Oshkora: Inhalte aus der Vorlage (Ziegen, Ocker, Meute, Gastrecht, Ahnenschädel, wenige Kriegerinnen)", () => {
     const all = LORE.oshkora.sections
       .map((s) => `${s.title} ${s.text}`)

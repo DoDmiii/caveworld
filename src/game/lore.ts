@@ -42,6 +42,11 @@ export const LORE: Record<TribeId, LoreTribe> = {
         title: "Das Gesetz der Starken",
         text: "Bei den Wenja zählt nur der Stärkste, und nur er soll seine Kinder in die Welt setzen. So hart sie untereinander sind, nach außen halten sie zusammen. Zwischen den Sippen fließt oft Blut, gegen Fremde stehen sie als ein Volk.",
       },
+      {
+        level: 3,
+        title: "Das Erbe der Yamar",
+        text: "In den Steppen des Tals lebten einst die Yamar, ein riesenhaftes Kriegervolk mit einem Leben ohne Gnade, das aus Krieg und Eroberung bestand. Die Yamar sind verschwunden, doch ihr Blut nicht. Die Wenja tragen das meiste davon in sich, auch wenn der Unterschied zu den anderen Nachfahren klein ist. Nordics und Velka stammen ebenfalls von ihnen ab, und alle drei Völker erkennen einander an den Ahnenliedern und den alten Grabhügeln.",
+      },
     ],
     facts: [
       { level: 1, label: "Heimat", value: "Das zentrale grüne Tal" },
@@ -49,6 +54,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
       { level: 2, label: "Nahrung", value: "Fast nur Fleisch" },
       { level: 2, label: "Hütten", value: "Mammut- oder Tigerleder, Fell" },
       { level: 3, label: "Kultur", value: "Patriarchale Kriegerkultur" },
+      { level: 3, label: "Abstammung", value: "Größtes Erbe der Yamar" },
     ],
   },
   nordics: {
