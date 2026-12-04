@@ -26,6 +26,7 @@ import { FOLK_HOMES } from './tribe-registry';
 export { FOLK_HOMES } from './tribe-registry';
 import { ARUUN_FOLK } from './aruun-folk';
 import { DRAGON_OUTPOST_PEOPLE } from './dragon-outposts';
+import { OSHKORA_OUTPOST_PEOPLE } from './oshkora-outposts';
 import { CAMP_YARD, inCampYard, isCampDestination } from './tribe';
 import { pickWander, type WanderHome } from './wander';
 import type { Captive } from './captives';
@@ -79,11 +80,14 @@ const T = [
   { id: 'desert-m1', url: sm1.url, walk: 6, captive: true, village: 4, dx: 110, dy: 60, warrior: true },
   { id: 'desert-m2', url: sm2.url, walk: 6, captive: true, village: 4, dx: -70, dy: -50, warrior: true },
 ] as const;
-const DRAGON_URLS: Record<string, string> = { 'dragon-w0': dw0.url, 'dragon-w1': dw1.url, 'dragon-m1': dm1.url, 'dragon-m2': dm2.url, 'dragon-m3': dm3.url };
+const DRAGON_URLS = { 'dragon-w0': dw0.url, 'dragon-w1': dw1.url, 'dragon-m1': dm1.url, 'dragon-m2': dm2.url, 'dragon-m3': dm3.url };
 /** Outpost inhabitants reuse dragon atlases under their own identities. */
-const OUTPOST_FOLK = DRAGON_OUTPOST_PEOPLE.map(p => ({ id: p.id, tex: p.look, url: DRAGON_URLS[p.look]!, walk: 6 as const, captive: p.captive, village: p.village, dx: p.dx, dy: p.dy,
+const OUTPOST_FOLK = DRAGON_OUTPOST_PEOPLE.map(p => ({ id: p.id, tex: p.look, url: DRAGON_URLS[p.look], walk: 6 as const, captive: p.captive, village: p.village, dx: p.dx, dy: p.dy,
   ...(p.female ? { death: true as const } : { warrior: true as const }) }));
-export const NORDIC_FOLK = [...T, ...ARUUN_FOLK, ...OUTPOST_FOLK].map(t => ({ ...t, tex: 'tex' in t ? t.tex : t.id, x: FOLK_HOMES[t.village].x + t.dx, y: FOLK_HOMES[t.village].y + t.dy }));
+const DESERT_URLS = { 'desert-m0': sm0.url, 'desert-m1': sm1.url, 'desert-m2': sm2.url, 'desert-w0': sw0.url, 'desert-w1': sw1.url, 'desert-w3': sw3.url };
+const DESERT_OUTPOST_FOLK = OSHKORA_OUTPOST_PEOPLE.map(p => ({ id: p.id, tex: p.look, url: DESERT_URLS[p.look], walk: 6 as const, captive: p.captive, village: p.village, dx: p.dx, dy: p.dy,
+  ...(p.female ? { death: true as const } : { warrior: true as const }) }));
+export const NORDIC_FOLK = [...T, ...ARUUN_FOLK, ...OUTPOST_FOLK, ...DESERT_OUTPOST_FOLK].map(t => ({ ...t, tex: 'tex' in t ? t.tex : t.id, x: FOLK_HOMES[t.village].x + t.dx, y: FOLK_HOMES[t.village].y + t.dy }));
 export type FolkTemplate = typeof NORDIC_FOLK[number];
 export const isChampion = (t: FolkTemplate) => 'champion' in t;
 /** Men are warriors: armed, fight to the death. Women gather and panic when the village is attacked. */

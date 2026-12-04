@@ -2,6 +2,7 @@
 import { sightRange, type Blocker, type Observer } from './events';
 import { ARUUN_ADULT_WOMEN } from './aruun-people';
 import { DRAGON_OUTPOST_WOMEN } from './dragon-outposts';
+import { OSHKORA_OUTPOST_WOMEN } from './oshkora-outposts';
 
 export const CLOSENESS_MS = 3000;
 export const CLOSENESS_RANGE = 36;
@@ -14,6 +15,7 @@ export const ADULT_WOMEN = new Set([
   'desert-w0', 'desert-w1', 'desert-w2', 'desert-w3', 'desert-w4',
   ...ARUUN_ADULT_WOMEN,
   ...DRAGON_OUTPOST_WOMEN,
+  ...OSHKORA_OUTPOST_WOMEN,
 ]);
 /** Beziehung, ab der eine fremde Frau freiwillig zustimmt. */
 export const WILLING_RELATIONSHIP = 55;

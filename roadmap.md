@@ -82,3 +82,5 @@
 
 - [x] Geräusche: Schritte (Gras, Wasser, Schnee, Hütte/Höhle; Sand vorerst Gras), Faust-/Waffentreffer, Finisher, Fluss- und Regenrauschen, Menü-Klick, Geräusche-Regler
 - [ ] Eigene Sand- und Fels-Schritte, sobald der Nutzer sie liefert
+
+- [x] Oshkora-Erweiterung: Salzlagune (4 Bewohner, 4 Hütten, Salzbeete) und Hirten-Oase (2 Bewohner, Schutzhütte, Dornenpferch); alte Heimatindizes erhalten, 588 Tests bestanden, beide Hütteneingänge im Spiel geprüft; Ziegen warten auf passende Grafiken.

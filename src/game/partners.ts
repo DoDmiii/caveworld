@@ -1,6 +1,7 @@
 /** Village couples, seduction, secret affairs and jealousy. Engine-free; no rewards or offspring yet. */
 import { ARUUN_COUPLES } from './aruun-people';
 import { DRAGON_OUTPOST_COUPLES } from './dragon-outposts';
+import { OSHKORA_OUTPOST_COUPLES } from './oshkora-outposts';
 export type CouplesState = {
   /** Woman id -> seduction progress toward the player (0-100). */
   lure: Record<string, number>;
@@ -26,6 +27,7 @@ export const COUPLES: Record<string, string> = {
   'desert-w1': 'desert-m2',     // Qamra & Zarun
   ...ARUUN_COUPLES,
   ...DRAGON_OUTPOST_COUPLES,
+  ...OSHKORA_OUTPOST_COUPLES,
 };
 export const LURE_NEEDED = 40;
 export const GIFT_LURE = 20;

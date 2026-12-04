@@ -19,6 +19,7 @@ import f2 from '@/assets/oshkora/oshkora-fence-2.png.asset.json';
 import f3 from '@/assets/oshkora/oshkora-fence-3.png.asset.json';
 import { OSHKORA } from './biomes';
 import type { Piece } from './camp';
+import { oshkoraOutpostAt, oshkoraOutpostGround } from './oshkora-outposts';
 
 const HUTS = [h0, h1, h2, h3, h4, h5];
 const RUINS = [r0, r1, r2, r3, r4, r5];
@@ -87,14 +88,20 @@ export const OSHKORA_FIELDS = [
 const inRect = (x: number, y: number, r: { x: number; y: number; w: number; h: number }, m = 0) => x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m;
 /** Kraal or fields (plus margin): no wild trees, rocks or bushes grow here and wildlife turns away. */
 export function oshkoraAt(x: number, y: number, margin = 0) {
+  if (oshkoraOutpostAt(x, y, margin)) return true;
   const { half, top, bottom } = OSHKORA_BOUNDS;
   if (x >= CX - half - 20 - margin && x <= CX + half + 20 + margin && y >= CY + top - 40 - margin && y <= CY + bottom + 40 + margin) return true;
   return OSHKORA_FIELDS.some(f => inRect(x, y, f, margin));
 }
+/** Actual local settlement centre, shared by location labels and wildlife avoidance. */
+export const oshkoraSettlementAt = (x: number, y: number, margin = 0) =>
+  oshkoraOutpostAt(x, y, margin) ?? (oshkoraAt(x, y, margin) ? OSHKORA : undefined);
 
 const hash = (x: number, y: number) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) % 100; };
 /** Ground colour for kraal floor, goat pen and furrowed fields; null outside the village grounds. */
 export function oshkoraGround(x: number, y: number): readonly [number, number, number] | null {
+  const outpost = oshkoraOutpostGround(x, y);
+  if (outpost) return outpost;
   for (const f of OSHKORA_FIELDS) if (inRect(x, y, f)) {
     if (x - f.x < 4 || f.x + f.w - x < 4 || y - f.y < 4 || f.y + f.h - y < 4) return [126, 98, 64];
     const ridge = Math.floor((y - f.y) / 8) % 2 === 0;

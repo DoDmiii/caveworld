@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { OSHKORA_HOUSES, OSHKORA_FENCES, OSHKORA_BOUNDS, OSHKORA_TEXTURES, OSHKORA_FIELDS, pieceBody, oshkoraAt, oshkoraGround } from './oshkora';
-import { OSHKORA } from './biomes';
+import { OSHKORA, OSHKORA_HOME } from './biomes';
 import { FLAMMABLE_HOUSES, RUIN_TEXTURES, ruinKey } from './fire-art';
 import { thornbushes } from './desert-flora';
 import { WATERHOLES } from './desert';
@@ -27,7 +27,7 @@ describe('Oshkora kraal', () => {
   it('has eight huts with stable IDs that burn into their own ruins', () => {
     expect(OSHKORA_HOUSES).toHaveLength(8);
     expect(new Set(OSHKORA_HOUSES.map(h => h.id)).size).toBe(8);
-    const burnable = FLAMMABLE_HOUSES.filter(h => h.owner === 'desert');
+    const burnable = FLAMMABLE_HOUSES.filter(h => h.owner === 'desert' && h.village === OSHKORA_HOME);
     expect(burnable.map(h => h.id)).toEqual(OSHKORA_HOUSES.map(h => h.id));
     for (const h of burnable) { expect(OSHKORA_TEXTURES[h.key]).toBeTruthy(); expect(RUIN_TEXTURES[ruinKey(h.key)]).toBeTruthy(); }
   });

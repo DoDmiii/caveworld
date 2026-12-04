@@ -93,6 +93,11 @@ export const DRAGON_OUTPOSTS = [
   { name: 'Flussterrassen', x: 2750, y: -150, r: 150 },
   { name: 'Nebelpass', x: 2450, y: -1400, r: 110 },
 ] as const;
+/** Oshkora side settlements; their saved home indices append after the dragon outposts. */
+export const OSHKORA_OUTPOSTS = [
+  { name: 'Salzlagune', x: 600, y: 3800, r: 150 },
+  { name: 'Hirten-Oase', x: -380, y: 2620, r: 110 },
+] as const;
 export const dragonVillageAt = (x: number, y: number, margin = 0) =>
   Math.hypot(x - DRAGON_VILLAGE.x, y - DRAGON_VILLAGE.y) < DRAGON_VILLAGE.r + margin;
 

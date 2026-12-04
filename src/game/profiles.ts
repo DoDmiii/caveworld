@@ -1,6 +1,7 @@
 /** Stable biographies, separate from mutable saves and from Phaser. Bonuses are descriptive until step 2. */
 import { ARUUN_PEOPLE, aruunOrigin } from './aruun-people';
 import { DRAGON_OUTPOST_PEOPLE, outpostName } from './dragon-outposts';
+import { OSHKORA_OUTPOST_PEOPLE, oshkoraOutpostName } from './oshkora-outposts';
 export const SKILLS = ['hunt', 'tough', 'gather', 'watch', 'fire'] as const;
 export type Skill = typeof SKILLS[number];
 export type Skills = Record<Skill, number>;
@@ -134,6 +135,14 @@ export function getProfile(actorId: string): Profile | undefined {
       relations: partner ? [{ with: partner.id, note: `${outpost.female ? 'Gefährtin' : 'Gefährte'} von ${partner.name}.` }] : [] };
   }
   const dragon = DRAGON_BIOS[actorId];
+  const oshkora = OSHKORA_OUTPOST_PEOPLE.find(p => p.id === actorId);
+  if (oshkora) {
+    const [hunt, tough, gather, watch, fire] = oshkora.skills, origin = oshkoraOutpostName(oshkora.village) ?? 'Oshkora';
+    const partner = OSHKORA_OUTPOST_PEOPLE.find(p => p.id === oshkora.partner);
+    return { id: actorId, name: oshkora.name, epithet: oshkora.epithet, role: oshkora.role, origin, skills: skills(hunt, tough, gather, watch, fire), background: oshkora.background,
+      strength: { label: 'Wüstenvolk', effect: `Kennt die Wege rund um ${origin}.` }, quirk: { label: 'Vorsichtig', effect: 'Begegnet Fremden aus dem Tal mit Zurückhaltung.' },
+      relations: partner ? [{ with: partner.id, note: `${oshkora.female ? 'Gefährtin' : 'Gefährte'} von ${partner.name}.` }] : [] };
+  }
   if (dragon) return { id: actorId, ...dragon, origin: 'Drachenterrasse', strength: { label: 'Bergvolk', effect: 'Kennt die Pässe und Bäche der Drachenterrasse.' }, quirk: { label: 'Misstrauisch', effect: 'Begegnet Fremden aus dem Tal mit Vorsicht.' } };
   const desert = DESERT_BIOS[actorId];
   if (desert) return { id: actorId, ...desert, origin: 'Oshkora', strength: { label: 'Wüstenvolk', effect: 'Kennt Wasserlöcher und Schatten rund um die Ockerquelle.' }, quirk: { label: 'Vorsichtig', effect: 'Begegnet Fremden aus dem Tal mit Zurückhaltung.' } };
@@ -146,4 +155,4 @@ export function profileState(profile: Profile, saved?: ProfileState): ProfileSta
   return saved ? { trust: saved.trust, skills: { ...saved.skills } } : { trust: profile.origin === 'Deine Sippe' ? 100 : 0, skills: { ...profile.skills } };
 }
 export function trustLabel(value: number): string { return value <= 20 ? 'Feindlich' : value <= 50 ? 'Misstrauisch' : value <= 75 ? 'Geduldet' : 'Treu'; }
-export function relationName(id: string): string { return PROFILES.find(p => p.id === id)?.name ?? ARUUN_PEOPLE.find(p => p.id === id)?.name ?? DRAGON_BIOS[id]?.name ?? DRAGON_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? (id === 'tindra' ? 'Tindra' : id === 'couple' ? 'Partnerschaft' : id); }
+export function relationName(id: string): string { return PROFILES.find(p => p.id === id)?.name ?? ARUUN_PEOPLE.find(p => p.id === id)?.name ?? DRAGON_BIOS[id]?.name ?? DESERT_BIOS[id]?.name ?? DRAGON_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? OSHKORA_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? (id === 'tindra' ? 'Tindra' : id === 'couple' ? 'Partnerschaft' : id); }
