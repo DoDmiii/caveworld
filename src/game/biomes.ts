@@ -97,6 +97,8 @@ export const DRAGON_OUTPOSTS = [
 export const OSHKORA_OUTPOSTS = [
   { name: 'Salzlagune', x: 600, y: 3800, r: 150 },
   { name: 'Hirten-Oase', x: -380, y: 2620, r: 110 },
+  { name: 'Ockergrube', x: -550, y: 3600, r: 120 },
+  { name: 'Akazienrast', x: 1350, y: 2850, r: 100 },
 ] as const;
 export const dragonVillageAt = (x: number, y: number, margin = 0) =>
   Math.hypot(x - DRAGON_VILLAGE.x, y - DRAGON_VILLAGE.y) < DRAGON_VILLAGE.r + margin;

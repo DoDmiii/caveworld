@@ -21,7 +21,7 @@ describe('Phase 0 culture registry compatibility', () => {
       ['Drachenterrasse', 2330, -720, 200], ['Oshkora', 420, 2980, 280],
       ['Rabenhain', 2516, 644, 165], ['Nebelwacht', 2696, 1410, 165], ['Knochenufer', 2203, 1577, 165],
       ['Flussterrassen', 2750, -150, 150], ['Nebelpass', 2450, -1400, 110],
-      ['Salzlagune', 600, 3800, 150], ['Hirten-Oase', -380, 2620, 110],
+      ['Salzlagune', 600, 3800, 150], ['Hirten-Oase', -380, 2620, 110], ['Ockergrube', -550, 3600, 120], ['Akazienrast', 1350, 2850, 100],
     ]);
     expect(exposedHomes).toBe(FOLK_HOMES);
     expect(artVillages).toBe(ARUUN_VILLAGES);
@@ -35,12 +35,12 @@ describe('Phase 0 culture registry compatibility', () => {
     }
   });
   it('assigns existing villages once without equating culture and biome', () => {
-    expect(VILLAGE_TRIBES).toEqual(['nordics', 'nordics', 'nordics', 'dragon', 'oshkora', 'aruun', 'aruun', 'aruun', 'dragon', 'dragon', 'oshkora', 'oshkora']);
+    expect(VILLAGE_TRIBES).toEqual(['nordics', 'nordics', 'nordics', 'dragon', 'oshkora', 'aruun', 'aruun', 'aruun', 'dragon', 'dragon', 'oshkora', 'oshkora', 'oshkora', 'oshkora']);
     expect(TRIBES.wenja.biomes).toEqual(['wenjaWest', 'wenjaEast']);
     expect(TRIBES.aruun.biomes).toEqual(['wenjaEast']);
     expect(TRIBES.oshkora.biomes).toEqual(['dry']);
     for (const id of TRIBE_IDS) for (const i of TRIBES[id].villages) expect(villageTribe(i)).toBe(id);
-    expect(villageTribe(12)).toBeUndefined();
+    expect(villageTribe(14)).toBeUndefined();
     expect(villageTribe(-1)).toBeUndefined();
     expect(tribeOfVillage(7)).toBe('aruun');
     expect(tribeOfVillage(9)).toBe('dragon');

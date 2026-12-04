@@ -18,7 +18,8 @@ describe('Oshkora side settlements', () => {
     expect(SALZ_HOME).toBe(10); expect(HIRTEN_HOME).toBe(11);
     expect(FOLK_HOMES[4].name).toBe('Oshkora'); expect(FOLK_HOMES[8].name).toBe('Flussterrassen'); expect(FOLK_HOMES[9].name).toBe('Nebelpass');
     expect(FOLK_HOMES[10]).toBe(OSHKORA_OUTPOSTS[0]); expect(FOLK_HOMES[11]).toBe(OSHKORA_OUTPOSTS[1]);
-    expect(TRIBES.oshkora.villages).toEqual([4, 10, 11]);
+    expect(TRIBES.oshkora.villages).toEqual([4, 10, 11, 12, 13]);
+    expect(FOLK_HOMES[12].name).toBe('Ockergrube'); expect(FOLK_HOMES[13].name).toBe('Akazienrast');
     expect(villageTribe(10)).toBe('oshkora'); expect(villageTribe(11)).toBe('oshkora');
   });
   it('has four coastal villagers and two herders with four houses and one shelter', () => {
@@ -26,6 +27,8 @@ describe('Oshkora side settlements', () => {
     expect(OSHKORA_OUTPOST_PEOPLE.filter(p => p.village === 11)).toHaveLength(2);
     expect(OSHKORA_OUTPOST_HOUSES.filter(h => h.village === 10)).toHaveLength(4);
     expect(OSHKORA_OUTPOST_HOUSES.filter(h => h.village === 11)).toHaveLength(1);
+    expect(OSHKORA_OUTPOST_PEOPLE.filter(p => p.village === 12)).toHaveLength(3);
+    expect(OSHKORA_OUTPOST_PEOPLE.filter(p => p.village === 13)).toHaveLength(2);
   });
   it('keeps houses, doors, residents and salt beds on walkable dry land', () => {
     const spots = [...OSHKORA_OUTPOST_HOUSES.flatMap(h => [h, doorPoint(h)]), ...OSHKORA_OUTPOST_PEOPLE.map(p => ({ x: FOLK_HOMES[p.village].x + p.dx, y: FOLK_HOMES[p.village].y + p.dy })), ...SALT_BEDS.flatMap(r => [r, { x: r.x + r.w, y: r.y + r.h }])];
@@ -54,7 +57,7 @@ describe('Oshkora side settlements', () => {
     }
   });
   it('uses separate local couples and adult participation without touching old couples', () => {
-    expect(OSHKORA_OUTPOST_COUPLES).toEqual({ 'desert-w0-s': 'desert-m0-s', 'desert-w1-s': 'desert-m2-s', 'desert-w3-h': 'desert-m1-h' });
+    expect(OSHKORA_OUTPOST_COUPLES).toEqual({ 'desert-w0-s': 'desert-m0-s', 'desert-w1-s': 'desert-m2-s', 'desert-w3-h': 'desert-m1-h', 'desert-w1-o': 'desert-m2-o', 'desert-w3-a': 'desert-m1-a' });
     for (const [w, m] of Object.entries(OSHKORA_OUTPOST_COUPLES)) { expect(COUPLES[w]).toBe(m); expect(ADULT_WOMEN.has(w)).toBe(true); }
     expect(COUPLES['desert-w0']).toBe('desert-m0'); expect(COUPLES['desert-w1']).toBe('desert-m2');
   });
