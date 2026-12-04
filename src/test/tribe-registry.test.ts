@@ -15,11 +15,12 @@ describe('Phase 0 culture registry compatibility', () => {
       expect(TRIBES[id].loreId).toBe(LORE[id].id);
     }
   });
-  it('keeps all eight saved home indices and coordinates', () => {
+  it('keeps the eight saved home indices and appends the dragon outposts', () => {
     expect(FOLK_HOMES.map(v => [v.name, v.x, v.y, v.r])).toEqual([
       ['Frostheim', 250, -350, 220], ['Gipfelwacht', -560, -1050, 185], ['Eisfurt', 1150, -880, 185],
       ['Drachenterrasse', 2330, -720, 200], ['Oshkora', 420, 2980, 280],
       ['Rabenhain', 2516, 644, 165], ['Nebelwacht', 2696, 1410, 165], ['Knochenufer', 2203, 1577, 165],
+      ['Flussterrassen', 2750, -150, 150], ['Nebelpass', 2450, -1400, 110],
     ]);
     expect(exposedHomes).toBe(FOLK_HOMES);
     expect(artVillages).toBe(ARUUN_VILLAGES);
@@ -29,18 +30,19 @@ describe('Phase 0 culture registry compatibility', () => {
       const home = FOLK_HOMES[t.village];
       expect(t.x).toBe(home.x + t.dx);
       expect(t.y).toBe(home.y + t.dy);
-      expect(villageTribe(t.village)).toBe(t.village < 3 ? 'nordics' : t.village === 3 ? 'dragon' : t.village === 4 ? 'oshkora' : 'aruun');
+      expect(villageTribe(t.village)).toBe(t.village < 3 ? 'nordics' : t.village === 3 ? 'dragon' : t.village === 4 ? 'oshkora' : t.village >= 8 ? 'dragon' : 'aruun');
     }
   });
   it('assigns existing villages once without equating culture and biome', () => {
-    expect(VILLAGE_TRIBES).toEqual(['nordics', 'nordics', 'nordics', 'dragon', 'oshkora', 'aruun', 'aruun', 'aruun']);
+    expect(VILLAGE_TRIBES).toEqual(['nordics', 'nordics', 'nordics', 'dragon', 'oshkora', 'aruun', 'aruun', 'aruun', 'dragon', 'dragon']);
     expect(TRIBES.wenja.biomes).toEqual(['wenjaWest', 'wenjaEast']);
     expect(TRIBES.aruun.biomes).toEqual(['wenjaEast']);
     expect(TRIBES.oshkora.biomes).toEqual(['dry']);
     for (const id of TRIBE_IDS) for (const i of TRIBES[id].villages) expect(villageTribe(i)).toBe(id);
-    expect(villageTribe(8)).toBeUndefined();
+    expect(villageTribe(10)).toBeUndefined();
     expect(villageTribe(-1)).toBeUndefined();
-    expect(tribeOfVillage(8)).toBe('aruun');
+    expect(tribeOfVillage(7)).toBe('aruun');
+    expect(tribeOfVillage(9)).toBe('dragon');
     expect(tribeOfVillage(-1)).toBe('nordics');
   });
 });

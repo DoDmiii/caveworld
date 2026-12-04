@@ -6,6 +6,7 @@ import { VILLAGES, DRAGON_VILLAGE, OSHKORA, OSHKORA_HOME } from './biomes';
 import { OSHKORA_HOUSES, OSHKORA_RUINS } from './oshkora';
 import type { HouseOwner } from './arson';
 import { ARUUN_HOUSES, ARUUN_RUINS } from './aruun-villages';
+import { DRAGON_OUTPOST_HOUSES } from './dragon-outposts';
 import flame from '@/assets/fire/house-flame.png.asset.json';
 import smoke from '@/assets/fire/smoke-column.png.asset.json';
 import c0 from '@/assets/fire/hut-0-ruin.png.asset.json';
@@ -49,6 +50,7 @@ export const FLAMMABLE_HOUSES: FlammableHouse[] = [
   ...DRAGON_HOUSES.map(h => ({ id: h.id, key: h.key, x: h.x, y: h.y, owner: 'dragon' as const, village: VILLAGES.length, name: DRAGON_VILLAGE.name })),
   ...OSHKORA_HOUSES.map(h => ({ id: h.id, key: h.key, x: h.x, y: h.y, owner: 'desert' as const, village: OSHKORA_HOME, name: OSHKORA.name })),
   ...ARUUN_HOUSES.map(h => ({ id: h.id, key: h.key, x: h.x, y: h.y, owner: 'aruun' as const, village: h.village, name: h.name })),
+  ...DRAGON_OUTPOST_HOUSES.map(h => ({ id: h.id, key: h.key, x: h.x, y: h.y, owner: 'dragon' as const, village: h.village, name: h.name })),
 ];
 /** Point in front of the door where the player stands to light the roof or rebuild. */
 export const doorPoint = (h: { x: number; y: number }) => ({ x: h.x, y: h.y + 28 });

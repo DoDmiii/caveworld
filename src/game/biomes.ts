@@ -88,6 +88,11 @@ export const ARUUN_VILLAGES = [
   { name: 'Nebelwacht', x: 2696, y: 1410, r: 165 },
   { name: 'Knochenufer', x: 2203, y: 1577, r: 165 },
 ] as const;
+/** Dragon-people side settlements, appended after the Aruun villages: a riverside farm village at the mountain foot and a mist-pass shrine outpost. */
+export const DRAGON_OUTPOSTS = [
+  { name: 'Flussterrassen', x: 2750, y: -150, r: 150 },
+  { name: 'Nebelpass', x: 2450, y: -1400, r: 110 },
+] as const;
 export const dragonVillageAt = (x: number, y: number, margin = 0) =>
   Math.hypot(x - DRAGON_VILLAGE.x, y - DRAGON_VILLAGE.y) < DRAGON_VILLAGE.r + margin;
 

@@ -63,7 +63,7 @@ describe('arson', () => {
     const ids = FLAMMABLE_HOUSES.map(h => h.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(FLAMMABLE_HOUSES.filter(h => h.owner === 'camp')).toHaveLength(4);
-    expect(FLAMMABLE_HOUSES.filter(h => h.owner === 'dragon')).toHaveLength(8);
+    expect(FLAMMABLE_HOUSES.filter(h => h.owner === 'dragon')).toHaveLength(13);
     expect(FLAMMABLE_HOUSES.filter(h => h.owner === 'nordic').every(h => (h.village ?? -1) >= 0)).toBe(true);
   });
 });

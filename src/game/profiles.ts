@@ -1,5 +1,6 @@
 /** Stable biographies, separate from mutable saves and from Phaser. Bonuses are descriptive until step 2. */
 import { ARUUN_PEOPLE, aruunOrigin } from './aruun-people';
+import { DRAGON_OUTPOST_PEOPLE, outpostName } from './dragon-outposts';
 export const SKILLS = ['hunt', 'tough', 'gather', 'watch', 'fire'] as const;
 export type Skill = typeof SKILLS[number];
 export type Skills = Record<Skill, number>;
@@ -124,6 +125,14 @@ export function getProfile(actorId: string): Profile | undefined {
       strength: { label: 'Uferwissen', effect: aruun.strength }, quirk: { label: 'Eigenart', effect: aruun.weakness },
       relations: aruun.partner ? [{ with: aruun.partner, note: `${aruun.female ? 'Gefährtin' : 'Gefährte'} von ${ARUUN_PEOPLE.find(p => p.id === aruun.partner)?.name ?? aruun.partner}.` }] : [] };
   }
+  const outpost = DRAGON_OUTPOST_PEOPLE.find(p => p.id === actorId);
+  if (outpost) {
+    const [hunt, tough, gather, watch, fire] = outpost.skills, origin = outpostName(outpost.village) ?? 'Drachenterrasse';
+    const partner = DRAGON_OUTPOST_PEOPLE.find(p => p.id === outpost.partner);
+    return { id: actorId, name: outpost.name, epithet: outpost.epithet, role: outpost.role, origin, skills: skills(hunt, tough, gather, watch, fire), background: outpost.background,
+      strength: { label: 'Bergvolk', effect: `Kennt die Wege rund um ${origin}.` }, quirk: { label: 'Misstrauisch', effect: 'Begegnet Fremden aus dem Tal mit Vorsicht.' },
+      relations: partner ? [{ with: partner.id, note: `${outpost.female ? 'Gefährtin' : 'Gefährte'} von ${partner.name}.` }] : [] };
+  }
   const dragon = DRAGON_BIOS[actorId];
   if (dragon) return { id: actorId, ...dragon, origin: 'Drachenterrasse', strength: { label: 'Bergvolk', effect: 'Kennt die Pässe und Bäche der Drachenterrasse.' }, quirk: { label: 'Misstrauisch', effect: 'Begegnet Fremden aus dem Tal mit Vorsicht.' } };
   const desert = DESERT_BIOS[actorId];
@@ -137,4 +146,4 @@ export function profileState(profile: Profile, saved?: ProfileState): ProfileSta
   return saved ? { trust: saved.trust, skills: { ...saved.skills } } : { trust: profile.origin === 'Deine Sippe' ? 100 : 0, skills: { ...profile.skills } };
 }
 export function trustLabel(value: number): string { return value <= 20 ? 'Feindlich' : value <= 50 ? 'Misstrauisch' : value <= 75 ? 'Geduldet' : 'Treu'; }
-export function relationName(id: string): string { return PROFILES.find(p => p.id === id)?.name ?? ARUUN_PEOPLE.find(p => p.id === id)?.name ?? DRAGON_BIOS[id]?.name ?? (id === 'tindra' ? 'Tindra' : id === 'couple' ? 'Partnerschaft' : id); }
+export function relationName(id: string): string { return PROFILES.find(p => p.id === id)?.name ?? ARUUN_PEOPLE.find(p => p.id === id)?.name ?? DRAGON_BIOS[id]?.name ?? DRAGON_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? (id === 'tindra' ? 'Tindra' : id === 'couple' ? 'Partnerschaft' : id); }

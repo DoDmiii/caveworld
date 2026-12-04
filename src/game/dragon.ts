@@ -15,6 +15,7 @@ import ft1 from '@/assets/dragon/dragon-totem-1.png.asset.json';
 import { DRAGON_VILLAGE, STREAM_HALF, streamDist } from './biomes';
 import { TERRACES, heightAt, nearCliff, CLIFF_H } from './terrain';
 import type { Piece } from './camp';
+import { dragonOutpostAt } from './dragon-outposts';
 
 const HUTS = [h0, h1, h2, h3, h4, h5, h6];
 
@@ -142,7 +143,7 @@ export function dragonPaddyAt(x: number, y: number): Paddy | null {
 
 /** Area covered by the village and its fields (plus margin): no wild trees, rocks or bushes grow here. */
 export function dragonGroundsAt(x: number, y: number, margin = 0) {
-  if (Math.hypot(x - CX, y - CY) < DRAGON_VILLAGE.r + 30 + margin) return true;
+  if (Math.hypot(x - CX, y - CY) < DRAGON_VILLAGE.r + 30 + margin || dragonOutpostAt(x, y, 30 + margin)) return true;
   if (PADDY_ZONES.some(z => x >= z.x0 - margin && x <= z.x1 + margin && y >= z.y0 - 60 - margin && y <= z.y1 + margin)) return true;
   return canalDist(x, y) < CANAL_HALF + margin;
 }

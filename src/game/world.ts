@@ -22,8 +22,9 @@ import { type Biome, massifEdge as mEdge, MAP, LEGACY_MAP, BIOME_COLOR, BIOME_FL
 import { DRAGON_TEXTURES, DRAGON_HOUSES, DRAGON_GATE, DRAGON_PROPS, DRAGON_FIRE, DRAGON_GROUND_BOX, dragonGroundsAt, dragonPaddyAt } from './dragon';
 import { paintDragonGround, DRAGON_PROP_ART } from './dragon-render';
 import { OSHKORA_TEXTURES, OSHKORA_HOUSES, OSHKORA_FENCES, oshkoraAt, oshkoraGround } from './oshkora';
-import { ARUUN_HOME, ARUUN_VILLAGE_TEXTURES, ARUUN_HOUSES, ARUUN_PROPS, ARUUN_FIRES, aruunVillageAt, aruunVillageGround } from './aruun-villages';
+import { ARUUN_VILLAGE_TEXTURES, ARUUN_HOUSES, ARUUN_PROPS, ARUUN_FIRES, aruunVillageAt, aruunVillageGround } from './aruun-villages';
 import { ARUUN_RESIDENT_HUTS } from './aruun-people';
+import { DRAGON_OUTPOST_HOUSES, DRAGON_OUTPOST_PROPS, DRAGON_OUTPOST_FIRES, dragonOutpostAt } from './dragon-outposts';
 import { SLEEP_START } from './folk-animation';
 import { TERRACES, cliffPoints, heightAt, nearCliff, CLIFF_H } from './terrain';
 import { canRecruit, MAX_COMPANIONS, companionWeapon, ALLY_REACH, ALLY_STRIKE_MS, ALLY_DAMAGE, newAllyHealth, hitAlly, tickAllyHealth, allyDowned, pickVictim, type AllyHealth, type CompanionOrder, type Foe } from './companions';
@@ -2142,6 +2143,12 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       {const g=this.add.image(DRAGON_FIRE.x,DRAGON_FIRE.y+6,'glow').setDepth(DRAGON_FIRE.y-10).setBlendMode(Phaser.BlendModes.ADD);
         this.tweens.add({targets:g,alpha:{from:.35,to:.55},scale:{from:.9,to:1},duration:460,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
         {const o=obstacle(DRAGON_FIRE.x,DRAGON_FIRE.y,CAMPFIRE_SHEET.key,20,8);if(o)playCampfire(o);}}
+      // Dragon outposts: Flussterrassen and the Nebelpass shrine.
+      for(const pc of DRAGON_OUTPOST_HOUSES){const o=obstacle(pc.x,pc.y,pc.key,pc.bw,pc.bh);if(o&&pc.flip)o.setFlipX(true);if(o)this.houseSprites.set(pc.id,o);}
+      for(const pc of DRAGON_OUTPOST_PROPS){if(pc.bw===0){this.add.image(pc.x,pc.y,pc.key).setDepth(pc.y-32);continue;}const o=obstacle(pc.x,pc.y,pc.key,pc.bw,pc.bh);if(o&&pc.flip)o.setFlipX(true);}
+      for(const fp of DRAGON_OUTPOST_FIRES){const g=this.add.image(fp.x,fp.y+6,'glow').setDepth(fp.y-10).setBlendMode(Phaser.BlendModes.ADD);
+        this.tweens.add({targets:g,alpha:{from:.3,to:.5},scale:{from:.85,to:.95},duration:500,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+        const o=obstacle(fp.x,fp.y,CAMPFIRE_SHEET.key,20,8);if(o)playCampfire(o);}
       // Oshkora kraal: hut backs, thorn fences and thornbush hedges.
       for(const pc of OSHKORA_HOUSES){const o=obstacle(pc.x,pc.y,pc.key,pc.bw,pc.bh);if(o&&pc.flip)o.setFlipX(true);if(o)this.houseSprites.set(pc.id,o);}
       for(const pc of OSHKORA_FENCES){const o=obstacle(pc.x,pc.y,pc.key,pc.bw,pc.bh);if(o&&pc.flip)o.setFlipX(true);}
@@ -2342,6 +2349,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if(this.owned.includes('bandage')&&this.hunger>30&&this.health<100)this.health=Math.min(100,this.health+BANDAGE_HP_PER_SEC*bonus.bandage*dt);
         {const run=!!(input.sprint||this.keys?.['SHIFT']?.isDown);const shaded=inOutcropShade(p.x,p.y)||this.inTreeShade(p.x,p.y)||this.structures.some(s=>s.kind==='shelter'&&Math.hypot(s.x-p.x,s.y-p.y)<SHELTER_RANGE);const heat=heatLevel({biome:biomeAt(p.x,p.y),minutesOfDay,weather:this.weatherNow(p),shaded});const vel=(p.body as Phaser.Physics.Arcade.Body).velocity;const drinking=terrainAt(p.x,p.y).drinkable&&Math.hypot(vel.x,vel.y)<5&&this.thirst<100;if(drinking&&!this.drinking){this.message='Du trinkst';this.messageUntil=time+1200;}this.drinking=drinking;this.thirst=tickThirst(this.thirst,{seconds:dt,heat,running:run,drinking});if(heat>0.3&&this.stamina<100)this.stamina=Math.max(0,this.stamina-13*(1-heatStaminaFactor(heat))*dt);this.health=Math.max(0,this.health-thirstDamage(this.thirst,dt));if(this.thirst<THIRST_WARN&&time>this.nextThirstWarn&&time>=this.messageUntil){this.nextThirstWarn=time+25000;this.message='Deine Kehle ist trocken – bleib an Wasser stehen, um zu trinken';this.messageUntil=time+2600;}}
         {const inO=!this.hut&&oshkoraAt(p.x,p.y);if(inO&&!this.inOshkora){this.message='Oshkora · der Kral der Ziegenhirten liegt still, alle sind draußen auf den Weiden und Feldern';this.messageUntil=time+3600;this.noteLoreTribe('oshkora','met');}this.inOshkora=inO;}
+        {const o=!this.inPocket()?dragonOutpostAt(p.x,p.y,40):undefined;if(o&&o!==this.inOutpost){this.noteLoreTribe('dragon','met');this.message=`${o.name} · ein Ort der Drachenmenschen`;this.messageUntil=time+3000;}this.inOutpost=o;}
         {const inA=!this.inPocket()&&!!aruunVillageAt(p.x,p.y,60);if(inA&&!this.inAruun)this.noteLoreTribe('aruun','met');this.inAruun=inA;}
         this.health=Math.max(0,this.health-survivalDamage(this.hunger,this.warmth,dt)-bleedDamage(this.bleedUntil,time,dt));if(isBleeding(this.bleedUntil,time)&&time>this.nextTrail){this.nextTrail=time+450;this.bleed(p.x,p.y+6,0,1,2);}
         if(time>=this.messageUntil){
@@ -2744,7 +2752,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         }
         if (dec.shouldAttack && !f.t.captive) {
           // Aruun alarm encounters use the same weapon tactics as witnessed attacks.
-          if (f.t.village >= ARUUN_HOME && isWarrior(f.t)) { m.armedUntil = time + 25000; s.setVelocity(0, 0); continue; }
+          if (tribeOfVillage(f.t.village) === 'aruun' && isWarrior(f.t)) { m.armedUntil = time + 25000; s.setVelocity(0, 0); continue; }
           // Guards close in and strike; they never leave their village.
           if (d > 16 && home) { s.setVelocity(dx / len * 55, dy / len * 55); face(dx, dy); }
           else { s.setVelocity(0, 0); if (d <= 18 && time > this.lastDamage + 1100) { this.hurtPlayer(6, time); this.hitFlash = time + 200; this.lastDamage = time; this.message = 'Eine Wache schlägt zu!'; this.messageUntil = time + 1400; } }
@@ -2845,6 +2853,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     nextHeatWarn = 0;
     inOshkora = false;
     inAruun = false;
+    inOutpost: { name: string } | undefined;
     fireHouseNear(p: { x: number; y: number }) { return FLAMMABLE_HOUSES.find(h => { const d = doorPoint(h); return Math.hypot(p.x - d.x, p.y - d.y) < IGNITE_RANGE; }); }
     /** Swaps hut/ruin textures and spawns flames, smoke and glow whenever a hut changes phase. */
     syncFireFx(time: number) {
