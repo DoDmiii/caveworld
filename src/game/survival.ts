@@ -72,7 +72,7 @@ export const WARM_RECOVERY_PER_SEC = 1.5;
 export const COLD_LOSS_PER_DEGREE_SEC = 0.012;
 
 const BIOME_TEMP: Record<Biome, number> = {
-  nordics: -4, dragon: 0, wenjaWest: 14, wenjaEast: 14, dry: 20, jungle: 24,
+  nordics: -4, dragon: 0, wenjaWest: 14, wenjaEast: 14, dry: 20, jungle: 24, velka: -2,
 };
 
 /** Gefühlte Temperatur: Biom-Grundwert, nachts bis zu 12 Grad kälter. */

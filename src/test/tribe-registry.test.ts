@@ -6,8 +6,8 @@ import { ARUUN_VILLAGES as artVillages } from '@/game/aruun-villages';
 import { ARUUN_VILLAGES } from '@/game/biomes';
 
 describe('Phase 0 culture registry compatibility', () => {
-  it('keeps exactly the five existing cultures and lore keys', () => {
-    expect(TRIBE_IDS).toEqual(['wenja', 'nordics', 'dragon', 'oshkora', 'aruun']);
+  it('keeps the existing cultures and adds the Velka and lore keys', () => {
+    expect(TRIBE_IDS).toEqual(['wenja', 'nordics', 'dragon', 'oshkora', 'aruun', 'velka']);
     expect(loreIds).toBe(TRIBE_IDS);
     expect(Object.keys(TRIBES)).toEqual([...TRIBE_IDS]);
     for (const id of TRIBE_IDS) {

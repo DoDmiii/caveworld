@@ -15,7 +15,7 @@ export function massifEdge(x: number) {
   return base * (1 - w) + 560 * w + spur;
 }
 
-export type Biome = 'nordics' | 'dragon' | 'wenjaWest' | 'wenjaEast' | 'dry' | 'jungle';
+export type Biome = 'nordics' | 'dragon' | 'wenjaWest' | 'wenjaEast' | 'dry' | 'jungle' | 'velka';
 
 export const BIOME_NAME: Record<Biome, string> = {
   nordics: 'Schneegebirge der Nordics',
@@ -24,6 +24,7 @@ export const BIOME_NAME: Record<Biome, string> = {
   wenjaEast: 'Dunkler Tannenwald der Aruun',
   dry: 'Trockengebiet',
   jungle: 'Dschungel der Afrikans',
+  velka: 'Tundra der Velka',
 };
 
 /** Base ground colour per biome (RGB). */
@@ -34,6 +35,7 @@ export const BIOME_COLOR: Record<Biome, [number, number, number]> = {
   wenjaEast: [50, 66, 54],
   dry: [168, 138, 90],
   jungle: [47, 74, 44],
+  velka: [186, 194, 188],
 };
 
 /** Tree tint and density (0–1) per biome. */
@@ -44,6 +46,7 @@ export const BIOME_FLORA: Record<Biome, { tint: number; trees: number; rocks: nu
   wenjaEast: { tint: 0xffffff, trees: 0.9, rocks: 0.1 },
   dry: { tint: 0xe0c080, trees: 0.12, rocks: 0.35 },
   jungle: { tint: 0x86b870, trees: 1, rocks: 0.06 },
+  velka: { tint: 0xd4e0e4, trees: 0.3, rocks: 0.3 },
 };
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -63,8 +66,12 @@ export const isFord = (y: number) => FORDS.some(f => Math.abs(y - f) < 30);
 export const snowLine = (x: number) => 260 + 70 * Math.sin(x / 310) + 30 * Math.sin(x / 97);
 export const southLine = (x: number) => 2280 + 90 * Math.sin(x / 260 + 1) + 35 * Math.sin(x / 83);
 
+/** Western edge of the Nordic mountains; everything beyond it, north of the snow line, is the Velka tundra. */
+export const velkaEdge = (y: number) => -1130 + 70 * Math.sin(y / 330);
+
 export function biomeAt(x: number, y: number): Biome {
   const east = x > riverX(y);
+  if (!east && y < snowLine(x) && x < velkaEdge(y)) return 'velka';
   if (y < snowLine(x)) return east ? 'dragon' : 'nordics';
   if (y > southLine(x)) return east ? 'jungle' : 'dry';
   return east ? 'wenjaEast' : 'wenjaWest';
@@ -100,6 +107,19 @@ export const OSHKORA_OUTPOSTS = [
   { name: 'Ockergrube', x: -550, y: 3600, r: 120 },
   { name: 'Akazienrast', x: 1350, y: 2850, r: 100 },
 ] as const;
+/** Velka tundra settlements on the north-western peninsula (stable geography, independent of artwork; not yet in FOLK_HOMES). */
+export const VELKA_VILLAGES = [
+  { name: 'Velgrad', x: -1750, y: -950, r: 230 },
+  { name: 'Ledenez', x: -1950, y: -1450, r: 170 },
+  { name: 'Zorjana', x: -2100, y: -100, r: 170 },
+] as const;
+/** Velka outposts: a border watch towards the Nordics and a hunters' camp in the north-east. */
+export const VELKA_OUTPOSTS = [
+  { name: 'Storosch', x: -1250, y: -650, r: 110 },
+  { name: 'Medwedlager', x: -1300, y: -1450, r: 100 },
+] as const;
+export const velkaSiteAt = (x: number, y: number, margin = 0) =>
+  [...VELKA_VILLAGES, ...VELKA_OUTPOSTS].find(v => Math.hypot(x - v.x, y - v.y) < v.r + margin);
 export const dragonVillageAt = (x: number, y: number, margin = 0) =>
   Math.hypot(x - DRAGON_VILLAGE.x, y - DRAGON_VILLAGE.y) < DRAGON_VILLAGE.r + margin;
 

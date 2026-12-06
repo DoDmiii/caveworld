@@ -18,7 +18,7 @@ import { eat, roast, FOOD, type Food, type Pantry } from './food';
 import * as Phaser from 'phaser';
 import { terrainAt, TERRAIN_BLOCKS } from './world-terrain';
 import { coastColor, coastDepth, onLand } from './coast';
-import { type Biome, massifEdge as mEdge, MAP, LEGACY_MAP, BIOME_COLOR, BIOME_FLORA, BIOME_NAME, biomeAt, riverX, isFord, FORDS, villageAt, VILLAGES, dragonVillageAt, OSHKORA, OSHKORA_HOME, streamDist, STREAM_HALF } from './biomes';
+import { type Biome, massifEdge as mEdge, MAP, LEGACY_MAP, velkaSiteAt, BIOME_COLOR, BIOME_FLORA, BIOME_NAME, biomeAt, riverX, isFord, FORDS, villageAt, VILLAGES, dragonVillageAt, OSHKORA, OSHKORA_HOME, streamDist, STREAM_HALF } from './biomes';
 import { DRAGON_TEXTURES, DRAGON_HOUSES, DRAGON_GATE, DRAGON_PROPS, DRAGON_FIRE, DRAGON_GROUND_BOX, dragonGroundsAt, dragonPaddyAt } from './dragon';
 import { paintDragonGround, DRAGON_PROP_ART } from './dragon-render';
 import { OSHKORA_TEXTURES, OSHKORA_HOUSES, OSHKORA_FENCES, oshkoraAt, oshkoraGround, oshkoraSettlementAt } from './oshkora';
@@ -1765,7 +1765,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.fires = { ...(g.fires ?? {}) };
       for (const img of this.peltSprites.values()) img.destroy(); this.peltSprites.clear();
       this.groundPelts = (g.groundPelts ?? []).map(p => ({ ...p }));
-      this.lore = g.lore ? { ...(g.lore.nordics ? { nordics: { ...g.lore.nordics } } : {}), ...(g.lore.dragon ? { dragon: { ...g.lore.dragon } } : {}), ...(g.lore.oshkora ? { oshkora: { ...g.lore.oshkora } } : {}), ...(g.lore.aruun ? { aruun: { ...g.lore.aruun } } : {}) } : EMPTY_LORE;
+      this.lore = g.lore ? { ...(g.lore.nordics ? { nordics: { ...g.lore.nordics } } : {}), ...(g.lore.dragon ? { dragon: { ...g.lore.dragon } } : {}), ...(g.lore.oshkora ? { oshkora: { ...g.lore.oshkora } } : {}), ...(g.lore.aruun ? { aruun: { ...g.lore.aruun } } : {}), ...(g.lore.velka ? { velka: { ...g.lore.velka } } : {}) } : EMPTY_LORE;
       this.fear = g.fear ? { fear: { ...g.fear.fear }, tributeDay: { ...g.fear.tributeDay }, grudge: { ...g.fear.grudge }, day: g.fear.day } : EMPTY_FEAR;
       this.rumors = g.rumors ? { rumors: g.rumors.rumors.map(r => ({ ...r, reached: [...r.reached] })) } : EMPTY_RUMORS;
       this.carriers = EMPTY_CARRIERS;
@@ -2355,6 +2355,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         {const o=!this.inPocket()?oshkoraSettlementAt(p.x,p.y):undefined;if(o&&o.name!==this.inOshkora){this.message=`${o.name} · ${o.name==='Salzlagune'?'Salzsammler an der Südküste':o.name==='Hirten-Oase'?'ein Rastplatz der Oshkora am Schilfloch':o.name==='Ockergrube'?'die roten Gruben der Ockergräber':o.name==='Akazienrast'?'Sammler unter den östlichen Akazien':'der Kraal der Ziegenhirten'}`;this.messageUntil=time+3600;this.noteLoreTribe('oshkora','met');}this.inOshkora=o?.name;}
         {const o=!this.inPocket()?dragonOutpostAt(p.x,p.y,40):undefined;if(o&&o!==this.inOutpost){this.noteLoreTribe('dragon','met');this.message=`${o.name} · ein Ort der Drachenmenschen`;this.messageUntil=time+3000;}this.inOutpost=o;}
         {const inA=!this.inPocket()&&!!aruunVillageAt(p.x,p.y,60);if(inA&&!this.inAruun)this.noteLoreTribe('aruun','met');this.inAruun=inA;}
+        {const inV=!this.inPocket()&&!!velkaSiteAt(p.x,p.y,60);if(inV&&!this.inVelka)this.noteLoreTribe('velka','met');this.inVelka=inV;}
         this.health=Math.max(0,this.health-survivalDamage(this.hunger,this.warmth,dt)-bleedDamage(this.bleedUntil,time,dt));if(isBleeding(this.bleedUntil,time)&&time>this.nextTrail){this.nextTrail=time+450;this.bleed(p.x,p.y+6,0,1,2);}
         if(time>=this.messageUntil){
           if(this.warmth<COLD_WARN&&time>this.nextColdWarn){this.nextColdWarn=time+25000;this.message='Dir ist kalt – such ein Feuer';this.messageUntil=time+2400;}
@@ -2857,6 +2858,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     nextHeatWarn = 0;
     inOshkora: string | undefined;
     inAruun = false;
+    inVelka = false;
     inOutpost: { name: string } | undefined;
     fireHouseNear(p: { x: number; y: number }) { return FLAMMABLE_HOUSES.find(h => { const d = doorPoint(h); return Math.hypot(p.x - d.x, p.y - d.y) < IGNITE_RANGE; }); }
     /** Swaps hut/ruin textures and spawns flames, smoke and glow whenever a hut changes phase. */

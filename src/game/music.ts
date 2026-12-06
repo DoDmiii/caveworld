@@ -5,9 +5,9 @@ export const BATTLE_HOLD_MS = 5000; // battle music lingers after the last threa
 export const BIOME_SETTLE_MS = 3000; // new area/time of day must hold this long before the theme changes
 export const FADE_IN_MS = 1800, BATTLE_FADE_MS = 700;
 /** Daytime theme per biome. */
-export const DAY_TRACK: Record<Biome, Track> = { wenjaWest: 'valley', wenjaEast: 'river', nordics: 'snow', dragon: 'dragon', dry: 'desert', jungle: 'jungle' };
+export const DAY_TRACK: Record<Biome, Track> = { wenjaWest: 'valley', wenjaEast: 'river', nordics: 'snow', dragon: 'dragon', dry: 'desert', jungle: 'jungle', velka: 'snow' };
 /** Night theme per biome. */
-export const NIGHT_TRACK: Partial<Record<Biome, Track>> = { wenjaWest: 'valleyNight', wenjaEast: 'riverNight', nordics: 'snowNight', dragon: 'dragonNight', dry: 'desertNight', jungle: 'jungleNight' };
+export const NIGHT_TRACK: Partial<Record<Biome, Track>> = { wenjaWest: 'valleyNight', wenjaEast: 'riverNight', nordics: 'snowNight', dragon: 'dragonNight', dry: 'desertNight', jungle: 'jungleNight', velka: 'snowNight' };
 /** Volume 0..1 from a stored string; default half volume. */
 export const DEFAULT_VOLUME = 0.5;
 export function parseVolume(v: string | null | undefined): number { const n = v == null || v === '' ? NaN : Number(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : DEFAULT_VOLUME; }

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { TRIBE_IDS, entryView, unlockHint, type LoreState, type TribeId } from "./lore";
 
 const TAB: Record<TribeId, string> = {
-  wenja: "Wenja", nordics: "Nordics", dragon: "Drachen", oshkora: "Oshkora", aruun: "Aruun",
+  wenja: "Wenja", nordics: "Nordics", dragon: "Drachen", oshkora: "Oshkora", aruun: "Aruun", velka: "Velka",
 };
 
 const STAGE = ["Nur ein Gerücht", "Gesehen", "Kontakt gehabt", "Gut bekannt"] as const;

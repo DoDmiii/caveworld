@@ -59,7 +59,8 @@ export const LORE: Record<TribeId, LoreTribe> = {
     id: "nordics",
     name: TRIBES.nordics.name,
     subtitle: "Das Volk der Tundra",
-    rumor: "Aus dem Norden erzählt man sich von einem weißen Land hinter dem Gebirge, wo Fremde nicht willkommen sind.",
+    rumor:
+      "Aus dem Norden erzählt man sich von einem weißen Land hinter dem Gebirge, wo Fremde nicht willkommen sind.",
     sections: [
       {
         level: 1,
@@ -89,7 +90,8 @@ export const LORE: Record<TribeId, LoreTribe> = {
     id: "dragon",
     name: TRIBES.dragon.name,
     subtitle: "Das Volk der Terrassen",
-    rumor: "Reisende sprechen von Terrassen im fernen Nordosten, wo ein Volk einen Drachen anbetet.",
+    rumor:
+      "Reisende sprechen von Terrassen im fernen Nordosten, wo ein Volk einen Drachen anbetet.",
     sections: [
       {
         level: 1,
@@ -204,6 +206,49 @@ export const LORE: Record<TribeId, LoreTribe> = {
       { level: 3, label: "Glaube", value: "Schädelkult mit Menschenopfern" },
       { level: 3, label: "Haltung", value: "Grausam gegen Fremde, treu zu den Aruun-Dörfern" },
       { level: 3, label: "Bündnisse", value: "Nur untereinander" },
+    ],
+  },
+  velka: {
+    id: "velka",
+    name: TRIBES.velka.name,
+    subtitle: "Das Volk der weißen Weiten",
+    rumor:
+      "Weit im Nordwesten, hinter den letzten Bergen der Nordics, soll ein Volk mit rabenschwarzem Haar und Augen wie Eis im ewigen Schnee leben. Wer von dort zurückkehrt, spricht von Palisaden aus Baumstämmen und rot bemalten Pelzen.",
+    sections: [
+      {
+        level: 1,
+        title: "Die Menschen der Tundra",
+        text: "Die Velka leben auf der windigen Halbinsel im Nordwesten, wo kaum ein Baum höher wächst als ein Mann. Ihr Haar ist rabenschwarz, ihre Augen sind hell wie Eis und ihre Haut ist bleich. Sie tragen runde Fellmützen, dicke Rentierpelze mit roten Zierstreifen und Stiefel aus Filz. Anders als die Nordics im Gebirge hausen sie in der offenen Tundra, in Holzhäusern hinter Palisaden.",
+      },
+      {
+        level: 2,
+        title: "Dörfer und Jagd",
+        text: "Das Hauptdorf heißt Velgrad, die große Festung, mit einem langen Haus für den Häuptling. Ledenez, der Eisort, liegt an den Klippen im Norden, wo die Fischer im Winter durch das Eis des Meeres angeln. Zorjana an der Westküste lebt von Robben und Fischen. Dazu kommen die Wache Storosch an der Grenze zu den Nordics und das Bärenlager Medwedlager, in dem die Jäger ihre Beute trocknen.",
+      },
+      {
+        level: 3,
+        title: "Erben der Yamar",
+        text: "Die Velka sind stolz darauf, die Nachkommen der Yamar zu sein, jenes riesenhaften Kriegervolkes, das einst aus den Steppen des grünen Tals nach Norden zog. Ihr Blut ist verdünnt, ihre Ahnenlieder nicht. Auf den Grabhügeln vor Velgrad werden sie gesungen. Die Nordics erheben denselben Anspruch auf das Erbe, und das hat zwischen beiden Völkern viel Misstrauen gesät.",
+      },
+      {
+        level: 3,
+        title: "Fremde und Feinde",
+        text: "Fremde sind den Velka nicht von vornherein feind, aber sie müssen sich ausweisen: Wer an Storosch vorbei will, muss Wache und Feuer ehren. Wer das Misstrauen der Velka weckt, bekommt die Speere der Palisaden zu spüren, denn ihre Krieger schützen die Dörfer entschlossen und ohne Gnade.",
+      },
+    ],
+    facts: [
+      { level: 1, label: "Heimat", value: "Tundra der Nordwest-Halbinsel" },
+      { level: 1, label: "Aussehen", value: "Schwarzes Haar, helle Augen, bleiche Haut" },
+      {
+        level: 1,
+        label: "Kleidung",
+        value: "Rentierpelz mit roten Zierstreifen, Fellmütze, Filzstiefel",
+      },
+      { level: 2, label: "Dörfer", value: "Velgrad, Ledenez, Zorjana" },
+      { level: 2, label: "Außenposten", value: "Storosch, Medwedlager" },
+      { level: 3, label: "Abstammung", value: "Erben der Yamar, verwandt mit Wenja und Nordics" },
+      { level: 3, label: "Haltung", value: "Misstrauisch gegen Fremde, hart zu Feinden" },
+      { level: 3, label: "Rivalen", value: "Die Nordics, um das Erbe der Yamar" },
     ],
   },
 };

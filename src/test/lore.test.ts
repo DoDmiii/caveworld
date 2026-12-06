@@ -73,8 +73,8 @@ describe("Notizbuch", () => {
     for (const w of ["Speer", "kletter", "Wolfsfell", "Drachen", "Feste"])
       expect(all.toLowerCase()).toContain(w.toLowerCase());
   });
-  it("fünf Völker, Oshkora fremd und zunächst unbekannt", () => {
-    expect(TRIBE_IDS).toEqual(["wenja", "nordics", "dragon", "oshkora", "aruun"]);
+  it("sechs Völker, Oshkora fremd und zunächst unbekannt", () => {
+    expect(TRIBE_IDS).toEqual(["wenja", "nordics", "dragon", "oshkora", "aruun", "velka"]);
     expect(knowledgeOf(EMPTY_LORE, "oshkora")).toBe(0);
     expect(entryView(EMPTY_LORE, "oshkora").sections).toEqual([]);
   });
