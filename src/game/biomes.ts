@@ -107,6 +107,13 @@ export const OSHKORA_OUTPOSTS = [
   { name: 'Ockergrube', x: -550, y: 3600, r: 120 },
   { name: 'Akazienrast', x: 1350, y: 2850, r: 100 },
 ] as const;
+/** Afrikaans jungle settlements in the south-east (stable geography; not yet in FOLK_HOMES until inhabitants arrive). */
+export const AFRIKAANS_VILLAGES = [
+  { name: 'Kuba-Lichtung', x: 2350, y: 2850, r: 200 },
+  { name: 'Mosi-Ufer', x: 1980, y: 3100, r: 130 },
+  { name: 'Simbani', x: 2700, y: 2550, r: 140 },
+  { name: 'Zambe-Kral', x: 2150, y: 3400, r: 110 },
+] as const;
 /** Velka tundra settlements on the north-western peninsula (stable geography, independent of artwork; not yet in FOLK_HOMES). */
 export const VELKA_VILLAGES = [
   { name: 'Velgrad', x: -1750, y: -950, r: 230 },

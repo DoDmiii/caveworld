@@ -3,7 +3,7 @@
 import type { Stock } from './harvest';
 import { VILLAGE_RESPAWN_MINUTES } from './raid';
 
-export type HouseOwner = 'camp' | 'nordic' | 'dragon' | 'desert' | 'aruun';
+export type HouseOwner = 'camp' | 'nordic' | 'dragon' | 'desert' | 'aruun' | 'jungle';
 /** One hut that has been set alight. `village` is the FOLK_HOMES index for foreign huts. */
 export type Fire = { litAt: number; owner: HouseOwner; village?: number | undefined };
 export type FireState = Record<string, Fire>;
@@ -61,7 +61,7 @@ export const inHeat = (f: Fire | undefined, clock: number, dist: number) => !!f 
  * until it re-arms (see respawnExtra). Camp ruins never rebuild by themselves.
  */
 export function rebuildDue(state: FireState, clock: number, defeated: (village: number) => boolean): string[] {
-  return Object.entries(state).filter(([, f]) => f.owner !== 'camp' && f.village !== undefined && !defeated(f.village) && clock >= burnedOutAt(f) + REBUILD_MINUTES).map(([id]) => id);
+  return Object.entries(state).filter(([, f]) => f.owner !== 'camp' && (f.village === undefined ? f.owner === 'jungle' : !defeated(f.village)) && clock >= burnedOutAt(f) + REBUILD_MINUTES).map(([id]) => id);
 }
 
 /** Extra game minutes a defeated village needs before it returns: two days for rebuilding, and never before the last fire is out. */
