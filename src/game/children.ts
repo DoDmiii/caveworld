@@ -41,7 +41,9 @@ export function isGirl(c: Pick<Child, 'name' | 'girl'>): boolean {
 }
 
 /** Parentage decides the visible people; a dark-haired child in a blond village can still give the cuckoo away. */
-export function childLook(c: Pick<Child, 'hair' | 'name' | 'girl'> & Partial<Pick<Child, 'mother' | 'father'>>): ChildLook {
+export function childLook(c: Pick<Child, 'hair' | 'name' | 'girl'> & Partial<Pick<Child, 'mother' | 'father'>>): ChildLook | undefined {
+  // Afrikaans child artwork has not been uploaded; never substitute another culture.
+  if (c.mother?.startsWith('jungle') || c.father?.startsWith('jungle')) return undefined;
   const girl = isGirl(c);
   // Aruun and Oshkora blood shows in skin, eyes and clothing; sheets are shared by their villages.
   const tribe = c.mother?.startsWith('aruun') || c.father?.startsWith('aruun') ? 'aruun'

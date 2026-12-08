@@ -1,7 +1,7 @@
 // Stable culture and settlement identities, without lore text, artwork, engine or save state.
-import { CAMP_POS, VILLAGES, DRAGON_VILLAGE, OSHKORA, OSHKORA_HOME, ARUUN_VILLAGES, DRAGON_OUTPOSTS, OSHKORA_OUTPOSTS, VELKA_VILLAGES, type Biome } from './biomes';
+import { CAMP_POS, VILLAGES, DRAGON_VILLAGE, OSHKORA, OSHKORA_HOME, ARUUN_VILLAGES, DRAGON_OUTPOSTS, OSHKORA_OUTPOSTS, VELKA_VILLAGES, AFRIKAANS_VILLAGES, type Biome } from './biomes';
 
-export const TRIBE_IDS = ['wenja', 'nordics', 'dragon', 'oshkora', 'aruun', 'velka'] as const;
+export const TRIBE_IDS = ['wenja', 'nordics', 'dragon', 'oshkora', 'aruun', 'velka', 'afrikaans'] as const;
 export type TribeId = (typeof TRIBE_IDS)[number];
 export type ForeignTribeId = Exclude<TribeId, 'wenja'>;
 export type TribeDefinition = {
@@ -15,12 +15,13 @@ export type TribeDefinition = {
 };
 
 /** Preserve tuple indices: saved folk, raids and households depend on this exact order. */
-export const FOLK_HOMES = [...VILLAGES, DRAGON_VILLAGE, OSHKORA, ...ARUUN_VILLAGES, ...DRAGON_OUTPOSTS, ...OSHKORA_OUTPOSTS] as const;
+export const FOLK_HOMES = [...VILLAGES, DRAGON_VILLAGE, OSHKORA, ...ARUUN_VILLAGES, ...DRAGON_OUTPOSTS, ...OSHKORA_OUTPOSTS, ...AFRIKAANS_VILLAGES] as const;
 export const VILLAGE_TRIBES: readonly ForeignTribeId[] = [
   ...VILLAGES.map(() => 'nordics' as const), 'dragon', 'oshkora',
   ...ARUUN_VILLAGES.map(() => 'aruun' as const),
   ...DRAGON_OUTPOSTS.map(() => 'dragon' as const),
   ...OSHKORA_OUTPOSTS.map(() => 'oshkora' as const),
+  ...AFRIKAANS_VILLAGES.map(() => 'afrikaans' as const),
 ];
 
 
@@ -30,6 +31,7 @@ export const TRIBES: Readonly<Record<TribeId, TribeDefinition>> = {
   dragon: { id: 'dragon', name: 'Die Drachenmenschen', loreId: 'dragon', biomes: ['dragon'], home: DRAGON_VILLAGE, villages: [VILLAGES.length, ...DRAGON_OUTPOSTS.map((_, i) => VILLAGES.length + 2 + ARUUN_VILLAGES.length + i)] },
   oshkora: { id: 'oshkora', name: 'Die Oshkora', loreId: 'oshkora', biomes: ['dry'], home: OSHKORA, villages: [OSHKORA_HOME, ...OSHKORA_OUTPOSTS.map((_, i) => VILLAGES.length + 2 + ARUUN_VILLAGES.length + DRAGON_OUTPOSTS.length + i)] },
   aruun: { id: 'aruun', name: 'Die Aruun', loreId: 'aruun', biomes: ['wenjaEast'], home: ARUUN_VILLAGES[0], villages: ARUUN_VILLAGES.map((_, i) => OSHKORA_HOME + 1 + i) },
+  afrikaans: { id: 'afrikaans', name: 'Die Afrikaans', loreId: 'afrikaans', biomes: ['jungle'], home: AFRIKAANS_VILLAGES[0], villages: AFRIKAANS_VILLAGES.map((_, i) => 14 + i) },
   velka: { id: 'velka', name: 'Die Velka', loreId: 'velka', biomes: ['velka'], home: VELKA_VILLAGES[0], villages: [] },
 };
 

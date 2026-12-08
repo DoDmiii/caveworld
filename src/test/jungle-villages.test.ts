@@ -26,7 +26,9 @@ describe('Afrikaans jungle villages', () => {
     expect(rebuildDue(s, burnedOutAt(f) + REBUILD_MINUTES - 1, () => false)).toEqual([]);
     expect(rebuildDue(s, burnedOutAt(f) + REBUILD_MINUTES, () => false)).toEqual(['Kuba-Lichtung:1']);
   });
-  it('do not change saved village indices yet', () => {
-    expect(FOLK_HOMES.length).toBe(14);
+  it('append homes after all fourteen existing villages', () => {
+    expect(FOLK_HOMES.length).toBe(18);
+    expect(FOLK_HOMES[13]?.name).toBe('Akazienrast');
+    expect(FOLK_HOMES.slice(14)).toEqual(AFRIKAANS_VILLAGES);
   });
 });

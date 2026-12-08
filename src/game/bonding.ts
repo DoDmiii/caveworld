@@ -1,6 +1,7 @@
 /** Voluntary, non-explicit closeness. No engine, rewards or persistent relationship changes. */
 import { sightRange, type Blocker, type Observer } from './events';
 import { ARUUN_ADULT_WOMEN } from './aruun-people';
+import { JUNGLE_ADULT_WOMEN } from './jungle-people';
 import { DRAGON_OUTPOST_WOMEN } from './dragon-outposts';
 import { OSHKORA_OUTPOST_WOMEN } from './oshkora-outposts';
 
@@ -14,6 +15,7 @@ export const ADULT_WOMEN = new Set([
   'dragon-w0', 'dragon-w1', 'dragon-w2', 'dragon-w3', 'dragon-w4',
   'desert-w0', 'desert-w1', 'desert-w2', 'desert-w3', 'desert-w4',
   ...ARUUN_ADULT_WOMEN,
+  ...JUNGLE_ADULT_WOMEN,
   ...DRAGON_OUTPOST_WOMEN,
   ...OSHKORA_OUTPOST_WOMEN,
 ]);

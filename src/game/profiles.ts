@@ -1,5 +1,6 @@
 /** Stable biographies, separate from mutable saves and from Phaser. Bonuses are descriptive until step 2. */
 import { ARUUN_PEOPLE, aruunOrigin } from './aruun-people';
+import { JUNGLE_PEOPLE, jungleOrigin } from './jungle-people';
 import { DRAGON_OUTPOST_PEOPLE, outpostName } from './dragon-outposts';
 import { OSHKORA_OUTPOST_PEOPLE, oshkoraOutpostName } from './oshkora-outposts';
 export const SKILLS = ['hunt', 'tough', 'gather', 'watch', 'fire'] as const;
@@ -118,6 +119,15 @@ const DESERT_BIOS: Record<string, DragonBio> = {
 export function getProfile(actorId: string): Profile | undefined {
   const detailed = PROFILES.find(p => p.id === PROFILE_IDS[actorId]);
   if (detailed) return detailed;
+  const jungle = JUNGLE_PEOPLE.find(p => p.id === actorId);
+  if (jungle) {
+    const [hunt, tough, gather, watch, fire] = jungle.skills;
+    const partner = JUNGLE_PEOPLE.find(p => p.id === jungle.partner);
+    return { id: actorId, name: jungle.name, epithet: jungle.epithet, role: jungle.role, origin: jungleOrigin(jungle),
+      skills: skills(hunt, tough, gather, watch, fire), background: jungle.background,
+      strength: { label: 'Waldwissen', effect: jungle.strength }, quirk: { label: 'Eigenart', effect: jungle.weakness },
+      relations: partner ? [{ with: partner.id, note: `${jungle.female ? 'Gefährtin' : 'Gefährte'} von ${partner.name}.` }] : [] };
+  }
   const aruun = ARUUN_PEOPLE.find(p => p.id === actorId);
   if (aruun) {
     const [hunt, tough, gather, watch, fire] = aruun.skills;
@@ -155,4 +165,4 @@ export function profileState(profile: Profile, saved?: ProfileState): ProfileSta
   return saved ? { trust: saved.trust, skills: { ...saved.skills } } : { trust: profile.origin === 'Deine Sippe' ? 100 : 0, skills: { ...profile.skills } };
 }
 export function trustLabel(value: number): string { return value <= 20 ? 'Feindlich' : value <= 50 ? 'Misstrauisch' : value <= 75 ? 'Geduldet' : 'Treu'; }
-export function relationName(id: string): string { return PROFILES.find(p => p.id === id)?.name ?? ARUUN_PEOPLE.find(p => p.id === id)?.name ?? DRAGON_BIOS[id]?.name ?? DESERT_BIOS[id]?.name ?? DRAGON_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? OSHKORA_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? (id === 'tindra' ? 'Tindra' : id === 'couple' ? 'Partnerschaft' : id); }
+export function relationName(id: string): string { return PROFILES.find(p => p.id === id)?.name ?? JUNGLE_PEOPLE.find(p => p.id === id)?.name ?? ARUUN_PEOPLE.find(p => p.id === id)?.name ?? DRAGON_BIOS[id]?.name ?? DESERT_BIOS[id]?.name ?? DRAGON_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? OSHKORA_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? (id === 'tindra' ? 'Tindra' : id === 'couple' ? 'Partnerschaft' : id); }

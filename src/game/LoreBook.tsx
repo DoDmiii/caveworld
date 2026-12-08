@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { TRIBE_IDS, entryView, unlockHint, type LoreState, type TribeId } from "./lore";
 
 const TAB: Record<TribeId, string> = {
-  wenja: "Wenja", nordics: "Nordics", dragon: "Drachen", oshkora: "Oshkora", aruun: "Aruun", velka: "Velka",
+  wenja: "Wenja", nordics: "Nordics", dragon: "Drachen", oshkora: "Oshkora", aruun: "Aruun", velka: "Velka", afrikaans: "Afrikaans",
 };
 
 const STAGE = ["Nur ein Gerücht", "Gesehen", "Kontakt gehabt", "Gut bekannt"] as const;
@@ -19,7 +19,7 @@ export function LoreBook({ lore, onClose }: { lore: LoreState; onClose: () => vo
       <h2 className="lore-title">
         <BookOpen size={20} /> Notizbuch
       </h2>
-      <div className="lore-tabs" role="tablist" aria-label="Völker">
+      <div className="lore-tabs overflow-x-auto" role="tablist" aria-label="Völker">
         {TRIBE_IDS.map((id) => {
           const known = entryView(lore, id).knowledge;
           return (
@@ -27,8 +27,9 @@ export function LoreBook({ lore, onClose }: { lore: LoreState; onClose: () => vo
               variant="ghost"
               key={id}
               role="tab"
+              aria-label={TAB[id]}
               aria-selected={id === tribe}
-              className={`lore-tab ${id === tribe ? "is-active" : ""}`}
+              className={`lore-tab shrink-0 min-w-[58px] ${id === tribe ? "is-active" : ""}`}
               onClick={() => setTribe(id)}
             >
               {known === 0 ? <Lock size={11} /> : null}{" "}

@@ -14,6 +14,14 @@ const game: GameSave = {
 beforeEach(() => localStorage.clear());
 
 describe('save', () => {
+  it('keeps Afrikaans notebook progress, household and reused identities independent on reload', () => {
+    const lore = { afrikaans: { met: 1, contact: 4 }, aruun: { met: 1, contact: 0 } };
+    const profiles = { 'jungle-m0': { trust: 70, skills: { hunt: 3, tough: 5, gather: 1, watch: 4, fire: 2 } }, 'jungle-m0-s': { trust: 5, skills: { hunt: 5, tough: 4, gather: 1, watch: 4, fire: 1 } } };
+    expect(saveGame({ game: { ...game, lore, profiles, hut: 'Kuba-Lichtung:0' } })).toBe(true);
+    expect(loadSave()?.game?.lore).toEqual(lore);
+    expect(loadSave()?.game?.profiles).toEqual(profiles);
+    expect(loadSave()?.game?.hut).toBe('Kuba-Lichtung:0');
+  });
   it('bewahrt unbekannte und bereits gefundene Hüttenleichen nach dem Neuladen', () => {
     const hiddenBodies = [{ id: 'aruun-m0', hut: 'Rabenhain:1', x: 240, y: 172, found: false }, { id: 'aruun-m0-k', hut: 'Knochenufer:1', x: 210, y: 170, found: true }];
     expect(saveGame({ game: { ...game, hiddenBodies } })).toBe(true);

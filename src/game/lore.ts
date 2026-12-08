@@ -175,7 +175,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
       {
         level: 1,
         title: "Das blaue Volk",
-        text: "Östlich des großen Flusses, tief in den dunklen Tannenwäldern, leben die Aruun. Das Blätterdach ist so dicht, dass selbst am Mittag kaum Licht den Boden erreicht. Ihre Haut ist dunkel und ihr Haar schwarz und gelockt, und alle haben dieselben Augen: leuchtend blau, ohne Ausnahme. Sie sind groß und kräftig, doch gegen einen Wenja aus dem grünen Tal oder einen Krieger der Tundra wirken sie nicht beeindruckend. Ihr Blut ist einzigartig: Seit unzähligen Generationen leben sie abgeschnitten von allen anderen Völkern.",
+        text: "Östlich des großen Flusses, tief in den dunklen Tannenwäldern, leben die Aruun. Das Blätterdach ist so dicht, dass selbst am Mittag kaum Licht den Boden erreicht. Ihre Haut ist dunkel und ihr Haar schwarz und gelockt, und alle haben dieselben Augen: leuchtend blau, ohne Ausnahme. Sie sind groß und kräftig, doch gegen einen Wenja aus dem grünen Tal oder einen Krieger der Tundra wirken sie nicht beeindruckend. Seit vielen Generationen meiden sie den friedlichen Austausch mit den anderen Völkern; ihre ältere Herkunft bleibt Fremden verborgen.",
       },
       {
         level: 2,
@@ -192,6 +192,11 @@ export const LORE: Record<TribeId, LoreTribe> = {
         title: "Blut und Treue",
         text: "Gegenüber Außenstehenden sind die Aruun grausam und gewalttätig. Gnade kennen sie nur für ihresgleichen. Alle Aruun-Dörfer sind miteinander verwandt und halten zusammen: Sie teilen den Fang, flicken gemeinsam Netze und schnitzen die Totems ihrer Sippen. Jedes andere Volk, auch Stämme, die einander kennen, gilt ihnen als Fremde und damit als Beute.",
       },
+      {
+        level: 3,
+        title: "Die Eroberung und die alte Spaltung",
+        text: "Die Aruun sind nah mit den Afrikaans im Dschungel südlich ihres Tannenwaldes verwandt. Doch vor Generationen zerstritten sich beide Völker unversöhnlich; trotz ihrer gemeinsamen Abstammung herrscht heute tiefe Feindschaft. Ihre leuchtend blauen Augen sind kein altes Erbe des Waldes, sondern ein genetischer Marker aus dem Nordwesten, den die einstige Eroberung durch die helläugigen Yamar hinterließ. Den Afrikaans fehlt diese Augenmutation. Auch die maßlose Grausamkeit, mit der die Aruun heute Schädel pfählen und Menschen opfern, entstand im Nachgang jener blutigen Jahrhunderte der Fremdherrschaft – als Gegenreaktion auf die Härte ihrer Unterdrücker, nicht durch ihre Augenfarbe.",
+      },
     ],
     facts: [
       { level: 1, label: "Heimat", value: "Dunkle Tannenwälder östlich des großen Flusses" },
@@ -206,6 +211,8 @@ export const LORE: Record<TribeId, LoreTribe> = {
       { level: 3, label: "Glaube", value: "Schädelkult mit Menschenopfern" },
       { level: 3, label: "Haltung", value: "Grausam gegen Fremde, treu zu den Aruun-Dörfern" },
       { level: 3, label: "Bündnisse", value: "Nur untereinander" },
+      { level: 3, label: "Abstammung", value: "Mit den Afrikaans verwandt, heute verfeindet" },
+      { level: 3, label: "Augen", value: "Nordwestlicher Yamar-Marker aus der einstigen Eroberung" },
     ],
   },
   velka: {
@@ -251,6 +258,40 @@ export const LORE: Record<TribeId, LoreTribe> = {
       { level: 3, label: "Rivalen", value: "Die Nordics, um das Erbe der Yamar" },
     ],
   },
+  afrikaans: {
+    id: "afrikaans",
+    name: TRIBES.afrikaans.name,
+    subtitle: "Das Volk des tiefen Grüns",
+    rumor: "Tief im dampfenden Dschungel des Südostens, hinter den Sümpfen und Schlingpflanzen, lauert ein Volk im Dickicht. Wer ohne Einladung ihr Reich betritt, hört nur noch das dumpfe Pochen von Holztrommeln, bevor ein Speer aus dem Blätterdach fliegt.",
+    sections: [
+      {
+        level: 1,
+        title: "Das Volk des Regenwaldes",
+        text: "Im feuchten Südosten, wo riesige Farne, Lianen und uralte Baumriesen fast jedes Sonnenlicht schlucken, liegt das Reich der Afrikaans. Ihre Haut ist tief dunkelbraun und glatt. Die Männer tragen ihr Haar oft in wilden Dreads oder raspelkurz, die Frauen in kunstvoll geflochtenen Mustern. Sie sind sehnig, athletisch und lautlos zu Fuß – geschaffen für einen Wald, in dem jeder unbedachte Schritt ein Knacken verrät.",
+      },
+      {
+        level: 2,
+        title: "Dörfer, Bartwuchs und die alte Spaltung",
+        text: "Die Afrikaans bauen runde Kuppelhütten und Ratshäuser aus gebogenen Stämmen, Palmfasern und Rinde. Ihr Hauptort ist die befestigte Kuba-Lichtung; an den Flüssen fischen sie bei Mosi-Ufer, im Lager Simbani pirschen die Großwildjäger und Zambe-Kral sichert die Küste. Nur wenige ihrer Männer besitzen den Wuchs für dichte Vollbärte – meist tragen sie glatte Wangen oder schmale Ziegenbärte, ganz im Gegensatz zu den dicht behaarten Erben der Yamar im Norden. Älteste wissen um eine uralte Blutsbande: Die Afrikaans sind nah mit dem Knochenvolk der Aruun im dunklen Tannenwald nördlich von ihnen verwandt. Doch vor Generationen zerstritten sich beide Stämme unversöhnlich. Trotz der genetischen Nähe herrscht heute tiefe Feindschaft. Den Afrikaans fehlen die leuchtend blauen Augen der Aruun – jenes Erbe, das die Aruun erst durch die Eroberung der Yamar aus dem Nordwesten erhielten.",
+      },
+      {
+        level: 3,
+        title: "Trommeln und Ahnengeister",
+        text: "Die Afrikaans verehren die Geister der uralten Urwaldbäume und die Seelen ihrer Ahnen. Über weit schallende Schlitztrommeln senden sie Nachrichten meilenweit durch das grüne Dach, lange bevor ein Wanderer die Lichtungen erblickt. Im Kampf meiden sie offene Linien: Sie nutzen die Schatten des Dschungels, schleichen heran und stechen mit messerscharfen Obsidian-Speeren zu. Wer friedlich mit Tauschgut an ihr Feuer tritt, findet warmherzige Gastfreundschaft – Feinden begegnen sie mit lautloser Tödlichkeit.",
+      },
+    ],
+    facts: [
+      { level: 1, label: "Heimat", value: "Dschungel und Flussläufe im Südosten" },
+      { level: 1, label: "Aussehen", value: "Dunkelbraune Haut, Dreads und Flechten, sehnig und schnell" },
+      { level: 2, label: "Bartwuchs", value: "Vollbärte selten; meist glatte Wangen oder schmale Kinnbärte" },
+      { level: 2, label: "Dörfer", value: "Kuba-Lichtung, Simbani, Mosi-Ufer, Zambe-Kral" },
+      { level: 2, label: "Abstammung", value: "Nahe Verwandte der Aruun, doch erbittert verfeindet" },
+      { level: 2, label: "Augen", value: "Dunkel; ohne die Yamar-Augenmutation der Aruun" },
+      { level: 3, label: "Waffen & Werkzeug", value: "Obsidian-Speere, Schlitztrommeln, Reusen und Fallen" },
+      { level: 3, label: "Kultur", value: "Ahnen- und Baumgeister, Warnsignale per Trommel" },
+      { level: 3, label: "Haltung", value: "Wachsam und stolz; friedlich am Ratsfeuer, tödlich im Dickicht" },
+    ],
+  },
 };
 
 // ---------- Freischalten ----------
@@ -258,6 +299,11 @@ export type LoreCounter = { met: number; contact: number; champion?: boolean | u
 /** Gespeicherter Stand pro fremdem Volk. Die Wenja sind das eigene Volk und immer bekannt. */
 export type LoreState = Partial<Record<Exclude<TribeId, "wenja">, LoreCounter>>;
 export const EMPTY_LORE: LoreState = {};
+
+/** Restore all registered cultures without a second, easily outdated culture list in the engine. */
+export function restoreLore(saved?: Partial<Record<Exclude<TribeId, "wenja">, LoreCounter | undefined>>): LoreState {
+  return Object.fromEntries(Object.entries(saved ?? {}).flatMap(([id, counter]) => counter ? [[id, { ...counter }]] : []));
+}
 
 export type LoreEvent = "met" | "contact" | "champion";
 /** So viele Kontakte (Gespräche, Handel, Kämpfe) machen ein Volk gut bekannt. */

@@ -66,7 +66,7 @@ const GameSchema = z.object({
     cooldown: z.record(z.string().max(4), z.number().min(0)),
     fury: z.record(z.string().max(4), z.number().min(0).max(100)).optional(),
     squads: z.record(z.string().max(4), z.number().int().min(0).max(10)).optional(),
-    active: z.object({ village: z.number().int().min(0).max(10), phase: z.enum(['march', 'assault', 'return']), until: z.number().min(0), size: z.number().int().min(0).max(10).optional(), burned: z.number().int().min(0).max(20).optional() }).optional(),
+    active: z.object({ village: z.number().int().min(0).max(20), phase: z.enum(['march', 'assault', 'return']), until: z.number().min(0), size: z.number().int().min(0).max(10).optional(), burned: z.number().int().min(0).max(20).optional() }).optional(),
   }).optional(),
   raid: z.record(z.string().max(4), z.number().min(0).max(10_000_000)).optional(),
   // Liegende Felle erlegter Wölfe/Säbelzahntiger; optional, damit ältere Spielstände weiter laden.
@@ -87,6 +87,7 @@ const GameSchema = z.object({
     oshkora: z.object({ met: count, contact: count, champion: z.boolean().optional() }).optional(),
     aruun: z.object({ met: count, contact: count, champion: z.boolean().optional() }).optional(),
     velka: z.object({ met: count, contact: count, champion: z.boolean().optional() }).optional(),
+    afrikaans: z.object({ met: count, contact: count, champion: z.boolean().optional() }).optional(),
   }).optional(),
   fear: z.object({
     fear: z.record(z.string().max(40), z.number().min(0).max(100)),

@@ -21,15 +21,16 @@ export const NAMES: Record<string, string[]> = {
   nordic: ['Keno', 'Alva', 'Brann', 'Sigra', 'Torin', 'Yrsa', 'Haki', 'Runa'],
   dragon: ['Hu', 'Lin', 'Khao', 'Toma', 'Yuk', 'Hiko', 'Dorin', 'Neya'],
   aruun: ['Tuu', 'Neli', 'Oru', 'Sela', 'Lunn', 'Mika'],
+  afrikaans: ['Kito', 'Lela', 'Mosi', 'Zuri', 'Sefu', 'Adia'],
   oshkora: ['Haddar', 'Nuzza', 'Qeb', 'Hela', 'Tarak', 'Tilan', 'Usur', 'Meruk'],
 };
-export const tribeOf = (id: string) => (id === PLAYER ? 'wenja' : id.startsWith('aruun') ? 'aruun' : id.startsWith('desert') ? 'oshkora' : id.startsWith('dragon') ? 'dragon' : 'nordic');
+export const tribeOf = (id: string) => (id === PLAYER ? 'wenja' : id.startsWith('jungle') ? 'afrikaans' : id.startsWith('aruun') ? 'aruun' : id.startsWith('desert') ? 'oshkora' : id.startsWith('dragon') ? 'dragon' : 'nordic');
 
 /** Nordics are strictly blond; Wenja fathers give dark curls, dragon folk black hair. */
 export function hairFor(mother: string, father: string): Hair {
   const f = tribeOf(father), m = tribeOf(mother);
   if (f === 'wenja' || m === 'wenja') return 'dunkel';
-  if (f === 'aruun' || m === 'aruun' || f === 'oshkora' || m === 'oshkora') return 'dunkel';
+  if (f === 'afrikaans' || m === 'afrikaans' || f === 'aruun' || m === 'aruun' || f === 'oshkora' || m === 'oshkora') return 'dunkel';
   if (f === 'dragon' || m === 'dragon') return 'schwarz';
   return 'blond';
 }
@@ -41,7 +42,7 @@ function phenotypeFor(mother: string, father: string): Phenotype {
   const tribes = new Set([tribeOf(mother), tribeOf(father)]);
   return {
     hair: hairFor(mother, father),
-    skin: tribes.has('wenja') ? 'hell' : tribes.has('aruun') || tribes.has('oshkora') ? 'dunkel' : tribes.has('dragon') ? 'gebräunt' : 'hell',
+    skin: tribes.has('wenja') ? 'hell' : tribes.has('aruun') || tribes.has('oshkora') || tribes.has('afrikaans') ? 'dunkel' : tribes.has('dragon') ? 'gebräunt' : 'hell',
     eyes: tribes.has('wenja') ? 'grau' : tribes.has('aruun') ? 'blau' : 'dunkel',
   };
 }
@@ -72,7 +73,7 @@ export function advanceDay(s: ReproState, day: number, couples: Record<string, s
     if (day - preg.day < GESTATION_DAYS) continue;
     delete pregnant[mother];
     const motherTribe = tribeOf(mother);
-    const tribe = motherTribe === 'dragon' || motherTribe === 'aruun' || motherTribe === 'oshkora' ? motherTribe : 'nordic';
+    const tribe = motherTribe === 'dragon' || motherTribe === 'aruun' || motherTribe === 'oshkora' || motherTribe === 'afrikaans' ? motherTribe : 'nordic';
     const list = NAMES[tribe];
     if (!list?.length) continue;
     // Count same-day births too, so twins of a tribe never share a name or sex slot.
@@ -97,13 +98,13 @@ const HAIR_TEXT: Record<Hair, string> = { blond: 'hellblondem Flaum', dunkel: 'd
 /** Profile wording names the concrete clue instead of reducing every affair to hair colour. */
 export function childAppearanceText(c: Pick<Child, 'mother' | 'father' | 'social' | 'hair'>): string {
   const traits = foreignTraits(c), mother = tribeOf(c.mother), father = tribeOf(c.father);
-  if (mother === 'oshkora' && father === 'wenja' && traits.includes('skin')) return `auffällig heller Haut und ${HAIR_TEXT[c.hair]}`;
+  if ((mother === 'oshkora' || mother === 'afrikaans') && father === 'wenja' && traits.includes('skin')) return `auffällig heller Haut und ${HAIR_TEXT[c.hair]}`;
   if (mother === 'aruun' && father === 'wenja' && traits.includes('eyes')) return `fremden, grauen Augen und ${HAIR_TEXT[c.hair]}`;
   return HAIR_TEXT[c.hair];
 }
 export function foreignTraitLabel(c: Pick<Child, 'mother' | 'father' | 'social'>): string {
   const traits = foreignTraits(c), mother = tribeOf(c.mother), father = tribeOf(c.father);
-  if (mother === 'oshkora' && father === 'wenja' && traits.includes('skin')) return 'die auffällig helle Haut';
+  if ((mother === 'oshkora' || mother === 'afrikaans') && father === 'wenja' && traits.includes('skin')) return 'die auffällig helle Haut';
   if (mother === 'aruun' && father === 'wenja' && traits.includes('eyes')) return 'die fremden, grauen Augen';
   return 'das fremde Haar';
 }

@@ -64,7 +64,7 @@ export function lungeIndex(n: number, time: number, period = 1400): number {
 export type FightingStyle = 'spear' | 'melee';
 export const SPEAR_REACH = 35, SPEAR_RETREAT = 20;
 /** Uploaded Aruun looks 1, 4 and 5 carry spears; identities may reuse a look. */
-export const fightingStyle = (look: string): FightingStyle => /^aruun-m[145]$/.test(look) ? 'spear' : 'melee';
+export const fightingStyle = (look: string): FightingStyle => /^(aruun-m[145]|jungle-m[012])$/.test(look) ? 'spear' : 'melee';
 export const strikeReach = (style: FightingStyle) => style === 'spear' ? SPEAR_REACH : 19;
 /** Spearmen hold the outer ring and step away before thrusting; axes close in. */
 export function fightingGoal(style: FightingStyle, self: Pt, target: Pt, lunging: boolean, i: number, n: number, time: number, seed = 0): { goal: Pt; retreat: boolean; speed: number } {

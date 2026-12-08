@@ -1,5 +1,6 @@
 /** Village couples, seduction, secret affairs and jealousy. Engine-free; no rewards or offspring yet. */
 import { ARUUN_COUPLES } from './aruun-people';
+import { JUNGLE_COUPLES } from './jungle-people';
 import { DRAGON_OUTPOST_COUPLES } from './dragon-outposts';
 import { OSHKORA_OUTPOST_COUPLES } from './oshkora-outposts';
 export type CouplesState = {
@@ -26,6 +27,7 @@ export const COUPLES: Record<string, string> = {
   'desert-w0': 'desert-m0',     // Sahra & Khaz
   'desert-w1': 'desert-m2',     // Qamra & Zarun
   ...ARUUN_COUPLES,
+  ...JUNGLE_COUPLES,
   ...DRAGON_OUTPOST_COUPLES,
   ...OSHKORA_OUTPOST_COUPLES,
 };

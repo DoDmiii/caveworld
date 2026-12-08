@@ -85,3 +85,7 @@
 - [ ] Eigene Sand- und Fels-Schritte, sobald der Nutzer sie liefert
 
 - [x] Oshkora-Erweiterung: Salzlagune (4 Bewohner, 4 Hütten, Salzbeete) und Hirten-Oase (2 Bewohner, Schutzhütte, Dornenpferch); alte Heimatindizes erhalten, 588 Tests bestanden, beide Hütteneingänge im Spiel geprüft; Ziegen warten auf passende Grafiken.
+
+- [x] Afrikaans: sechs Original-Atlanten, 15 Bewohner in vier Dörfern, eigene Steckbriefe/Paare/Hütten und vorhandene Tagesabläufe anbinden.
+- [x] Afrikaans-Notizbuch Stufen 0–3 und Aruun/Yamar-Vorgeschichte ergänzen, Freischaltung und Speicherung prüfen.
+- [x] Afrikaans: 604 Gesamtprüfungen plus neue Wiederherstellungsprüfung bestanden; vier Dörfer besucht, Bikos Steckbrief und vier echte Grüße, volle Notizbuchseite nach Neuladen sowie Handy-Hoch-/Querformat geprüft; Biko und Amina nachts in eigenen Betten der Ratshütte gesehen. Afrikaans-Kinder bleiben bis zu passenden Grafiken unsichtbar; Kämpfe und Brände nicht live geprüft.

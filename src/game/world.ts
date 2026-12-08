@@ -9,7 +9,7 @@ import { indoorGoal } from './indoor-life';
 import { bodyFoundOutcome, witnessesOf, resolveDeed, startRumor, spreadRumors, EMPTY_RUMORS, type RumorState, type DeedKind, type Observer } from './events';
 import { openEscape, steerAround } from './flee-steer';
 import { EMPTY_CARRIERS, startCarriers, stepCarriers, isCarrier, pruneCarriers, type CarrierState, type CarrierView } from './chase';
-import { EMPTY_LORE, recordLore, tribeOfVillage, LORE, type LoreState, type LoreEvent, type TribeId } from './lore';
+import { EMPTY_LORE, restoreLore, recordLore, tribeOfVillage, LORE, type LoreState, type LoreEvent, type TribeId } from './lore';
 import { EMPTY_FEAR, addFear, addFearAmount, decayFear, fearOf, moraleBreaks, canDemandTribute, demandTribute, fearTier, TRIBUTE_REL_COST, type FearState, type FearEvent } from './fear';
 import { DRUM_ICON } from './signal-art';
 import { campWarrior, hornReady, recallOrders, alarmThreats, campResponse, campAlarmActive, CAMP_RESPONSE_RANGE, HORN_COOLDOWN_MINUTES, HORN_RECALL_MINUTES, DRUM_REACH } from './signals';
@@ -24,6 +24,7 @@ import { paintDragonGround, DRAGON_PROP_ART } from './dragon-render';
 import { OSHKORA_TEXTURES, OSHKORA_HOUSES, OSHKORA_FENCES, oshkoraAt, oshkoraGround, oshkoraSettlementAt } from './oshkora';
 import { ARUUN_VILLAGE_TEXTURES, ARUUN_HOUSES, ARUUN_PROPS, ARUUN_FIRES, aruunVillageAt, aruunVillageGround } from './aruun-villages';
 import { ARUUN_RESIDENT_HUTS } from './aruun-people';
+import { JUNGLE_RESIDENT_HUTS } from './jungle-people';
 import { DRAGON_OUTPOST_HOUSES, DRAGON_OUTPOST_PROPS, DRAGON_OUTPOST_FIRES, dragonOutpostAt } from './dragon-outposts';
 import { OSHKORA_OUTPOST_HOUSES, OSHKORA_OUTPOST_PROPS, OSHKORA_OUTPOST_FIRES } from './oshkora-outposts';
 import { JUNGLE_TEXTURES, JUNGLE_HOUSES, JUNGLE_PROPS, JUNGLE_FIRES, jungleVillageAt, jungleVillageGround } from './jungle-villages';
@@ -353,7 +354,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (time > this.residentsAt) {
         this.residentsAt = time + 1000;
         this.residentHomes = assignResidents(FLAMMABLE_HOUSES, people.map(r => {
-          const hut = r.home !== 'camp' ? ARUUN_RESIDENT_HUTS[r.id] : undefined;
+          const hut = r.home !== 'camp' ? ARUUN_RESIDENT_HUTS[r.id] ?? JUNGLE_RESIDENT_HUTS[r.id] : undefined;
           return { id: r.id, home: r.home, ...(hut ? { hut } : {}) };
         }));
       }
@@ -1766,7 +1767,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.fires = { ...(g.fires ?? {}) };
       for (const img of this.peltSprites.values()) img.destroy(); this.peltSprites.clear();
       this.groundPelts = (g.groundPelts ?? []).map(p => ({ ...p }));
-      this.lore = g.lore ? { ...(g.lore.nordics ? { nordics: { ...g.lore.nordics } } : {}), ...(g.lore.dragon ? { dragon: { ...g.lore.dragon } } : {}), ...(g.lore.oshkora ? { oshkora: { ...g.lore.oshkora } } : {}), ...(g.lore.aruun ? { aruun: { ...g.lore.aruun } } : {}), ...(g.lore.velka ? { velka: { ...g.lore.velka } } : {}) } : EMPTY_LORE;
+      this.lore = restoreLore(g.lore);
       this.fear = g.fear ? { fear: { ...g.fear.fear }, tributeDay: { ...g.fear.tributeDay }, grudge: { ...g.fear.grudge }, day: g.fear.day } : EMPTY_FEAR;
       this.rumors = g.rumors ? { rumors: g.rumors.rumors.map(r => ({ ...r, reached: [...r.reached] })) } : EMPTY_RUMORS;
       this.carriers = EMPTY_CARRIERS;
@@ -2362,6 +2363,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         {const o=!this.inPocket()?oshkoraSettlementAt(p.x,p.y):undefined;if(o&&o.name!==this.inOshkora){this.message=`${o.name} · ${o.name==='Salzlagune'?'Salzsammler an der Südküste':o.name==='Hirten-Oase'?'ein Rastplatz der Oshkora am Schilfloch':o.name==='Ockergrube'?'die roten Gruben der Ockergräber':o.name==='Akazienrast'?'Sammler unter den östlichen Akazien':'der Kraal der Ziegenhirten'}`;this.messageUntil=time+3600;this.noteLoreTribe('oshkora','met');}this.inOshkora=o?.name;}
         {const o=!this.inPocket()?dragonOutpostAt(p.x,p.y,40):undefined;if(o&&o!==this.inOutpost){this.noteLoreTribe('dragon','met');this.message=`${o.name} · ein Ort der Drachenmenschen`;this.messageUntil=time+3000;}this.inOutpost=o;}
         {const inA=!this.inPocket()&&!!aruunVillageAt(p.x,p.y,60);if(inA&&!this.inAruun)this.noteLoreTribe('aruun','met');this.inAruun=inA;}
+        {const inJ=!this.inPocket()&&biomeAt(p.x,p.y)==='jungle';if(inJ&&!this.inAfrikaans)this.noteLoreTribe('afrikaans','met');this.inAfrikaans=inJ;}
         {const inV=!this.inPocket()&&!!velkaSiteAt(p.x,p.y,60);if(inV&&!this.inVelka)this.noteLoreTribe('velka','met');this.inVelka=inV;}
         this.health=Math.max(0,this.health-survivalDamage(this.hunger,this.warmth,dt)-bleedDamage(this.bleedUntil,time,dt));if(isBleeding(this.bleedUntil,time)&&time>this.nextTrail){this.nextTrail=time+450;this.bleed(p.x,p.y+6,0,1,2);}
         if(time>=this.messageUntil){
@@ -2866,6 +2868,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     inOshkora: string | undefined;
     inAruun = false;
     inVelka = false;
+    inAfrikaans = false;
     inOutpost: { name: string } | undefined;
     fireHouseNear(p: { x: number; y: number }) { return FLAMMABLE_HOUSES.find(h => { const d = doorPoint(h); return Math.hypot(p.x - d.x, p.y - d.y) < IGNITE_RANGE; }); }
     /** Swaps hut/ruin textures and spawns flames, smoke and glow whenever a hut changes phase. */

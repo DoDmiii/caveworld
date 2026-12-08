@@ -9,6 +9,7 @@ import { ARUUN_HOUSES, ARUUN_RUINS } from './aruun-villages';
 import { DRAGON_OUTPOST_HOUSES } from './dragon-outposts';
 import { OSHKORA_OUTPOST_HOUSES } from './oshkora-outposts';
 import { JUNGLE_HOUSES, JUNGLE_RUINS } from './jungle-villages';
+import { AFRIKAANS_VILLAGES } from './biomes';
 import flame from '@/assets/fire/house-flame.png.asset.json';
 import smoke from '@/assets/fire/smoke-column.png.asset.json';
 import c0 from '@/assets/fire/hut-0-ruin.png.asset.json';
@@ -55,7 +56,7 @@ export const FLAMMABLE_HOUSES: FlammableHouse[] = [
   ...ARUUN_HOUSES.map(h => ({ id: h.id, key: h.key, x: h.x, y: h.y, owner: 'aruun' as const, village: h.village, name: h.name })),
   ...DRAGON_OUTPOST_HOUSES.map(h => ({ id: h.id, key: h.key, x: h.x, y: h.y, owner: 'dragon' as const, village: h.village, name: h.name })),
   ...OSHKORA_OUTPOST_HOUSES.map(h => ({ id: h.id, key: h.key, x: h.x, y: h.y, owner: 'desert' as const, village: h.village, name: h.name })),
-  ...JUNGLE_HOUSES.map(h => ({ id: h.id, key: h.key, x: h.x, y: h.y, owner: 'jungle' as const, name: h.name })),
+  ...JUNGLE_HOUSES.map(h => ({ id: h.id, key: h.key, x: h.x, y: h.y, owner: 'jungle' as const, village: 14 + AFRIKAANS_VILLAGES.findIndex(v => v.name === h.name), name: h.name })),
 ];
 /** Point in front of the door where the player stands to light the roof or rebuild. */
 export const doorPoint = (h: { x: number; y: number }) => ({ x: h.x, y: h.y + 28 });
