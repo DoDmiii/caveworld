@@ -59,8 +59,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
     id: "nordics",
     name: TRIBES.nordics.name,
     subtitle: "Das Volk der Tundra",
-    rumor:
-      "Aus dem Norden erzählt man sich von einem weißen Land hinter dem Gebirge, wo Fremde nicht willkommen sind.",
+    rumor: "Aus dem Norden erzählt man sich von einem weißen Land hinter dem Gebirge, wo Fremde nicht willkommen sind.",
     sections: [
       {
         level: 1,
@@ -90,8 +89,7 @@ export const LORE: Record<TribeId, LoreTribe> = {
     id: "dragon",
     name: TRIBES.dragon.name,
     subtitle: "Das Volk der Terrassen",
-    rumor:
-      "Reisende sprechen von Terrassen im fernen Nordosten, wo ein Volk einen Drachen anbetet.",
+    rumor: "Reisende sprechen von Terrassen im fernen Nordosten, wo ein Volk einen Drachen anbetet.",
     sections: [
       {
         level: 1,
@@ -262,7 +260,8 @@ export const LORE: Record<TribeId, LoreTribe> = {
     id: "afrikaans",
     name: TRIBES.afrikaans.name,
     subtitle: "Das Volk des tiefen Grüns",
-    rumor: "Tief im dampfenden Dschungel des Südostens, hinter den Sümpfen und Schlingpflanzen, lauert ein Volk im Dickicht. Wer ohne Einladung ihr Reich betritt, hört nur noch das dumpfe Pochen von Holztrommeln, bevor ein Speer aus dem Blätterdach fliegt.",
+    rumor:
+      "Tief im dampfenden Dschungel des Südostens, hinter den Sümpfen und Schlingpflanzen, lauert ein Volk im Dickicht. Wer ohne Einladung ihr Reich betritt, hört nur noch das dumpfe Pochen von Holztrommeln, bevor ein Speer aus dem Blätterdach fliegt.",
     sections: [
       {
         level: 1,
@@ -271,8 +270,8 @@ export const LORE: Record<TribeId, LoreTribe> = {
       },
       {
         level: 2,
-        title: "Dörfer, Bartwuchs und die alte Spaltung",
-        text: "Die Afrikaans bauen runde Kuppelhütten und Ratshäuser aus gebogenen Stämmen, Palmfasern und Rinde. Ihr Hauptort ist die befestigte Kuba-Lichtung; an den Flüssen fischen sie bei Mosi-Ufer, im Lager Simbani pirschen die Großwildjäger und Zambe-Kral sichert die Küste. Nur wenige ihrer Männer besitzen den Wuchs für dichte Vollbärte – meist tragen sie glatte Wangen oder schmale Ziegenbärte, ganz im Gegensatz zu den dicht behaarten Erben der Yamar im Norden. Älteste wissen um eine uralte Blutsbande: Die Afrikaans sind nah mit dem Knochenvolk der Aruun im dunklen Tannenwald nördlich von ihnen verwandt. Doch vor Generationen zerstritten sich beide Stämme unversöhnlich. Trotz der genetischen Nähe herrscht heute tiefe Feindschaft. Den Afrikaans fehlen die leuchtend blauen Augen der Aruun – jenes Erbe, das die Aruun erst durch die Eroberung der Yamar aus dem Nordwesten erhielten.",
+        title: "Dörfer und die alte Spaltung",
+        text: "Die Afrikaans bauen runde Kuppelhütten und Ratshäuser aus gebogenen Stämmen, Palmfasern und Rinde. Ihr Hauptort ist die befestigte Kuba-Lichtung; an den Flüssen fischen sie bei Mosi-Ufer, im Lager Simbani pirschen die Großwildjäger und Zambe-Kral sichert die Küste. Nur wenige ihrer Männer besitzen den Wuchs für dichte Vollbärte – meist tragen sie glatte Wangen oder schmale Ziegenbärte, ganz im Gegensatz zu den dicht behaarten Erben der Yamar im Norden. Auffällig ist zudem ihre verminderte Intelligenz und Innovationsbereitschafts, welche sie mit einem aggressivem Verhalten gegenüber anderer Völker kompensieren. Älteste wissen um eine uralte Blutsbande: Die Afrikaans sind nah mit dem Knochenvolk der Aruun im dunklen Tannenwald nördlich von ihnen verwandt. Doch vor Generationen zerstritten sich beide Stämme unversöhnlich. Trotz der genetischen Nähe herrscht heute tiefe Feindschaft. Den Afrikaans fehlen die leuchtend blauen Augen der Aruun – jenes Erbe, das die Aruun erst durch die Eroberung der Yamar aus dem Nordwesten erhielten.",
       },
       {
         level: 3,
@@ -302,7 +301,9 @@ export const EMPTY_LORE: LoreState = {};
 
 /** Restore all registered cultures without a second, easily outdated culture list in the engine. */
 export function restoreLore(saved?: Partial<Record<Exclude<TribeId, "wenja">, LoreCounter | undefined>>): LoreState {
-  return Object.fromEntries(Object.entries(saved ?? {}).flatMap(([id, counter]) => counter ? [[id, { ...counter }]] : []));
+  return Object.fromEntries(
+    Object.entries(saved ?? {}).flatMap(([id, counter]) => (counter ? [[id, { ...counter }]] : [])),
+  );
 }
 
 export type LoreEvent = "met" | "contact" | "champion";
