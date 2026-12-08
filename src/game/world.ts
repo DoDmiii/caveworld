@@ -2031,7 +2031,10 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         // Aruun fir forest east of the river: darker, mossy ground plus its fishing rivers and lakes.
         for(let y=0;y<WORLD;y+=2){const x0=Math.floor(riverX(y)+76);c.fillStyle='rgba(16,26,24,0.42)';c.fillRect(x0,y,WORLD-x0,2);}
         const aw=(col:string,width:number)=>{c.strokeStyle=col;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';for(const r of ARUUN_RIVERS){c.beginPath();r.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}};
+        // The forest rivers end at the great river's edge instead of drawing their rounded ends over its water.
+        c.save();c.beginPath();c.moveTo(riverX(0)+58,0);for(let y=0;y<=WORLD;y+=8)c.lineTo(riverX(y)+58,y);c.lineTo(WORLD,WORLD);c.lineTo(WORLD,0);c.closePath();c.clip();
         aw('#423e32',ARUUN_RIVER_HALF*2+10);aw('#3c5a5e',ARUUN_RIVER_HALF*2);aw('#2c4a52',ARUUN_RIVER_HALF*2-12);
+        c.restore();
         for(const l of ARUUN_LAKES)for(const [s,col] of [[1.08,'#423e32'],[1,'#3e5e60'],[0.9,'#2e4e54'],[LAKE_DEEP,'#223a42']] as const){c.fillStyle=col;c.beginPath();c.ellipse(l.x,l.y,l.rx*s,l.ry*s,0,0,Math.PI*2);c.fill();}
         // Fade the start region's edges into the surrounding biome layer.
         c.globalCompositeOperation='destination-out';const F=260;
