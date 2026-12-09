@@ -1024,7 +1024,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         for (const st of this.flow.streaks) {
           const q = streakPose(this.flow, st);
           if (!view(q.x, q.y) || q.alpha < 0.05) continue;
-          const ford = q.kind === 'ford', len = ford ? 5 : q.kind === 'stream' ? 4 : 3;
+          const ford = q.kind === 'ford', len = q.kind === 'river' ? 9 : ford ? 6 : q.kind === 'stream' ? 5 : 3;
           wg.fillStyle(ford ? 0xffffff : 0xdcecef, q.alpha * dim * (ford ? 0.75 : 0.55));
           if (Math.abs(q.dy) >= Math.abs(q.dx)) wg.fillRect(Math.round(q.x), Math.round(q.y), 1, len);
           else wg.fillRect(Math.round(q.x), Math.round(q.y), len, 1);

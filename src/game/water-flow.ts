@@ -50,8 +50,8 @@ export function waterLines(): readonly WaterLine[] {
     const x = riverX(y);
     if (coastDepth(x, y) > 30) river.push([x, y]);
   }
-  lines = [mk("river", river, RIVER_HALF, 24, 3.2)];
-  for (const s of STREAMS) lines.push(mk("stream", s, STREAM_HALF, 38, 5));
+  lines = [mk("river", river, RIVER_HALF, 30, 10)];
+  for (const s of STREAMS) lines.push(mk("stream", s, STREAM_HALF, 38, 7));
   for (const s of ARUUN_RIVERS) lines.push(mk("forest", s, ARUUN_RIVER_HALF, 15, 4.5));
   for (const fy of FORDS)
     lines.push(

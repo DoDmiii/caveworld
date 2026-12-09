@@ -61,6 +61,6 @@ describe("water flow", () => {
     expect(a.streaks.map((s) => [s.line, Math.round(s.s), Math.round(s.off * 100)])).toEqual(
       b.streaks.map((s) => [s.line, Math.round(s.s), Math.round(s.off * 100)]),
     );
-    expect(a.streaks.length).toBeLessThan(700);
+    expect(a.streaks.length).toBeLessThan(1200);
   });
 });
