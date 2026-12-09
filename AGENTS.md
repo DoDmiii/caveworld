@@ -59,6 +59,7 @@
 - Keep camp guard-post choices and spot spreading engine-free in guards.ts; world.ts turns them into temporary post orders (never saved companion orders) and campResponse reuses them as alarm stand-by spots.
 - Keep hut interiors engine-free in interiors.ts, art in interior-render.ts; save only the hut ID.
 - Keep hut residency rules engine-free in hut-residents.ts; world.ts steers/hides residents and never saves indoor state.
+- River flow streaks: engine-free water-flow.ts; world.ts only draws.
 
 - Keep dry-land water, shade, heat and thirst rules engine-free in desert.ts; thirst saves optionally for old saves.
 - Keep dry-land vegetation rules (palm vs. acacia by position, oasis palm rings, thornbush scatter, canopy shade) engine-free in desert-flora.ts; tree looks derive from position so regrown stumps keep their look without extra save data.

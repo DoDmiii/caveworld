@@ -2,6 +2,7 @@ import { CAVES, CAVE_IDS, CAVE_SIZE, CAVE_SPAWN, CAVE_EXIT, PAINT_WALL, PAINTING
 import { renderCave } from './cave-render';
 import { FIST_FINISHER } from './wedge';
 import { EMPTY_DUELS, DUEL_EFFECTS, DUEL_HP, RING_RADIUS, SPECTATOR_RANGE, CHALLENGE_REACH, APPROACH_SPEED, APPROACH_ESCAPE, GATHER_MS, FIST_FINISHER_IMPACT, MOCK_LINES, CHEER_LINES, rollRules, acceptChance, claimsWoman, opponentDamage, playerDuelDamage, hitDuelist, playerYields, leftRing, ringSlot, duelTribute, recordOutcome, isShamed, onCooldown, setCooldown, nextMockDelay, challengeLine, rulesText, newDuelAi, duelThink, staggerAi, isDodging, duelVelocity, type DuelBook, type DuelRules, type DuelCause, type DuelOutcome, type DuelAi } from './duel';
+import { createFlow, tickFlow, streakPose, type FlowState } from './water-flow';
 import { createFlocks, createFish, tickFlocks, tickFish, guardsNotice, type Flock, type Fish, type Movement } from './ambient';
 import { FOG_BANKS, FOREST_ART, fogDensity } from './forest-ambience';
 import { discoverBodies, type HiddenBody } from './body-discovery';
@@ -985,7 +986,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     minedRocks: [number, number][] = [];
     lootedHouses: string[] = [];
     folk: Folk[] = [];
-    flocks: Flock[] = createFlocks(); fish: Fish[] = createFish(); birdGfx?: Phaser.GameObjects.Graphics; fishGfx?: Phaser.GameObjects.Graphics; nextBirdMsg = 0;
+    flocks: Flock[] = createFlocks(); fish: Fish[] = createFish(); flow: FlowState = createFlow(); flowGfx?: Phaser.GameObjects.Graphics; birdGfx?: Phaser.GameObjects.Graphics; fishGfx?: Phaser.GameObjects.Graphics; nextBirdMsg = 0;
     fogGfx?: Phaser.GameObjects.Graphics; ambientClock = 0;
     tickAmbient(time: number, delta: number, p: Phaser.Physics.Arcade.Sprite, m: Movement) {
       if (input.paused) return;
@@ -1014,6 +1015,20 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         const wig = Math.round(Math.sin(f.phase * 3)), fleeing = f.fleeUntil > time;
         fg.fillStyle(0x5d6f6a, 0.85).fillRect(f.x - 3, f.y - 1 + wig * 0.5, 6, 2); fg.fillStyle(0xc77a8a, 0.8).fillRect(f.x - 1, f.y, 3, 1);
         if (fleeing) fg.fillStyle(0xe8f4ff, 0.7).fillRect(f.x - f.dx * 6 - 1, f.y - f.dy * 6 - 1, 2, 2);
+      }
+      // River flow: light streaks drift downstream, fainter at night; only those on screen are drawn.
+      {
+        tickFlow(this.flow, dt);
+        const wg = this.flowGfx ??= this.add.graphics().setDepth(5), dim = isNight(clockOf(this.clock).minutesOfDay) ? 0.55 : 1;
+        wg.clear();
+        for (const st of this.flow.streaks) {
+          const q = streakPose(this.flow, st);
+          if (!view(q.x, q.y) || q.alpha < 0.05) continue;
+          const ford = q.kind === 'ford', len = ford ? 5 : q.kind === 'stream' ? 4 : 3;
+          wg.fillStyle(ford ? 0xffffff : 0xdcecef, q.alpha * dim * (ford ? 0.75 : 0.55));
+          if (Math.abs(q.dy) >= Math.abs(q.dx)) wg.fillRect(Math.round(q.x), Math.round(q.y), 1, len);
+          else wg.fillRect(Math.round(q.x), Math.round(q.y), len, 1);
+        }
       }
       const fog = this.fogGfx ??= this.add.graphics().setDepth(94000);
       fog.clear();
@@ -2298,7 +2313,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     override update(time:number, delta:number) {
       const p=this.player;if(!p)return;
       this.tickSteps(p);
-      this.fogGfx?.setVisible(!this.inPocket()); this.birdGfx?.setVisible(!this.inPocket()); this.fishGfx?.setVisible(!this.inPocket());
+      this.fogGfx?.setVisible(!this.inPocket()); this.birdGfx?.setVisible(!this.inPocket()); this.fishGfx?.setVisible(!this.inPocket()); this.flowGfx?.setVisible(!this.inPocket());
       if (this.caves.current) { this.updateCave(time, delta); return; }
       if (this.hut) { this.updateHut(time, delta); return; }
       { const door = this.carried || (input.torch === 'main' && this.owned.includes('torch')) ? undefined : this.openHutAt(p.x, p.y);
