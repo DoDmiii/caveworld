@@ -14,6 +14,16 @@ const game: GameSave = {
 beforeEach(() => localStorage.clear());
 
 describe('save', () => {
+  it('retains capped corpse hits through world and HUD writes, and accepts old corpses', () => {
+    const fighters = [{ id: 'nordic-m0', hp: 0, phase: 'dead' as const, x: 1000, y: 620, facing: 2, deathClock: 100, corpseHits: 8 }];
+    expect(saveGame({ game: { ...game, fighters } })).toBe(true);
+    expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 0 } })).toBe(true);
+    expect(loadSave()?.game?.fighters).toEqual(fighters);
+    const { corpseHits: _hits, ...old } = fighters[0]!;
+    expect(saveGame({ game: { ...game, fighters: [old] } })).toBe(true);
+    expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 1 } })).toBe(true);
+    expect(loadSave()?.game?.fighters).toEqual([old]);
+  });
   it('keeps Afrikaans notebook progress, household and reused identities independent on reload', () => {
     const lore = { afrikaans: { met: 1, contact: 4 }, aruun: { met: 1, contact: 0 } };
     const profiles = { 'jungle-m0': { trust: 70, skills: { hunt: 3, tough: 5, gather: 1, watch: 4, fire: 2 } }, 'jungle-m0-s': { trust: 5, skills: { hunt: 5, tough: 4, gather: 1, watch: 4, fire: 1 } } };

@@ -2,6 +2,7 @@ import { CAVES, CAVE_IDS, CAVE_SIZE, CAVE_SPAWN, CAVE_EXIT, PAINT_WALL, PAINTING
 import { renderCave } from './cave-render';
 import { FIST_FINISHER } from './wedge';
 import { EMPTY_DUELS, DUEL_EFFECTS, DUEL_HP, RING_RADIUS, SPECTATOR_RANGE, CHALLENGE_REACH, APPROACH_SPEED, APPROACH_ESCAPE, GATHER_MS, FIST_FINISHER_IMPACT, MOCK_LINES, CHEER_LINES, rollRules, acceptChance, claimsWoman, opponentDamage, playerDuelDamage, hitDuelist, playerYields, leftRing, ringSlot, duelTribute, recordOutcome, isShamed, onCooldown, setCooldown, nextMockDelay, challengeLine, rulesText, newDuelAi, duelThink, staggerAi, isDodging, duelVelocity, type DuelBook, type DuelRules, type DuelCause, type DuelOutcome, type DuelAi } from './duel';
+import { corpseHit, corpsePoolScale, corpseWitnesses, inCorpseCone } from './corpse-hits';
 import { createFlow, tickFlow, streakPose, type FlowState } from './water-flow';
 import { createFlocks, createFish, tickFlocks, tickFish, guardsNotice, type Flock, type Fish, type Movement } from './ambient';
 import { FOG_BANKS, FOREST_ART, fogDensity } from './forest-ambience';
@@ -440,7 +441,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       for (const s of this.residentViews) {
         const id = s.getData('residentId') as string | undefined;
         const f = this.folk.find(f => f.sprite === s), c = this.campers.find(c => c.sprite === s);
-        if (!id || f?.combat.phase === 'dead') { s.setDepth(60000 + s.y - 4); continue; }
+        if (!id || f?.combat.phase === 'dead') { s.setDepth(60000 + s.y - 4); f?.pool?.setPosition(s.x + 2, s.y + 9).setDepth(s.depth - 2).setVisible(s.visible); continue; }
         s.setDepth(60000 + s.y);
         if (input.paused || this.sleeping || this.dead) { s.setVelocity(0, 0); s.anims.pause(); continue; }
         s.anims.resume();
@@ -553,7 +554,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         const evidence = this.hiddenBodies.find(b => b.id === id);
         if (evidence) { evidence.x = s.x; evidence.y = s.y; }
         s.setPosition(pos.x, pos.y).setAngle(0).setVelocity(0, 0).setData('lying', false).setVisible(false);
-        f?.headSprite?.setVisible(false);
+        f?.headSprite?.setVisible(false); f?.pool?.setVisible(false);
         if (f && f.combat.phase !== 'dead') poseFolk(f);
         if (this.companionOrders.get(id)?.mode === 'follow') this.indoors.delete(id);
       }
@@ -562,7 +563,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       for (const b of this.caveDisabled) b.enable = true;
       this.caveHidden.clear(); this.caveDisabled = []; this.hut = null; this.cavePrompt = null; this.talk = null;
       for (const id of this.indoors.keys()) { const s = this.folk.find(f => f.c.id === id)?.sprite ?? this.campers.find(c => c.template.id === id)?.sprite; if (s) { s.setVisible(false); const b = s.body as Phaser.Physics.Arcade.Body | null; if (b) b.enable = false; } }
-      for (const body of this.hiddenBodies) { const f = this.folk.find(f => f.c.id === body.id); if (f) { f.sprite.setVisible(false); f.headSprite?.setVisible(false); const b = f.sprite.body as Phaser.Physics.Arcade.Body | null; if (b) b.enable = false; } }
+      for (const body of this.hiddenBodies) { const f = this.folk.find(f => f.c.id === body.id); if (f) { f.sprite.setVisible(false); f.headSprite?.setVisible(false); f.pool?.setVisible(false); const b = f.sprite.body as Phaser.Physics.Arcade.Body | null; if (b) b.enable = false; } }
       this.physics.world.setBounds(MAP.x, MAP.y, MAP.w, MAP.h); this.cameras.main.setBounds(MAP.x, MAP.y, MAP.w, MAP.h);
       const o = outsideSpot(hut.house); p.setPosition(o.x, o.y).setVelocity(0, 0); this.lastFacing = 2;
       this.companionActors().filter(a => this.hutCompanions.has(a.id)).forEach((a, i) => {
@@ -818,8 +819,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         changed=true;
         if(r.trap){this.traps=this.traps.map(o=>o.id===t.id?r.trap!:o);}
         else{this.trapSprites.get(t.id)?.destroy();this.trapSprites.delete(t.id);this.traps=this.traps.filter(o=>o.id!==t.id);}
-        if(r.event.kind==='catch'&&hit.creature){const c=hit.creature;c.state='dead';c.sprite.destroy();if(this.target===c)this.target=undefined;this.bleed(t.x,t.y,0,1,6);this.addXp(XP.gazelle);this.message=`Schlinge hat eine Gazelle gefangen · [E] Fleisch holen`;this.messageUntil=time+3000;}
-        else if(r.event.kind==='wound'&&hit.creature){const c=hit.creature;c.hp-=PIT_DAMAGE;this.bleed(c.sprite.x,c.sprite.y,0,1,9);if(c.hp<=0){c.state='dead';c.sprite.destroy();if(this.target===c)this.target=undefined;const meat=this.add.image(c.sprite.x,c.sprite.y,'meat').setDepth(c.sprite.y);this.meatPickups.push({x:c.sprite.x,y:c.sprite.y,sprite:meat});this.addXp(XP[c.kind]);this.message=`${NAME[c.kind]} ist in der Fallgrube verendet`;this.messageUntil=time+3000;}else{c.state='flee';c.stateUntil=time+5000;this.message=`${NAME[c.kind]} hat sich in der Fallgrube verletzt`;this.messageUntil=time+2600;}}
+        if(r.event.kind==='catch'&&hit.creature){const c=hit.creature;c.state='dead';this.leaveAnimalCorpse(c,c.sprite.x,c.sprite.y);c.sprite.destroy();if(this.target===c)this.target=undefined;this.bleed(t.x,t.y,0,1,6);this.addXp(XP.gazelle);this.message=`Schlinge hat eine Gazelle gefangen · [E] Fleisch holen`;this.messageUntil=time+3000;}
+        else if(r.event.kind==='wound'&&hit.creature){const c=hit.creature;c.hp-=PIT_DAMAGE;this.bleed(c.sprite.x,c.sprite.y,0,1,9);if(c.hp<=0){c.state='dead';this.leaveAnimalCorpse(c,c.sprite.x,c.sprite.y);c.sprite.destroy();if(this.target===c)this.target=undefined;const meat=this.add.image(c.sprite.x,c.sprite.y,'meat').setDepth(c.sprite.y);this.meatPickups.push({x:c.sprite.x,y:c.sprite.y,sprite:meat});this.addXp(XP[c.kind]);this.message=`${NAME[c.kind]} ist in der Fallgrube verendet`;this.messageUntil=time+3000;}else{c.state='flee';c.stateUntil=time+5000;this.message=`${NAME[c.kind]} hat sich in der Fallgrube verletzt`;this.messageUntil=time+2600;}}
         else if(r.event.kind==='alarm'){this.message='Knochenrassel klappert – Krieger nähern sich!';this.messageUntil=time+3000;}
       }
       if(changed)this.persist();
@@ -1702,7 +1703,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         groundPelts: this.groundPelts.map(p => ({ ...p })),
         rumors: this.savedRumors(),
         hiddenBodies: this.hiddenBodies.map(b => { const f = this.hut?.house.id === b.hut ? this.folk.find(f => f.c.id === b.id) : undefined; return { ...b, x: f?.sprite.x ?? b.x, y: f?.sprite.y ?? b.y }; }),
-        fighters: this.folk.filter(f => f.combat.hp !== (f.combat.max ?? 60) || f.combat.phase !== 'ready').map(f => ({ id: f.c.id, hp: f.combat.hp, phase: f.combat.phase, x: Math.round(this.residentReturns.get(f.c.id)?.x ?? f.sprite.x), y: Math.round(this.residentReturns.get(f.c.id)?.y ?? f.sprite.y), facing: f.facing, ...(f.deathClock !== undefined && f.combat.phase === 'dead' ? { deathClock: Math.floor(f.deathClock) } : {}), ...(f.beheaded ? { beheaded: true, headPosition: f.headPosition, ...(f.skullTaken ? { skullTaken: true } : {}) } : {}) })),
+        fighters: this.folk.filter(f => f.combat.hp !== (f.combat.max ?? 60) || f.combat.phase !== 'ready').map(f => ({ id: f.c.id, hp: f.combat.hp, phase: f.combat.phase, x: Math.round(this.residentReturns.get(f.c.id)?.x ?? f.sprite.x), y: Math.round(this.residentReturns.get(f.c.id)?.y ?? f.sprite.y), facing: f.facing, ...(f.corpseHits ? { corpseHits: f.corpseHits } : {}), ...(f.deathClock !== undefined && f.combat.phase === 'dead' ? { deathClock: Math.floor(f.deathClock) } : {}), ...(f.beheaded ? { beheaded: true, headPosition: f.headPosition, ...(f.skullTaken ? { skullTaken: true } : {}) } : {}) })),
         companions: this.companionActors().flatMap(a => { const order = this.companionOrders.get(a.id); return order ? [{ id: a.id, mode: order.mode, x: Math.round(a.sprite.x), y: Math.round(a.sprite.y) }] : []; }),
         allies: [...this.allyHp].filter(([, h]) => h.hp < 50 || h.downUntil > 0).map(([id, h]) => ({ id, hp: Math.round(h.hp), downMs: h.downUntil > 0 ? Math.max(0, Math.min(60000, Math.round(h.downUntil - this.time.now))) : 0 })),
         relationships: { village: { ...dv.rel.village }, personal: { ...dv.rel.personal }, alarmUntil: { ...dv.rel.alarmUntil } },
@@ -1789,7 +1790,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.hiddenBodies = (g.hiddenBodies ?? []).filter(b => (g.fighters ?? []).some(f => f.id === b.id && f.phase === 'dead')).map(b => ({ ...b }));
       this.duels = g.duels ? { shame: { ...g.duels.shame }, cooldown: { ...g.duels.cooldown } } : EMPTY_DUELS; this.duel = null;
       this.warband = g.warband ? { pending: { ...g.warband.pending }, cooldown: { ...g.warband.cooldown }, fury: { ...(g.warband.fury ?? {}) }, squads: { ...(g.warband.squads ?? {}) }, active: g.warband.active ? { ...g.warband.active } : undefined } : EMPTY_WARBANDS; this.raidRoster.clear(); this.clearRaidFx();
-      for (const saved of g.fighters ?? []) { const f = this.folk.find(o => o.c.id === saved.id); if (!f) continue; f.combat = { hp: saved.hp, phase: saved.phase, downUntil: saved.phase === 'downed' ? this.time.now + KNOCKDOWN_MS : 0, max: isChampion(f.t) ? CHAMPION_HP : 60 }; f.beheaded = saved.beheaded; f.headPosition = saved.headPosition; f.deathClock = saved.deathClock ?? (saved.phase === 'dead' ? this.clock : undefined); f.skullTaken = saved.skullTaken; f.facing = saved.facing; f.sprite.setPosition(saved.x, saved.y); poseFolk(f); }
+      for (const saved of g.fighters ?? []) { const f = this.folk.find(o => o.c.id === saved.id); if (!f) continue; f.combat = { hp: saved.hp, phase: saved.phase, downUntil: saved.phase === 'downed' ? this.time.now + KNOCKDOWN_MS : 0, max: isChampion(f.t) ? CHAMPION_HP : 60 }; f.corpseHits = saved.corpseHits ?? 0; f.beheaded = saved.beheaded; f.headPosition = saved.headPosition; f.deathClock = saved.deathClock ?? (saved.phase === 'dead' ? this.clock : undefined); f.skullTaken = saved.skullTaken; f.facing = saved.facing; f.sprite.setPosition(saved.x, saved.y); poseFolk(f); }
       for (const order of g.companions ?? []) {
         const actor = this.companionActors().find(a => a.id === order.id); if (!actor) continue;
         if (order.mode === 'follow' && this.followingCount() >= MAX_COMPANIONS) continue;
@@ -3418,6 +3419,63 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       const pool = this.add.ellipse(x + dx * 4, y + 3 + dy * 2, 6 + n * 0.7, 3 + n * 0.35, 0x6e0b0b, 0.75).setDepth(MAP.y - 198);
       this.tweens.add({ targets: pool, alpha: 0, delay: 360000, duration: 60000, onComplete: () => pool.destroy() });
     }
+    animalBodies: { sprite: Phaser.GameObjects.Sprite; deathClock: number; hits: number; pool?: Phaser.GameObjects.Ellipse }[] = [];
+    corpseReactions = new Map<string, number>();
+    corpseFear = new Set<string>();
+    leaveAnimalCorpse(c: Creature, x: number, y: number) {
+      const sprite = this.add.sprite(x, y, `${c.kind}-death`, deathStart(c.kind, c.facing)).setDepth(y - 1);
+      sprite.play(`anim-${c.kind}-death-${c.facing}`);
+      const body = { sprite, deathClock: this.clock, hits: 0 };
+      this.animalBodies.push(body);
+      this.tweens.add({ targets: sprite, alpha: 0, delay: 90000, duration: 8000, onComplete: () => {
+        const found = this.animalBodies.find(b => b === body); found?.pool?.destroy(); sprite.destroy();
+        this.animalBodies = this.animalBodies.filter(b => b !== body);
+      } });
+    }
+    hitCorpseArt(body: { sprite: Phaser.GameObjects.Sprite; pool?: Phaser.GameObjects.Ellipse }, hits: number, fx: number, fy: number) {
+      const s = body.sprite;
+      if (!body.pool?.active) body.pool = this.add.ellipse(s.x + 2, s.y + 9, 22, 9, 0x5a0606, 0.8).setDepth(s.depth - 2);
+      const pool = body.pool;
+      pool.setPosition(s.x + 2, s.y + 9).setDepth(s.depth - 2).setVisible(s.visible).setFillStyle(0x450505, 0.88);
+      this.tweens.killTweensOf(pool);
+      this.tweens.add({ targets: pool, scale: corpsePoolScale(hits), duration: 220 });
+      this.bleed(s.x, s.y + 5, fx, fy, 10);
+      // Keep corpse coordinates fixed: a visual shake must not move saved evidence.
+      if (!s.getData('corpseJolt')) {
+        s.setData('corpseJolt', true); const angle = s.angle;
+        this.tweens.add({ targets: s, angle: angle + 4, duration: 60, yoyo: true, onComplete: () => { s.setAngle(angle).setData('corpseJolt', false); } });
+      }
+      this.sfx('splat', s.x, s.y, 0.45);
+    }
+    reactToCorpse(id: string, x: number, y: number, village: number | undefined, time: number) {
+      if (time < (this.corpseReactions.get(id) ?? 0)) return;
+      this.corpseReactions.set(id, time + 5000);
+      const kin = village === undefined ? undefined : tribeOfVillage(village);
+      const observers: Observer[] = this.folk.filter(f => f.combat.phase === 'ready' && this.inCurrentSpace(f.c.id) && f.sprite.visible).map(f => ({
+        id: f.c.id, x: f.sprite.x, y: f.sprite.y, village: tribeOfVillage(f.t.village), role: isWarrior(f.t) ? 'guard' : 'villager',
+        asleep: !!f.sprite.getData('lying'), bound: f.c.state !== 'free' && f.c.state !== 'camp',
+      }));
+      const companions = new Set(this.folk.filter(f => f.c.state === 'camp' || this.companionOrders.has(f.c.id)).map(f => f.c.id));
+      const reactions = corpseWitnesses(x, y, isNight(clockOf(this.clock).minutesOfDay), this.crouching, kin, observers, companions,
+        (ax, ay, bx, by) => (this.hut ? this.hutView?.walls.getChildren() ?? [] : this.obstacles?.getChildren() ?? []).some(o => {
+          const b = (o as Phaser.Physics.Arcade.Sprite).body; return !!b && blocksSight(ax, ay, bx, by, b);
+        }));
+      for (const r of reactions) {
+        const f = this.folk.find(f => f.c.id === r.id); if (!f || r.reaction === 'none') continue;
+        const mood = this.folkMood.get(f.c.id);
+        if (r.reaction === 'hostile') {
+          if (mood) mood.armedUntil = time + 25000;
+          this.rel = raiseAlarm(this.rel, villageKey(FOLK_HOMES[f.t.village]!.name), Date.now());
+        } else if (r.reaction === 'shock' && mood) (mood as { panicUntil?: number }).panicUntil = time + 15000;
+        this.bark(f.c.id, f.sprite, r.reaction === 'hostile' ? 'attack' : 'flee', time, true,
+          r.reaction === 'hostile' ? 'Lass unsere Toten in Frieden!' : r.reaction === 'uneasy' ? 'Das waren unsere Leute … Hör auf!' : 'Hör auf! Er ist schon tot!');
+        const key = `${id}:${f.t.village}`;
+        if (!companions.has(f.c.id) && !this.corpseFear.has(key)) {
+          this.corpseFear.add(key);
+          this.fear = addFearAmount(this.fear, villageKey(FOLK_HOMES[f.t.village]!.name), 2);
+        }
+      }
+    }
     hurt(c: Creature, dmg: number, fx: number, fy: number, time: number) {
       if (c.kind !== 'mammoth' || dmg > 0) this.bleed(c.sprite.x, c.sprite.y, fx, fy, c.kind === 'gazelle' ? 6 : 9);
       c.hp -= dmg;
@@ -3429,10 +3487,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         const skorra = c.kind !== 'wolf' ? this.standingAllies().find(a => PROFILE_IDS[a.id] === 'skorra' && Math.hypot(a.x - c.sprite.x, a.y - c.sprite.y) < 160 && this.trustProgress[a.id]?.done.includes('meal') && !this.trustProgress[a.id]?.done.includes('hunt')) : undefined;
         c.state = 'dead';
         const mx = c.sprite.x, my = c.sprite.y;
-        // The animal collapses in its facing direction; the last frame stays as a corpse that fades later.
-        const corpse = this.add.sprite(mx, my, `${c.kind}-death`, deathStart(c.kind, c.facing)).setDepth(my - 1);
-        corpse.play(`anim-${c.kind}-death-${c.facing}`);
-        this.tweens.add({ targets: corpse, alpha: 0, delay: 90000, duration: 8000, onComplete: () => corpse.destroy() });
+        this.leaveAnimalCorpse(c, mx, my);
         c.sprite.destroy();
         if (this.target === c) this.target = undefined;
         const meat = this.add.image(mx + 10, my + 8, 'meat').setDepth(my);
@@ -3486,6 +3541,12 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
           if (!this.inCurrentSpace(f.c.id) || f.c.state !== 'free') continue;
           const ddx = f.sprite.x - p.x, ddy = f.sprite.y - p.y, d = Math.hypot(ddx, ddy);
           if (d > reach || (ddx * fx + ddy * fy) / Math.max(0.1, d) < 0.3) continue;
+          if (f.combat.phase === 'dead') {
+            const hit = corpseHit(f.corpseHits ?? 0, f.deathClock, this.clock);
+            if (hit.fresh) { f.corpseHits = hit.hits; this.hitCorpseArt(f, hit.hits, fx, fy); this.reactToCorpse(f.c.id, f.sprite.x, f.sprite.y, f.t.village, time); this.persist(); }
+            else this.sfx('hit', f.sprite.x, f.sprite.y, 0.25);
+            continue;
+          }
           if(f.combat.phase!=='ready')continue;
           if(this.duel&&this.duel.phase!=='done'){if(f.c.id===this.duel.id){if(this.duel.phase==='fight')this.duelStruck(f,hw==='wedge'?24:hw==='spear'?22:hw==='axe'?18:this.clubNow()?16:10,fx,fy,time);else this.duel=null;if(this.duel)continue;}else if(this.inDuelFight())continue;}
           this.allyFocus='f'+f.c.id; struck = true;
@@ -3497,6 +3558,13 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
           else{f.sprite.setTint(0xff6b4a);this.time.delayedCall(140,()=>{f.sprite.clearTint();if(isChampion(f.t))f.sprite.setTint(0xffe6c0);});this.message=isChampion(f.t)?`Treffer! ${CHAMPION_NAMES[f.t.village]} brüllt vor Wut`:'Treffer! Das Dorf greift an!';}
           this.messageUntil=time+2000;
           if(f.combat.phase!=='dead')this.witnessDeed(f,'attack');
+        }
+        if (!this.inPocket()) for (const body of this.animalBodies) {
+          const s = body.sprite;
+          if (!s.active || !s.visible || !inCorpseCone(s.x, s.y, p.x, p.y, fx, fy, reach)) continue;
+          const hit = corpseHit(body.hits, body.deathClock, this.clock);
+          if (hit.fresh) { body.hits = hit.hits; this.hitCorpseArt(body, hit.hits, fx, fy); this.reactToCorpse(`animal:${body.deathClock}:${s.x}:${s.y}`, s.x, s.y, undefined, time); }
+          else this.sfx('hit', s.x, s.y, 0.25);
         }
         // Children are fragile: a hit makes them kneel, a second usually kills them.
         if (!this.hut) for (const k of this.kids) {

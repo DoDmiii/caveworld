@@ -26,3 +26,5 @@
 
 - Keep Afrikaans adult identities, households and couples engine-free in jungle-people.ts and six shared uploaded atlases in jungle-folk.ts; repeated looks keep independent saves, and unsupported child artwork is withheld instead of borrowing another culture.
 - Jungle atlases preserve the existing 32px folk slots with sleep at 200; missing western death directions mirror the same uploaded character's eastern frames, so no ethnicity changes or visible pixels are rescaled.
+
+- Keep corpse-hit freshness, capped pool growth and sight-only witness decisions engine-free in corpse-hits.ts; world.ts applies visuals without loot/XP and fighter saves retain hit counts.

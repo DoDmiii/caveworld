@@ -1,4 +1,8 @@
 # Roadmap
+## Aktueller Auftrag
+- [x] Leichentreffer für Menschen und Tiere, begrenzte Blutlachen und sichtbare Zeugenreaktionen eingebaut.
+- [x] 616 Prüfungen bestanden; frische Menschenleiche, Kriegerreaktion, Verwesungsgrenze und echter Tierkadaver im laufenden Spiel geprüft; keine zusätzlichen EP/Beute. Hüttenreaktionen durch Raumfilter abgesichert, nicht live durchgespielt.
+
 ## Langzeit-Antrieb (Plan, ohne die offene Welt einzuschränken; Reihenfolge nach Nutzen)
 - [ ] Ruf und Legende (zuerst): jedes Volk merkt sich, wer du bist (Retter, Schlächter, Händler, Dieb) auf Basis von Zeugen und Gerüchten; Titel, Aufnahme oder Kopfgeld, Lieder über dich. Baut auf Zeugen/Gerüchten auf.
 - [ ] Stammespolitik ohne den Spieler: Dörfer wachsen, rivalisieren, erobern Außenposten, Fehden (zum Beispiel Velka gegen Nordics ums Yamar-Erbe); der Spieler kann eingreifen oder zusehen.

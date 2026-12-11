@@ -36,6 +36,7 @@ import { CHAMPION_HP, CHAMPION_SCALE } from './raid';
 import { corpseParts } from './corpse-art';
 import { ATTACK_START, folkDeathFrame } from './folk-animation';
 import { bareTex } from './wolf-fur';
+import { corpsePoolScale } from './corpse-hits';
 export { ATTACK_START, DEATH_START } from './folk-animation';
 
 // Atlas: 0–7 idle, then `walk` frames per direction; captives add 8 surrender + 8 bound frames.
@@ -101,6 +102,8 @@ export const surrenderFrameOf = (f: Folk) => surrenderFrame(f.t, f.facing);
 export const boundFrame = (t: FolkTemplate, f: number) => 16 + 8 * t.walk + f;
 
 export type Folk = {
+  corpseHits?: number;
+  pool?: Phaser.GameObjects.Ellipse;
   /** Current look when it differs from the template (wolf hunters without pelt). Never saved. */
   tex?: string | undefined;
   beheaded?: boolean | undefined;
@@ -145,9 +148,9 @@ export function createFolk(scene: Phaser.Scene, obstacles: Phaser.Physics.Arcade
 
 /** A dark pool stays under every corpse for as long as the body lies there. */
 function corpseBlood(f: Folk) {
-  const sc = f.sprite.scene, any = f as Folk & { pool?: Phaser.GameObjects.Ellipse };
-  if (any.pool?.active) return;
-  any.pool = sc.add.ellipse(f.sprite.x + 2, f.sprite.y + 9, 22, 9, 0x5a0606, 0.8).setDepth(f.sprite.y - 6);
+  const sc = f.sprite.scene;
+  if (!f.pool?.active) f.pool = sc.add.ellipse(f.sprite.x + 2, f.sprite.y + 9, 22, 9, 0x5a0606, 0.8).setScale(corpsePoolScale(f.corpseHits ?? 0));
+  f.pool.setPosition(f.sprite.x + 2, f.sprite.y + 9).setDepth(f.sprite.depth - 2).setVisible(f.sprite.visible);
 }
 /** Plays the death fall once, then poseFolk keeps the last frame. */
 export function dieFolk(f: Folk) {
