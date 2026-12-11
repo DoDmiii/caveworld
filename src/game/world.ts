@@ -2040,9 +2040,19 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         for(const [dx,dy,w] of [[-48,-30,8],[40,-34,10],[-30,-50,14],[18,-52,12],[-52,-4,10],[44,-6,9]] as const)rect(c,'#7c8076',CAMP.x+dx,cy+dy,w,4);
         // Warm hearth light pooled on the forecourt.
         c.fillStyle='rgba(180,110,50,0.12)';c.beginPath();c.ellipse(CAMP.x,CAMP.y+30,70,40,0,0,Math.PI*2);c.fill();
-        // Shallow fords: lighter water with stepping stones.
-        for(const fy of FORDS){if(fy<0||fy>WORLD)continue;const fx=riverX(fy);c.fillStyle='#7d9a92';c.fillRect(fx-62,fy-30,124,60);
-          for(let sx=-56;sx<=56;sx+=14){const oy=Math.floor((rand()-.5)*16);rect(c,'#3e4a42',fx+sx-1,fy+oy-4,12,9);rect(c,'#9a9c90',fx+sx,fy+oy-5,10,7);rect(c,'#b8b9ad',fx+sx+2,fy+oy-5,5,2);}}
+        // Shallow fords: an organic gravel bar with soft shallow water, ripples and natural river stones.
+        {let fs=4271;const fr=()=>{fs=(fs*16807)%2147483647;return fs/2147483647;};
+          const blob=(x:number,y:number,rx:number,ry:number,col:string,j=0.18,n=18)=>{c.fillStyle=col;c.beginPath();for(let a=0;a<n;a++){const t=a/n*Math.PI*2,k=1-j+fr()*j*2;const px=x+Math.cos(t)*rx*k,py=y+Math.sin(t)*ry*k;a?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();c.fill();};
+          for(const fy of FORDS){if(fy<0||fy>WORLD)continue;const fx=riverX(fy);
+            blob(fx,fy,92,46,'rgba(120,118,98,0.55)',0.22);blob(fx,fy,80,38,'#7f8c7c',0.2);
+            blob(fx,fy,70,32,'#6f948c',0.16);blob(fx-6,fy+2,52,22,'#84a8a0',0.2);blob(fx+10,fy-4,30,12,'#98b8ae',0.25);
+            for(let i=0;i<70;i++){const a=fr()*Math.PI*2,d=Math.sqrt(fr());rect(c,['#a9ab98','#6e7464','#8f927f'][i%3]!,Math.floor(fx+Math.cos(a)*d*84),Math.floor(fy+Math.sin(a)*d*40),2,1+(i%2));}
+            for(let i=0;i<9;i++){const ry=fy-22+fr()*44,rx=fx-60+fr()*120;rect(c,'rgba(210,228,220,0.45)',Math.floor(rx),Math.floor(ry),6+Math.floor(fr()*10),1);}
+            for(let sx=-54;sx<=54;sx+=12+Math.floor(fr()*6)){const ox=sx+(fr()-.5)*4,oy=(fr()-.5)*14,w=7+fr()*6,h=5+fr()*3;const x=fx+ox,y=fy+oy;
+              c.fillStyle='rgba(20,30,28,0.45)';c.beginPath();c.ellipse(x+1,y+2,w*0.62,h*0.55,0,0,Math.PI*2);c.fill();
+              rect(c,'rgba(200,222,214,0.5)',Math.floor(x-w*0.7),Math.floor(y+h*0.5),Math.floor(w*1.4),1);
+              blob(x,y,w*0.55,h*0.5,'#5f6459',0.25,9);blob(x-1,y-1,w*0.45,h*0.38,'#8c8f82',0.25,9);rect(c,'#b4b6a8',Math.floor(x-w*0.2),Math.floor(y-h*0.3),2,1);}
+            for(const s of [-1,1])for(let i=0;i<14;i++){const x=fx+s*(62+fr()*24),y=fy-34+fr()*68;rect(c,'#3f5a3a',Math.floor(x),Math.floor(y),1,4+Math.floor(fr()*4));rect(c,'#58704a',Math.floor(x+1),Math.floor(y+1),1,3);}}}
         // Aruun fir forest east of the river: darker, mossy ground plus its fishing rivers and lakes.
         for(let y=0;y<WORLD;y+=2){const x0=Math.floor(riverX(y)+76);c.fillStyle='rgba(16,26,24,0.42)';c.fillRect(x0,y,WORLD-x0,2);}
         const aw=(col:string,width:number)=>{c.strokeStyle=col;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';for(const r of ARUUN_RIVERS){c.beginPath();r.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}};
@@ -2050,6 +2060,11 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         c.save();c.beginPath();c.moveTo(riverX(0)+58,0);for(let y=0;y<=WORLD;y+=8)c.lineTo(riverX(y)+58,y);c.lineTo(WORLD,WORLD);c.lineTo(WORLD,0);c.closePath();c.clip();
         aw('#423e32',ARUUN_RIVER_HALF*2+10);aw('#3c5a5e',ARUUN_RIVER_HALF*2);aw('#2c4a52',ARUUN_RIVER_HALF*2-12);
         c.restore();
+        // Soft river mouths: each forest river fans out and blends into the great river instead of ending at a hard edge.
+        for(const r of ARUUN_RIVERS){const e=r[r.length-1]!,b=r[r.length-2]!;if(Math.abs(e[0]-riverX(e[1]))>2)continue;const dx=e[0]-b[0],dy=e[1]-b[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+          for(let k=0;k<=14;k++){const t=k/14,d=(1-t)*70,cx=e[0]-ux*d+ux*24*t,cy=e[1]-uy*d+uy*24*t,w=ARUUN_RIVER_HALF*(1+t*1.1);
+            c.fillStyle=`rgba(${Math.round(60-t*6)},${Math.round(92+t*20)},${Math.round(96+t*20)},${0.6-t*0.35})`;c.beginPath();c.ellipse(cx,cy,w*1.1,w*0.8,Math.atan2(uy,ux),0,Math.PI*2);c.fill();}
+          for(let k=0;k<6;k++){const x=e[0]-ux*(10+k*8),y=e[1]-uy*(10+k*8)+(k%2?5:-5);rect(c,'rgba(190,214,208,0.4)',Math.floor(x),Math.floor(y),6,1);}}
         for(const l of ARUUN_LAKES)for(const [s,col] of [[1.08,'#423e32'],[1,'#3e5e60'],[0.9,'#2e4e54'],[LAKE_DEEP,'#223a42']] as const){c.fillStyle=col;c.beginPath();c.ellipse(l.x,l.y,l.rx*s,l.ry*s,0,0,Math.PI*2);c.fill();}
         // Fade the start region's edges into the surrounding biome layer.
         c.globalCompositeOperation='destination-out';const F=260;
