@@ -1,13 +1,13 @@
 import PF from 'pathfinding';
 import type * as Phaser from 'phaser';
 import { separation, type Pt } from './combat';
-import { companionSpeed, formationSlot, type CompanionOrder } from './companions';
+import { companionSpeed, formationSlot, shouldFollow, type CompanionOrder } from './companions';
 import { MAP } from './biomes';
 import { coastWalkable } from './coast';
 
 export type Block = Pt & { width: number; height: number };
 export type CompanionActor = { id: string; sprite: Phaser.Physics.Arcade.Sprite; texture: string; home: Pt; facing: number; face: (direction: number) => void; pace?: number };
-type Route = { points: Pt[]; next: number; goal: Pt };
+type Route = { points: Pt[]; next: number; goal: Pt; destination?: Pt };
 const finder = new PF.AStarFinder({ allowDiagonal: true, dontCrossCorners: true });
 
 /** Feet-anchored actor footprint, matching the Arcade collision body. */
@@ -56,9 +56,10 @@ export function findCompanionPath(start: Pt, goal: Pt, blocks: Block[]): Pt[] {
 
 export class CompanionMovement {
   private routes = new Map<string, Route>();
-  reset(id: string) { this.routes.delete(id); }
+  private following = new Map<string, { walking: boolean; player: Pt }>();
+  reset(id: string) { this.routes.delete(id); this.following.delete(id); }
   tick(actors: CompanionActor[], orders: Map<string, CompanionOrder>, player: Pt, facing: number, time: number,
-    stopped: boolean, sprinting: boolean, crouching: boolean, blocks: Block[], engage = new Map<string, Pt>()) {
+    stopped: boolean, sprinting: boolean, crouching: boolean, blocks: Block[], engage = new Map<string, Pt>(), onReturn?: (order: CompanionOrder) => void) {
     const following = actors.filter(a => orders.get(a.id)?.mode === 'follow').sort((a, b) => a.id.localeCompare(b.id));
     for (const actor of actors) {
       const order = orders.get(actor.id); if (!order) continue;
@@ -66,18 +67,34 @@ export class CompanionMovement {
       const idle = () => { s.setVelocity(0, 0); s.anims.stop(); s.setTexture(actor.texture, actor.facing); };
       if (stopped) { idle(); continue; }
       const fight = engage.get(actor.id);
+      if (order.mode === 'follow' && !fight) {
+        const distance = Math.hypot(player.x - s.x, player.y - s.y);
+        const previous = this.following.get(actor.id);
+        const previousDistance = previous ? Math.hypot(previous.player.x - s.x, previous.player.y - s.y) : undefined;
+        const walking = shouldFollow(distance, previous?.walking ?? false, previousDistance);
+        this.following.set(actor.id, { walking, player: { x: player.x, y: player.y } });
+        if (!walking) { this.routes.delete(actor.id); idle(); continue; }
+      } else this.following.delete(actor.id);
       const goal = fight ?? (order.mode === 'follow' ? formationSlot(following.indexOf(actor), player, facing) : order.mode === 'return' ? actor.home : order);
       const distance = Math.hypot(goal.x - s.x, goal.y - s.y);
       if (distance < (fight ? 4 : order.mode === 'follow' ? 10 : 5)) {
-        idle(); if (order.mode === 'return') { orders.delete(actor.id); this.reset(actor.id); }
+        if (!fight && order.mode === 'follow') this.following.set(actor.id, { walking: false, player: { x: player.x, y: player.y } });
+        idle(); if (!fight && order.mode === 'return') { onReturn?.(order); orders.delete(actor.id); this.reset(actor.id); }
         continue;
       }
       let route = this.routes.get(actor.id);
       if (!route || time >= route.next || Math.hypot(route.goal.x - goal.x, route.goal.y - goal.y) > 32) {
-        route = { points: findCompanionPath(s, goal, blocks), next: time + 700, goal: { ...goal } }; this.routes.set(actor.id, route);
+        const points = findCompanionPath(s, goal, blocks), destination = points.at(-1);
+        route = { points, next: time + 700, goal: { ...goal }, ...(destination ? { destination } : {}) }; this.routes.set(actor.id, route);
       }
       while (route.points[0] && Math.hypot(route.points[0].x - s.x, route.points[0].y - s.y) < 5) route.points.shift();
-      const next = route.points[0]; if (!next) { idle(); continue; }
+      const next = route.points[0]; if (!next) {
+        idle();
+        if (!fight && order.mode === 'return' && route.destination && Math.hypot(route.destination.x - s.x, route.destination.y - s.y) < 5 && distance < 96) {
+          onReturn?.(order); orders.delete(actor.id); this.reset(actor.id);
+        }
+        continue;
+      }
       const sep = separation(s, actors.filter(a => a !== actor).map(a => a.sprite), 26);
       let dx = next.x - s.x + sep.x * 12, dy = next.y - s.y + sep.y * 12;
       const len = Math.hypot(dx, dy); if (len < 1) { idle(); continue; }

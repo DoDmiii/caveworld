@@ -1,7 +1,8 @@
 # Roadmap
 ## Aktueller Auftrag
-- [x] Leichentreffer für Menschen und Tiere, begrenzte Blutlachen und sichtbare Zeugenreaktionen eingebaut.
-- [x] 616 Prüfungen bestanden; frische Menschenleiche, Kriegerreaktion, Verwesungsgrenze und echter Tierkadaver im laufenden Spiel geprüft; keine zusätzlichen EP/Beute. Hüttenreaktionen durch Raumfilter abgesichert, nicht live durchgespielt.
+- [x] Rückkehrbefehle beim Ankommen auch aus der echten Auftragsliste entfernen; Alarm-/Wachposten unverändert lassen.
+- [x] Begleiter bei kleinen Bewegungen, Drehungen und Annäherung ruhig halten; erst bei größerem Abstand wieder folgen.
+- [x] Regeltests und Spielprüfung: Drehen/Annähern ohne Weglaufen, Weiterfolgen und Aufholen, echter Rückkehrbefehl gelöscht und normaler Lageralltag wieder aufgenommen.
 
 ## Langzeit-Antrieb (Plan, ohne die offene Welt einzuschränken; Reihenfolge nach Nutzen)
 - [ ] Ruf und Legende (zuerst): jedes Volk merkt sich, wer du bist (Retter, Schlächter, Händler, Dieb) auf Basis von Zeugen und Gerüchten; Titel, Aufnahme oder Kopfgeld, Lieder über dich. Baut auf Zeugen/Gerüchten auf.

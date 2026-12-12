@@ -32,7 +32,7 @@ import { OSHKORA_OUTPOST_HOUSES, OSHKORA_OUTPOST_PROPS, OSHKORA_OUTPOST_FIRES } 
 import { JUNGLE_TEXTURES, JUNGLE_HOUSES, JUNGLE_PROPS, JUNGLE_FIRES, jungleVillageAt, jungleVillageGround } from './jungle-villages';
 import { SLEEP_START } from './folk-animation';
 import { TERRACES, cliffPoints, heightAt, nearCliff, CLIFF_H } from './terrain';
-import { canRecruit, MAX_COMPANIONS, companionWeapon, ALLY_REACH, ALLY_STRIKE_MS, ALLY_DAMAGE, newAllyHealth, hitAlly, tickAllyHealth, allyDowned, pickVictim, type AllyHealth, type CompanionOrder, type Foe } from './companions';
+import { canRecruit, finishCompanionReturn, MAX_COMPANIONS, companionWeapon, ALLY_REACH, ALLY_STRIKE_MS, ALLY_DAMAGE, newAllyHealth, hitAlly, tickAllyHealth, allyDowned, pickVictim, type AllyHealth, type CompanionOrder, type Foe } from './companions';
 import { CompanionMovement, findCompanionPath, clearCompanionPoint, type CompanionActor, type Block } from './companion-movement';
 import { getAvailableInteractions } from './interactions';
 import { EMPTY_REPRO, conceive, advanceDay, birthSuspicion, foreignTraitLabel, reproLabels, PLAYER, type ReproState } from './reproduction';
@@ -2357,7 +2357,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.tickAllies(time, delta, input.paused || this.dead || this.sleeping);
       this.companionMovement.tick(this.companionActors().filter(a => !allyDowned(this.allyHealth(a.id)) && a.id !== this.closeness?.id), this.movementOrders(), p, this.lastFacing, time,
         input.paused || this.dead || this.health <= 0 || this.sleeping, !!(input.sprint || this.keys?.['SHIFT']?.isDown) && canSprint(this.exhausted, this.stamina) && !this.carried,
-        this.crouching, blocks, this.allyEngage(time, p));
+        this.crouching, blocks, this.allyEngage(time, p), order => finishCompanionReturn(this.companionOrders, order));
       this.allyStrikes(time);
       this.tribal(time);
       this.tickCampChat(time);

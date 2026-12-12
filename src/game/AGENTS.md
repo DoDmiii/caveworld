@@ -28,3 +28,4 @@
 - Jungle atlases preserve the existing 32px folk slots with sleep at 200; missing western death directions mirror the same uploaded character's eastern frames, so no ethnicity changes or visible pixels are rescaled.
 
 - Keep corpse-hit freshness, capped pool growth and sight-only witness decisions engine-free in corpse-hits.ts; world.ts applies visuals without loot/XP and fighter saves retain hit counts.
+- Keep follow hysteresis and saved-return completion in companions.ts; companion-movement.ts compares player displacement at the current actor position, so an ally's own catch-up steps never count as player approach. World callbacks release only the same saved return, preserving temporary guard/alarm overrides.

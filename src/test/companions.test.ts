@@ -1,9 +1,83 @@
-import { describe, it, expect } from 'vitest';
-import { canRecruit, formationSlot, companionSpeed } from '../game/companions';
-import { clearCompanionPoint, findCompanionPath } from '../game/companion-movement';
+import { describe, it, expect, vi } from 'vitest';
+import { canRecruit, formationSlot, companionSpeed, shouldFollow, finishCompanionReturn, type CompanionOrder } from '../game/companions';
+import { CompanionMovement, clearCompanionPoint, findCompanionPath, type CompanionActor } from '../game/companion-movement';
 import { getAvailableInteractions, type InteractionContext } from '../game/interactions';
 
 describe('hunting party', () => {
+  const actorAt = (x: number, y: number): CompanionActor => ({ id: 'tamo', texture: 'tamo', facing: 0, home: { x: 100, y: 100 }, face: vi.fn(),
+    sprite: { x, y, setVelocity: vi.fn(), setTexture: vi.fn(), setDepth: vi.fn(), play: vi.fn(), anims: { stop: vi.fn(), timeScale: 1 } } as unknown as CompanionActor['sprite'] });
+  it('completes a real movement return and releases the saved copy', () => {
+    const actor = actorAt(100, 100), movement = new CompanionMovement();
+    const order: CompanionOrder = { id: actor.id, mode: 'return', x: 200, y: 100 };
+    const saved = new Map([[order.id, order]]), effective = new Map(saved);
+    movement.tick([actor], effective, { x: 200, y: 100 }, 0, 0, false, false, false, [], new Map(), o => finishCompanionReturn(saved, o));
+    expect(saved.size).toBe(0);
+    expect(effective.size).toBe(0);
+  });
+  it('finishes at the reachable home doorstep when the exact home point is blocked', () => {
+    const actor = actorAt(200, 100), movement = new CompanionMovement();
+    const blocks = [{ x: 90, y: 90, width: 20, height: 25 }];
+    const order: CompanionOrder = { id: actor.id, mode: 'return', x: 200, y: 100 };
+    const orders = new Map([[order.id, order]]);
+    movement.tick([actor], orders, { x: 300, y: 100 }, 0, 0, false, false, false, blocks);
+    const path = findCompanionPath(actor.sprite, actor.home, blocks);
+    expect(path.length).toBeGreaterThan(0);
+    for (const point of path) {
+      actor.sprite.x = point.x; actor.sprite.y = point.y;
+      movement.tick([actor], orders, { x: 300, y: 100 }, 0, 1, false, false, false, blocks);
+    }
+    expect(orders.has(actor.id)).toBe(false);
+  });
+  it('does not move a nearby follower when the player turns or approaches', () => {
+    const actor = actorAt(100, 100), movement = new CompanionMovement();
+    const orders = new Map<string, CompanionOrder>([[actor.id, { id: actor.id, mode: 'follow', x: 100, y: 100 }]]);
+    for (const facing of [0, 4, 2, 6]) movement.tick([actor], orders, { x: 160, y: 100 }, facing, 0, false, false, false, []);
+    movement.tick([actor], orders, { x: 130, y: 100 }, 4, 16, false, false, false, []);
+    expect(actor.sprite.setVelocity).toHaveBeenCalledWith(0, 0);
+    expect(actor.sprite.play).not.toHaveBeenCalled();
+    movement.tick([actor], orders, { x: 210, y: 100 }, 0, 32, false, false, false, []);
+    expect(actor.sprite.play).toHaveBeenCalled();
+  });
+  it('keeps catching up smoothly instead of mistaking its own steps for player approach', () => {
+    const actor = actorAt(100, 100), movement = new CompanionMovement();
+    const orders = new Map<string, CompanionOrder>([[actor.id, { id: actor.id, mode: 'follow', x: 100, y: 100 }]]);
+    for (const x of [100, 130, 140, 150]) {
+      actor.sprite.x = x;
+      movement.tick([actor], orders, { x: 210, y: 100 }, 0, 1, false, false, false, []);
+    }
+    expect(actor.sprite.play).toHaveBeenCalledTimes(4);
+    actor.sprite.x = 160;
+    movement.tick([actor], orders, { x: 210, y: 100 }, 0, 1, false, false, false, []);
+    expect(actor.sprite.setVelocity).toHaveBeenLastCalledWith(0, 0);
+  });
+  it('rests through small movements and only resumes after the player leaves the comfort zone', () => {
+    expect(shouldFollow(44, false)).toBe(false);
+    expect(shouldFollow(62, false, 61)).toBe(false);
+    expect(shouldFollow(79, false, 78)).toBe(false);
+    expect(shouldFollow(81, false, 79)).toBe(true);
+    expect(shouldFollow(60, true, 60)).toBe(true);
+    expect(shouldFollow(52, true, 54)).toBe(false);
+  });
+  it('waits when approached so the player can reach conversation distance', () => {
+    expect(shouldFollow(70, true, 72)).toBe(false);
+    expect(shouldFollow(35, true, 40)).toBe(false);
+    expect(shouldFollow(70, false, 70)).toBe(false);
+    expect(shouldFollow(130, false, 132)).toBe(true);
+  });
+  it('releases the actual return order even when movement uses a copied map', () => {
+    const order: CompanionOrder = { id: 'tamo', mode: 'return', x: 100, y: 100 };
+    const saved = new Map([[order.id, order]]);
+    const movement = new Map(saved);
+    finishCompanionReturn(saved, movement.get(order.id)!);
+    expect(saved.has(order.id)).toBe(false);
+  });
+  it('never clears a saved order for a temporary override or an obsolete return', () => {
+    const order: CompanionOrder = { id: 'tamo', mode: 'return', x: 100, y: 100 };
+    const saved = new Map([[order.id, order]]);
+    finishCompanionReturn(saved, { ...order, mode: 'wait' });
+    finishCompanionReturn(saved, { ...order });
+    expect(saved.get(order.id)).toBe(order);
+  });
   it('recruits up to three companions', () => {
     expect(canRecruit(true, 2, false)).toBe(true);
     expect(canRecruit(true, 3, false)).toBe(false);

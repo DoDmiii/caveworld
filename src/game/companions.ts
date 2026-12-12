@@ -17,6 +17,16 @@ export function formationSlot(index: number, player: Pt, facing: number): Pt {
 export function companionSpeed(sprinting: boolean, crouching: boolean, distance: number) {
   return crouching ? 34 : sprinting ? 112 : distance > 100 ? 92 : 70;
 }
+/** Separate start/stop distances keep turning and approaching from moving a resting ally. */
+export function shouldFollow(distance: number, walking: boolean, previousDistance?: number) {
+  if (distance <= 52) return false;
+  if (distance <= 90 && previousDistance !== undefined && distance < previousDistance - 0.1) return false;
+  return distance > (walking ? 52 : 80);
+}
+/** Only finish the saved return itself, never a temporary alarm/post override. */
+export function finishCompanionReturn(orders: Map<string, CompanionOrder>, order: CompanionOrder) {
+  if (order.mode === 'return' && orders.get(order.id) === order) orders.delete(order.id);
+}
 /** Joint-combat rules: companions engage a foe the player is fighting, within leash range of the player. */
 export const ALLY_ENGAGE_RANGE = 220;
 export const ALLY_REACH = 22;
