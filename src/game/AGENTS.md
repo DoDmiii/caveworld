@@ -29,3 +29,5 @@
 
 - Keep corpse-hit freshness, capped pool growth and sight-only witness decisions engine-free in corpse-hits.ts; world.ts applies visuals without loot/XP and fighter saves retain hit counts.
 - Keep follow hysteresis and saved-return completion in companions.ts; companion-movement.ts compares player displacement at the current actor position, so an ally's own catch-up steps never count as player approach. World callbacks release only the same saved return, preserving temporary guard/alarm overrides.
+- Keep regional goods, local barter values, Ymra's 25% offer bonus and finite daily village stock engine-free in trade.ts; world.ts revalidates range, identity, bag and stock before atomically applying an offer, and save.ts retains wares and depleted stock.
+- Keep raw-meat batch freshness engine-free in provisions.ts and curing in food.ts; world.ts only reconciles counts, shows messages and saves batches so old saves start fresh and reloads cannot reroll spoilage.

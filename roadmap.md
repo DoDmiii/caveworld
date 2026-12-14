@@ -1,8 +1,10 @@
 # Roadmap
 ## Aktueller Auftrag
-- [x] Rückkehrbefehle beim Ankommen auch aus der echten Auftragsliste entfernen; Alarm-/Wachposten unverändert lassen.
-- [x] Begleiter bei kleinen Bewegungen, Drehungen und Annäherung ruhig halten; erst bei größerem Abstand wieder folgen.
-- [x] Regeltests und Spielprüfung: Drehen/Annähern ohne Weglaufen, Weiterfolgen und Aufholen, echter Rückkehrbefehl gelöscht und normaler Lageralltag wieder aufgenommen.
+- [x] Schritt A – Regionale Waren für Oshkora, Drachenmenschen, Aruun, Afrikaans und Nordics; Velka-Waren sind für die späteren Bewohner vorbereitet.
+- [x] Echte Tauschwaage ohne Währung: lokale Knappheit, faire/großzügige Angebote, Ymra +25 %, endliche Dorfvorräte mit täglicher Auffüllung und Speicherung.
+- [x] Rohes Fleisch verdirbt nach zwei Spieltagen; 1 Fleisch + 1 Salz am Feuer erzeugen dauerhaftes Pökelfleisch, Räucherfisch ist ebenfalls essbar.
+- [x] Spielprüfung: schlechtes Angebot abgelehnt, fairer Salztausch ausgeführt, Vorrat reduziert, Desktop/Handy gesehen, Pökeln/Verderben/Neuladen geprüft; 639 Tests grün.
+- [ ] Später: wandernde Händlergruppen und eskortierbare Karawanen; Gift-/Harz-/Talisman-Verarbeitung und eigene Winterpelz-Ausrüstung.
 
 ## Langzeit-Antrieb (Plan, ohne die offene Welt einzuschränken; Reihenfolge nach Nutzen)
 - [ ] Ruf und Legende (zuerst): jedes Volk merkt sich, wer du bist (Retter, Schlächter, Händler, Dieb) auf Basis von Zeugen und Gerüchten; Titel, Aufnahme oder Kopfgeld, Lieder über dich. Baut auf Zeugen/Gerüchten auf.

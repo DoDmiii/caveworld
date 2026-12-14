@@ -5,12 +5,15 @@ import { START_MINUTES } from './survival';
 import { ITEM_IDS } from './progress';
 import { STRUCTURE_KINDS } from './building';
 import { TRAP_KINDS } from './traps';
+import { WARE_IDS } from './trade';
 
 export const SAVE_KEY = 'caveworld:save';
 export const SAVE_VERSION = 1;
 
 const count = z.number().int().min(0).max(1_000_000);
 const coord = z.number().finite().min(-10_000).max(10_000);
+const WareSchema = z.object(Object.fromEntries(WARE_IDS.map(id => [id, count.optional()])));
+const TradeBookSchema = z.record(z.string().max(40), z.object({ day: z.number().int().min(0).max(10000), goods: WareSchema }));
 
 /** Alles, was die Phaser-Welt besitzt. */
 const GameSchema = z.object({
@@ -27,6 +30,10 @@ const GameSchema = z.object({
   meat: count,
   cooked: count,
   jerky: count.default(0),
+  // Neue regionale Tauschwaren und verderbliche Fleischportionen; optional für alte Spielstände.
+  wares: WareSchema.optional(),
+  foodBatches: z.array(z.object({ amount: count, acquired: z.number().min(0).max(10_000_000) })).max(500).optional(),
+  trade: TradeBookSchema.optional(),
   tasks: z.record(z.string().max(40), z.object({ kind: z.enum(['none', 'wood', 'stone', 'forage']), since: z.number().min(0).max(10_000_000) })).optional(),
   stock: z.object({ wood: count, stone: count, flint: count, fiber: count, skull: count.optional(), wolfPelt: count.optional(), sabrePelt: count.optional() }),
   xp: count,

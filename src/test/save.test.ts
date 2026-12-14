@@ -24,6 +24,24 @@ describe('save', () => {
     expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 1 } })).toBe(true);
     expect(loadSave()?.game?.fighters).toEqual([old]);
   });
+  it('keeps regional wares, meat batches and depleted village stock through world and HUD writes', () => {
+    const next: GameSave = {
+      ...game,
+      wares: { salt: 999999, rice: 12, poison: 4, carrion: 2, salted: 8, smokedFish: 5 },
+      foodBatches: [{ amount: 1, acquired: 100 }, { amount: 500, acquired: 1500 }],
+      trade: { '4': { day: 2, goods: { salt: 0, pigment: 1 } } },
+    };
+    expect(saveGame({ game: next })).toBe(true);
+    expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 0 } })).toBe(true);
+    expect(loadSave()?.game).toEqual(next);
+  });
+  it('accepts old saves without trade or freshness fields', () => {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, savedAt: 1, game }));
+    const loaded = loadSave()?.game;
+    expect(loaded?.wares).toBeUndefined();
+    expect(loaded?.foodBatches).toBeUndefined();
+    expect(loaded?.trade).toBeUndefined();
+  });
   it('keeps Afrikaans notebook progress, household and reused identities independent on reload', () => {
     const lore = { afrikaans: { met: 1, contact: 4 }, aruun: { met: 1, contact: 0 } };
     const profiles = { 'jungle-m0': { trust: 70, skills: { hunt: 3, tough: 5, gather: 1, watch: 4, fire: 2 } }, 'jungle-m0-s': { trust: 5, skills: { hunt: 5, tough: 4, gather: 1, watch: 4, fire: 1 } } };

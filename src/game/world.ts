@@ -16,7 +16,9 @@ import { EMPTY_FEAR, addFear, addFearAmount, decayFear, fearOf, moraleBreaks, ca
 import { DRUM_ICON } from './signal-art';
 import { campWarrior, hornReady, recallOrders, alarmThreats, campResponse, campAlarmActive, CAMP_RESPONSE_RANGE, HORN_COOLDOWN_MINUTES, HORN_RECALL_MINUTES, DRUM_REACH } from './signals';
 import { cameraZoom } from './mobile-controls';
-import { eat, roast, FOOD, type Food, type Pantry } from './food';
+import { eat, roast, cure, FOOD, type Food, type Pantry } from './food';
+import { applyTrade, countOf, stockForDay, tradeError, WARE_IDS, type Goods, type TradeBook, type TradeOffer, type TradeView } from './trade';
+import { initialMeatBatches, syncRawMeat, type FoodBatch } from './provisions';
 import * as Phaser from 'phaser';
 import { terrainAt, TERRAIN_BLOCKS } from './world-terrain';
 import { coastColor, coastDepth, onLand } from './coast';
@@ -169,7 +171,7 @@ import { getProfile, profileState, PROFILE_IDS, type ProfileStates } from './pro
 import { advanceTrust, trustSteps, TRUST_STEPS, type TrustBook, type TrustEvent } from './trust';
 import { personalDialogues } from './trust-dialogue';
 import { emptyCampSocial, availableCampDialogues, resolveCampDialogue, pairBond, bondLabel, type CampSocial, type CampDialogue } from './camp-dialogue';
-import { partyBonuses, discountedRecipe, bonusYield, BRUK_EXTRA_HP, refusesFight, partyHungerFactor, followRefusal, nukaSnack, YMRA_TRADE_BONUS, companionPace, leashExceeded, uraColdDamage, triesToFlee, ILVAR_ESCAPE_DIST, type PartyBonuses } from './bonuses';
+import { partyBonuses, discountedRecipe, bonusYield, BRUK_EXTRA_HP, refusesFight, partyHungerFactor, followRefusal, nukaSnack, companionPace, leashExceeded, uraColdDamage, triesToFlee, ILVAR_ESCAPE_DIST, type PartyBonuses } from './bonuses';
 import type { ProfileView } from './ProfileDetails';
 
 import { decideReaction, type BehaviorDecision } from './behavior';
@@ -185,11 +187,11 @@ import { newTutorial, tutorialEvent, TUTORIAL_DONE, type TutorialEvent, type Tut
 import { TREE_HP, ROCK_HP, TREE_DROP, ROCK_DROP, RESOURCE_NAME, emptyStock, gain, type Resource, type Stock } from './harvest';
 
 export type CaveCommand = { op: 'paint'; id: PaintingId } | { op: 'sharpen' | 'fire' | 'shelter' };
-export type GameInput = { cheatRaid?: boolean; cheatTeleport?: { x: number; y: number } | null; guardPost?: { id: string; post: GuardPostId } | null; duelChoice?: 'accept' | 'flee' | null; torch?: 'main' | 'off' | null; armor?: ArmorId | null; fly?: boolean; horn?: boolean; drumToggle?: boolean; zoomScale?: number; focus?: boolean; throwSpear?: boolean; caveCommand?: CaveCommand | null; x: number; y: number; sprint: boolean; action: number; attack: number; paused: boolean; weapon: Weapon; sleep: boolean; crouch: boolean; respawn: number; eat: Food | null; club: boolean; craft: ItemId | null; save: number; interaction?: { id: InteractionId; target: string } | null; dialogueChoice?: { target: string; dialogue: string; choice: string } | null; chestTransfer?: { kind: Storable; n: number } | null; chestToggle?: number; build?: BuildCommand | null };
+export type GameInput = { cheatRaid?: boolean; cheatTeleport?: { x: number; y: number } | null; guardPost?: { id: string; post: GuardPostId } | null; duelChoice?: 'accept' | 'flee' | null; torch?: 'main' | 'off' | null; armor?: ArmorId | null; fly?: boolean; horn?: boolean; drumToggle?: boolean; zoomScale?: number; focus?: boolean; throwSpear?: boolean; caveCommand?: CaveCommand | null; x: number; y: number; sprint: boolean; action: number; attack: number; paused: boolean; weapon: Weapon; sleep: boolean; crouch: boolean; respawn: number; eat: Food | null; club: boolean; craft: ItemId | null; save: number; interaction?: { id: InteractionId; target: string } | null; dialogueChoice?: { target: string; dialogue: string; choice: string } | null; chestTransfer?: { kind: Storable; n: number } | null; chestToggle?: number; build?: BuildCommand | null; tradeOffer?: TradeOffer | null; tradeClose?: boolean; cure?: boolean };
 export type TalkTarget = InteractionContext & { id: string; name: string; profile?: ProfileView | undefined; dialogues?: CampDialogue[] };
 export type DuelStatus = { phase: 'approach' | 'prompt' | 'gather' | 'fight' | 'done'; name: string; rules: string; cause: DuelCause; line?: string; woman?: string };
 export type CampGuard = { id: string; name: string; post: GuardPostId; label: string; away: boolean };
-export type GameStatus = { danger?: boolean; biome?: Biome; thirst?: number; drinking?: boolean; indoors?: { name: string; x: number; y: number } | null; guards?: CampGuard[]; canPostHere?: boolean; duel?: DuelStatus | null; shamed?: string | null; lore?: LoreState; skull?: number; wolfPelt?: number; sabrePelt?: number; bleeding?: boolean; campAlarm?: boolean; nearDrum?: boolean; hornCooldown?: number; caves?: CaveState; cavePrompt?: string | null; nearPaint?: boolean; x: number; y: number; stamina: number; health: number; berries: number; meat: number; cooked: number; nearFire: boolean; healPulse: number; area: string; message: string; weapon: Weapon; sleeping: boolean; nearBed: boolean; hidden: boolean; crouching: boolean; dead: boolean; wood: number; stone: number; flint: number; fiber: number; xp: number; level: number; owned: ItemId[]; hunger: number; warmth: number; day: number; minutes: number; talk?: TalkTarget | null; companionCount?: number; craftDiscount?: boolean; nearChest?: boolean; chest?: ChestGoods; chestOpen?: boolean; tutorial?: TutorialState; squad?: SquadMember[]; jerky?: number; build?: BuildStatus | null; nearRack?: { hung: number; ready: number } | null; nearTrap?: { meat: number } | null; nearOwnBuild?: boolean; weather?: Weather; boss?: { name: string; hp: number; max: number; down: boolean } | null };
+export type GameStatus = { danger?: boolean; biome?: Biome; thirst?: number; drinking?: boolean; indoors?: { name: string; x: number; y: number } | null; guards?: CampGuard[]; canPostHere?: boolean; duel?: DuelStatus | null; shamed?: string | null; lore?: LoreState; skull?: number; wolfPelt?: number; sabrePelt?: number; bleeding?: boolean; campAlarm?: boolean; nearDrum?: boolean; hornCooldown?: number; caves?: CaveState; cavePrompt?: string | null; nearPaint?: boolean; x: number; y: number; stamina: number; health: number; berries: number; meat: number; cooked: number; nearFire: boolean; healPulse: number; area: string; message: string; weapon: Weapon; sleeping: boolean; nearBed: boolean; hidden: boolean; crouching: boolean; dead: boolean; wood: number; stone: number; flint: number; fiber: number; xp: number; level: number; owned: ItemId[]; hunger: number; warmth: number; day: number; minutes: number; talk?: TalkTarget | null; companionCount?: number; craftDiscount?: boolean; nearChest?: boolean; chest?: ChestGoods; chestOpen?: boolean; tutorial?: TutorialState; squad?: SquadMember[]; jerky?: number; build?: BuildStatus | null; nearRack?: { hung: number; ready: number } | null; nearTrap?: { meat: number } | null; nearOwnBuild?: boolean; weather?: Weather; boss?: { name: string; hp: number; max: number; down: boolean } | null; trade?: TradeView | null; wares?: Goods; carrion?: number };
 export type SquadMember = { id: string; name: string; hp: number; max: number; down: number; portrait: string; frame: string };
 type Creature = {
   kind: 'tiger' | 'gazelle' | SnowKind;
@@ -229,7 +231,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     caveFollowers() { return this.companionActors().filter(a => this.companionOrders.get(a.id)?.mode === 'follow'); }
     enterCave(id: CaveId, restore = false) {
       const p = this.player; if (!p || this.carried || this.spear) return;
-      this.building = null; this.ghost?.setVisible(false); this.target = undefined; this.marker?.setVisible(false); this.talk = null;
+      this.building = null; this.ghost?.setVisible(false); this.target = undefined; this.marker?.setVisible(false); this.talk = null; this.tradeSession = null;
       const keep = new Set<Phaser.GameObjects.GameObject>([p, ...this.caveFollowers().map(a => a.sprite), ...(this.night ? [this.night] : [])]);
       for (const o of this.children.list) {
         if (keep.has(o)) continue;
@@ -520,7 +522,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     openHutAt(x: number, y: number) { return hutDoorAt(FLAMMABLE_HOUSES.filter(h => !this.fires[h.id]), x, y); }
     enterHut(h: FlammableHouse, restore = false) {
       const p = this.player; if (!p || this.carried || this.spear || this.caves.current) return;
-      this.building = null; this.ghost?.setVisible(false); this.target = undefined; this.marker?.setVisible(false); this.talk = null; this.chestOpen = false;
+      this.building = null; this.ghost?.setVisible(false); this.target = undefined; this.marker?.setVisible(false); this.talk = null; this.tradeSession = null; this.chestOpen = false;
       const followers = this.caveFollowers();
       const keep = new Set<Phaser.GameObjects.GameObject>([p, ...followers.map(a => a.sprite), ...(this.night ? [this.night] : [])]);
       for (const o of this.children.list) {
@@ -561,7 +563,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.residentReturns.clear(); this.residentViews = []; this.hutView = undefined; this.hutCollider = undefined;
       for (const [o, visible] of this.caveHidden) if (o.active && 'setVisible' in o) (o as Phaser.GameObjects.Image).setVisible(visible);
       for (const b of this.caveDisabled) b.enable = true;
-      this.caveHidden.clear(); this.caveDisabled = []; this.hut = null; this.cavePrompt = null; this.talk = null;
+      this.caveHidden.clear(); this.caveDisabled = []; this.hut = null; this.cavePrompt = null; this.talk = null; this.tradeSession = null;
       for (const id of this.indoors.keys()) { const s = this.folk.find(f => f.c.id === id)?.sprite ?? this.campers.find(c => c.template.id === id)?.sprite; if (s) { s.setVisible(false); const b = s.body as Phaser.Physics.Arcade.Body | null; if (b) b.enable = false; } }
       for (const body of this.hiddenBodies) { const f = this.folk.find(f => f.c.id === body.id); if (f) { f.sprite.setVisible(false); f.headSprite?.setVisible(false); f.pool?.setVisible(false); const b = f.sprite.body as Phaser.Physics.Arcade.Body | null; if (b) b.enable = false; } }
       this.physics.world.setBounds(MAP.x, MAP.y, MAP.w, MAP.h); this.cameras.main.setBounds(MAP.x, MAP.y, MAP.w, MAP.h);
@@ -781,6 +783,11 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     chestOpen = false;
     lastChestToggle = 0;
     jerky = 0;
+    wares: Goods = {};
+    foodBatches: FoodBatch[] = [];
+    tradeBook: TradeBook = {};
+    tradeSession: { target: string; village: number } | null = null;
+    economyAcc = 500;
     structures: Placed[] = [];
     structSprites = new Map<string, Phaser.GameObjects.Image>();
     traps: Trap[] = [];
@@ -853,7 +860,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     allyHp = new Map<string, AllyHealth>();
     allyMaxHp(id: string) { return PROFILE_IDS[id] === 'bruk' ? 50 + BRUK_EXTRA_HP : 50; }
     allyHealth(id: string) { let h = this.allyHp.get(id); if (!h) { h = newAllyHealth(this.allyMaxHp(id)); this.allyHp.set(id, h); } return h; }
-    meatCarry = 0; berryCarry = 0; tradeCarry = 0; snackDay = -1;
+    meatCarry = 0; berryCarry = 0; snackDay = -1;
     followingPids() { return this.companionActors().filter(a => this.companionOrders.get(a.id)?.mode === 'follow' && !allyDowned(this.allyHealth(a.id))).map(a => PROFILE_IDS[a.id] ?? a.id); }
     tribePids() { return [...this.campers.map((_, i) => PROFILE_IDS[`ally-${i}`] ?? ''), ...this.folk.filter(f => f.c.state === 'camp').map(f => PROFILE_IDS[f.c.id] ?? f.c.id)]; }
     shirks(id: string, t: { ref: Creature | Folk } | undefined) { const h = this.allyHealth(id); return refusesFight(PROFILE_IDS[id] ?? id, t && 'kind' in t.ref ? t.ref.kind : undefined, h.hp / this.allyMaxHp(id)); }
@@ -1656,8 +1663,74 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     lastRespawn = 0;
     spear: { img: Phaser.GameObjects.Image; target: Creature | undefined; tx: number; ty: number } | undefined = undefined;
     spearOnGround: { x: number; y: number; img: Phaser.GameObjects.Image } | undefined = undefined;
-    pantry(){return{health:this.health,stamina:this.stamina,hunger:this.hunger,berries:this.count,meat:this.meat,cooked:this.cooked,jerky:this.jerky};}
-    setPantry(r:Pantry){this.health=r.health;this.stamina=r.stamina;this.hunger=r.hunger;this.count=r.berries;this.meat=r.meat;this.cooked=r.cooked;this.jerky=r.jerky;}
+    pantry(){return{health:this.health,stamina:this.stamina,hunger:this.hunger,berries:this.count,meat:this.meat,cooked:this.cooked,jerky:this.jerky,salted:countOf(this.wares,'salted'),smokedFish:countOf(this.wares,'smokedFish')};}
+    setPantry(r:Pantry){this.health=r.health;this.stamina=r.stamina;this.hunger=r.hunger;this.count=r.berries;this.meat=r.meat;this.cooked=r.cooked;this.jerky=r.jerky;this.wares={...this.wares,salted:r.salted??0,smokedFish:r.smokedFish??0};}
+    tradeBag(): Goods {
+      return {
+        berries: this.count, meat: this.meat, cooked: this.cooked, jerky: this.jerky,
+        wood: this.stock.wood, stone: this.stock.stone, flint: this.stock.flint, fiber: this.stock.fiber,
+        wolfPelt: this.stock.wolfPelt ?? 0, sabrePelt: this.stock.sabrePelt ?? 0, skull: this.stock.skull ?? 0,
+        obsidian: this.caves.obsidian, pigment: this.caves.pigment, ...this.wares,
+      };
+    }
+    writeTradeBag(bag: Goods) {
+      this.count = countOf(bag, 'berries'); this.meat = countOf(bag, 'meat'); this.cooked = countOf(bag, 'cooked'); this.jerky = countOf(bag, 'jerky');
+      this.stock = { ...this.stock, wood: countOf(bag, 'wood'), stone: countOf(bag, 'stone'), flint: countOf(bag, 'flint'), fiber: countOf(bag, 'fiber'), wolfPelt: countOf(bag, 'wolfPelt'), sabrePelt: countOf(bag, 'sabrePelt'), skull: countOf(bag, 'skull') };
+      this.caves = { ...this.caves, obsidian: countOf(bag, 'obsidian'), pigment: countOf(bag, 'pigment') };
+      const extras = { ...this.wares };
+      for (const id of WARE_IDS) if (!['berries', 'meat', 'cooked', 'jerky', 'wood', 'stone', 'flint', 'fiber', 'wolfPelt', 'sabrePelt', 'skull', 'obsidian', 'pigment'].includes(id)) extras[id] = countOf(bag, id);
+      this.wares = extras;
+    }
+    syncFreshness(time: number) {
+      const fresh = syncRawMeat(this.foodBatches, this.meat, this.clock);
+      this.foodBatches = fresh.batches; this.meat = fresh.meat;
+      if (fresh.spoiled > 0) {
+        this.wares = { ...this.wares, carrion: countOf(this.wares, 'carrion') + fresh.spoiled };
+        this.message = `${fresh.spoiled} × rohes Fleisch ist verdorben · Salz hätte es haltbar gemacht`; this.messageUntil = time + 3200;
+      }
+    }
+    tradeView(): TradeView | null {
+      const session = this.tradeSession; if (!session) return null;
+      const f = this.folk.find(o => o.c.id === session.target), home = FOLK_HOMES[session.village];
+      if (!f || !home) return null;
+      const tribe = tribeOfVillage(session.village), day = clockOf(this.clock).day, key = String(session.village);
+      const stocked = stockForDay(this.tradeBook, key, tribe, home.name, day); this.tradeBook = stocked.book;
+      return { target: f.c.id, name: getProfile(f.c.id)?.name ?? this.personName(f.c.id), village: home.name, tribe, bag: this.tradeBag(), stock: { ...stocked.stock.goods }, ymra: this.tribePids().includes('ymra') };
+    }
+    tickEconomy(time: number, delta: number) {
+      if (input.tradeClose) { input.tradeClose = false; this.tradeSession = null; }
+      const offer = input.tradeOffer; input.tradeOffer = null;
+      if (offer) this.completeTrade(offer, time);
+      if (input.cure) {
+        input.cure = false;
+        const p = this.player, nearFire = !!p && (this.hut ? this.hutWarm(p) : this.caves.current ? this.caveWarm(p) : Math.hypot(p.x - CAMP.x, p.y - CAMP.y - FIRE_DY) < 70 || OSHKORA_OUTPOST_FIRES.some(f => Math.hypot(p.x - f.x, p.y - f.y) < 70));
+        if (!nearFire) { this.message = 'Zum Pökeln brauchst du ein Feuer'; this.messageUntil = time + 2000; }
+        else {
+          const r = cure(this.pantry(), countOf(this.wares, 'salt'));
+          if (r) { this.setPantry(r.pantry); this.wares = { ...this.wares, salt: r.salt }; this.syncFreshness(time); this.message = 'Fleisch gepökelt · bleibt dauerhaft haltbar · [5] essen'; this.messageUntil = time + 2600; this.persist(); }
+          else { this.message = 'Zum Pökeln brauchst du 1 rohes Fleisch und 1 Salz'; this.messageUntil = time + 2200; }
+        }
+      }
+      this.economyAcc += Math.min(delta, 100);
+      if (this.economyAcc >= 500) { this.economyAcc = 0; this.syncFreshness(time); }
+    }
+    completeTrade(offer: TradeOffer, time: number) {
+      const session = this.tradeSession, p = this.player;
+      if (!session || session.target !== offer.target || !p) return;
+      const f = this.folk.find(o => o.c.id === offer.target), home = FOLK_HOMES[session.village];
+      if (!f || !home || !this.inCurrentSpace(f.c.id) || f.combat.phase !== 'ready' || f.c.state !== 'free' || Math.hypot(p.x - f.sprite.x, p.y - f.sprite.y) > INTERACTION_RANGE) { this.tradeSession = null; return; }
+      const tribe = tribeOfVillage(session.village), ymra = this.tribePids().includes('ymra'), key = String(session.village);
+      this.syncFreshness(time);
+      const stocked = stockForDay(this.tradeBook, key, tribe, home.name, clockOf(this.clock).day); this.tradeBook = stocked.book;
+      const bag = this.tradeBag(), error = tradeError(bag, stocked.stock.goods, offer.give, offer.take, tribe, ymra);
+      if (error) { this.message = error; this.messageUntil = time + 2400; return; }
+      const result = applyTrade(bag, stocked.stock.goods, offer.give, offer.take);
+      this.writeTradeBag(result.bag); this.tradeBook = { ...this.tradeBook, [key]: { ...stocked.stock, goods: result.stock } };
+      this.syncFreshness(time);
+      if (ymra) { const y = this.folk.find(o => PROFILE_IDS[o.c.id] === 'ymra' && o.c.state === 'camp'); if (y) this.trustEvent(y.c.id, 'trade'); }
+      this.message = `Tausch mit ${this.personName(f.c.id)} abgeschlossen`; this.messageUntil = time + 2200;
+      this.sfx('click'); this.persist();
+    }
     /** Aktueller Spielstand der Welt; null, solange Speichern keinen Sinn ergibt (tot, schlafend, noch nicht bereit). */
     snapshot(): GameSave | null {
       const p = this.player;
@@ -1671,6 +1744,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         stamina: Math.min(100, Math.max(0, Math.round(this.stamina))),
         hunger: Math.round(this.hunger), warmth: Math.round(this.warmth), thirst: Math.round(this.thirst), clock: Math.floor(this.clock),
         berries: this.count, meat: this.meat, cooked: this.cooked,
+        wares: { ...this.wares }, foodBatches: this.foodBatches.map(b => ({ ...b })), trade: Object.fromEntries(Object.entries(this.tradeBook).map(([k, v]) => [k, { day: v.day, goods: { ...v.goods } }])),
         stock: { ...this.stock }, xp: this.xp, owned: [...this.owned],
         stumps: this.stumps.map(({ x, y, dir }) => ({ x, y, dir })),
         minedRocks: this.minedRocks.map(([x, y]) => [x, y] as [number, number]),
@@ -1747,6 +1821,9 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.health = g.health; this.stamina = g.stamina;
       this.count = g.berries; this.meat = g.meat; this.cooked = g.cooked;
       this.hunger = g.hunger; this.thirst = g.thirst ?? 100; this.warmth = g.warmth; this.clock = g.clock;
+      this.wares = { ...(g.wares ?? {}) };
+      this.foodBatches = initialMeatBatches(this.meat, this.clock, g.foodBatches);
+      this.tradeBook = Object.fromEntries(Object.entries(g.trade ?? {}).map(([k, v]) => [k, { day: v.day, goods: { ...v.goods } }]));
       this.stock = { wood: g.stock.wood, stone: g.stock.stone, flint: g.stock.flint, fiber: g.stock.fiber, skull: g.stock.skull ?? 0, wolfPelt: g.stock.wolfPelt ?? 0, sabrePelt: g.stock.sabrePelt ?? 0 }; this.xp = g.xp; this.owned = [...g.owned];
       this.lootedHouses = [...g.lootedHouses];
       this.chest = { ...g.chest };
@@ -2329,6 +2406,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     override update(time:number, delta:number) {
       const p=this.player;if(!p)return;
       this.tickSteps(p);
+      this.tickEconomy(time, delta);
       this.fogGfx?.setVisible(!this.inPocket()); this.birdGfx?.setVisible(!this.inPocket()); this.fishGfx?.setVisible(!this.inPocket()); this.flowGfx?.setVisible(!this.inPocket());
       if (this.caves.current) { this.updateCave(time, delta); return; }
       if (this.hut) { this.updateHut(time, delta); return; }
@@ -2510,12 +2588,12 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         const bob=p.anims.isPlaying?(p.anims.currentFrame?.index??0)%2:0;
         this.carryImg.setTexture(folkTex(this.carried),boundFrame(this.carried.t,side)).setPosition(p.x,p.y-13+bob).setDepth(this.lastFacing===6||this.lastFacing===5||this.lastFacing===7?p.y-1:p.y+1).setVisible(true);
       }
-      const eatKey:Food|null=k?.['ONE']&&Phaser.Input.Keyboard.JustDown(k['ONE'])?'berries':k?.['TWO']&&Phaser.Input.Keyboard.JustDown(k['TWO'])?'meat':k?.['THREE']&&Phaser.Input.Keyboard.JustDown(k['THREE'])?'cooked':k?.['FOUR']&&Phaser.Input.Keyboard.JustDown(k['FOUR'])?'jerky':null;
+      const eatKey:Food|null=k?.['ONE']&&Phaser.Input.Keyboard.JustDown(k['ONE'])?'berries':k?.['TWO']&&Phaser.Input.Keyboard.JustDown(k['TWO'])?'meat':k?.['THREE']&&Phaser.Input.Keyboard.JustDown(k['THREE'])?'cooked':k?.['FOUR']&&Phaser.Input.Keyboard.JustDown(k['FOUR'])?'jerky':k?.['FIVE']&&Phaser.Input.Keyboard.JustDown(k['FIVE'])?'salted':k?.['SIX']&&Phaser.Input.Keyboard.JustDown(k['SIX'])?'smokedFish':null;
       this.tickBuild(input,p,time);this.drawDryBars();this.tickTraps(time);
       const food=input.eat??eatKey;input.eat=null;
       if(food&&!this.dead&&!this.sleeping){const r=eat(this.pantry(),food);
         if(r){this.setPantry(r);this.healPulse++;this.message=`${FOOD[food].name} gegessen · +${FOOD[food].heal} Leben`;}
-        else this.message=this.pantry()[food]<=0?`Keine ${FOOD[food].name} im Beutel`:'Du bist schon satt';
+        else this.message=(this.pantry()[food]??0)<=0?`Keine ${FOOD[food].name} im Beutel`:'Du bist schon satt';
         this.messageUntil=time+2000;}
       const actionKey=k?.['E'],spaceKey=k?.['SPACE'];
       const keyboardAction=(actionKey&&Phaser.Input.Keyboard.JustDown(actionKey))||(spaceKey&&Phaser.Input.Keyboard.JustDown(spaceKey));
@@ -2814,7 +2892,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
           target: st === 'camp' ? 'ally' : st === 'surrender' || st === 'bound' ? 'captive' : f.t.captive ? 'villager' : 'guard',
           targetRole: f.t.captive ? 'villager' : 'guard', relationship: getPersonalRelationship(this.rel, f.c.id, vk),
           closeness: this.closenessContext(f.c.id),
-          hasGift: this.count > 0 || this.stock.flint > 0, hasTradeGoods: this.stock.flint > 0 || this.stock.fiber >= 2,
+          hasGift: this.count > 0 || this.stock.flint > 0, hasTradeGoods: WARE_IDS.some(id => id !== 'carrion' && countOf(this.tradeBag(), id) > 0),
           targetDefeated: st === 'surrender' || st === 'bound', targetBound: st === 'bound', targetCarried: false, isOwnTribe: st === 'camp', inRange: true,
           inCamp: this.inCampAt(f.sprite.x, f.sprite.y), hasWedge: canFinishWith(this.held), challenge: this.challengeRefusal(f),
           fear: this.villageFear(f.t.village), tributePaid: !canDemandTribute(this.fear, vk, clockOf(this.clock).day) && fearOf(this.fear, vk) >= 50,
@@ -3306,6 +3384,12 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       const p=this.player;if(!p||!this.inCurrentSpace(f.c.id)||this.dead||this.sleeping||Math.hypot(p.x-f.sprite.x,p.y-f.sprite.y)>INTERACTION_RANGE||f.combat.phase!=='ready')return;
       this.noteLore(f.t.village, 'contact');
       if (id === 'bond') { this.startCloseness(f.c.id, time); return; }
+      if (id === 'trade') {
+        if (getPersonalRelationship(this.rel, f.c.id, villageKey(FOLK_HOMES[f.t.village].name)) < -40) { this.message = 'Die Beziehung ist zu schlecht für Handel'; this.messageUntil = time + 2000; return; }
+        this.tradeSession = { target: f.c.id, village: f.t.village };
+        this.message = `${this.personName(f.c.id)} breitet die Tauschwaren aus`; this.messageUntil = time + 1800;
+        return;
+      }
       if (id === 'challenge') {
         const no = this.challengeRefusal(f); if (no !== null) { if (no) { this.message = no; this.messageUntil = time + 2000; } return; }
         const vk0 = villageKey(FOLK_HOMES[f.t.village].name), w = womanOf(f.c.id), wronged = !!w && (this.couples.affairs[w] ?? 0) > 0;
@@ -3337,7 +3421,6 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (isSocialAction(id)) this.lastSocial.set(`${f.c.id}:${id}`, Date.now());
       if ((id === 'gift' || id === 'greet') && COUPLES[f.c.id] && f.c.state === 'free' && o.rel && o.rel > 0) { this.couples = addLure(this.couples, f.c.id, lureGain(f.c.id, id === 'gift' ? GIFT_LURE : GREET_LURE)); o.message += ` · sie lächelt dich an (${this.couples.lure[f.c.id]}/${lureNeeded(f.c.id)})`; }
       if (o.carry && this.carried) { this.message = 'Du trägst schon jemanden'; this.messageUntil = time + 1600; return; }
-      if (id === 'trade' && o.goods.cooked > this.cooked && this.tribePids().includes('ymra')) { const ymra = this.folk.find(f => PROFILE_IDS[f.c.id] === 'ymra' && f.c.state === 'camp'); if (ymra) this.trustEvent(ymra.c.id, 'trade'); if (ymra && (this.profiles[ymra.c.id]?.trust ?? 0) >= 60) { const y = bonusYield(o.goods.cooked - this.cooked, YMRA_TRADE_BONUS, this.tradeCarry); this.tradeCarry = y.carry; if (y.amount > o.goods.cooked - this.cooked) o.message += ' · Ymra handelt 1 extra heraus'; o.goods.cooked = this.cooked + y.amount; } }
       this.count = o.goods.berries; this.cooked = o.goods.cooked; this.stock.flint = o.goods.flint; this.stock.fiber = o.goods.fiber;
       if (o.rel && f.c.state !== 'camp') this.rel = changeVillageRelationship(changePersonalRelationship(this.rel, f.c.id, o.rel, vk), vk, o.rel);
       if (o.alarm) this.rel = raiseAlarm(this.rel, vk, Date.now());
@@ -3719,7 +3802,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       {const tint=playerTint(input.armor,this.health);if (time < this.hitFlash) p.setTint(0xff5050); else if (tint!==null) p.setTint(tint); else p.clearTint();}
     }
     report(time:number,p:Phaser.Physics.Arcade.Sprite){
-      if(time-this.lastReport>100){this.lastReport=time;const terrain=terrainAt(p.x,p.y);onStatus({danger:!this.dead&&(!!this.campAlarm||this.allyFoes().some(f=>f.alive&&f.hostile&&Math.hypot(f.x-p.x,f.y-p.y)<240)),biome:terrain.biome,guards:this.campGuards(),canPostHere:canPostHere({x:p.x,y:p.y}),lore:this.lore,bleeding:isBleeding(this.bleedUntil,time),campAlarm:!this.inPocket()&&this.campAlarm,nearDrum:!this.inPocket()&&this.nearDrum,indoors:this.hut?{name:hutTitle(this.hut.house.owner,this.hut.house.name),x:this.hut.house.x,y:this.hut.house.y}:null,hornCooldown:Math.max(0,Math.ceil(this.hornReadyAt-this.clock)),caves:this.caves,cavePrompt:this.cavePrompt,nearPaint:!!this.caves.current&&Math.hypot(p.x-PAINT_WALL.x,p.y-PAINT_WALL.y)<44,x:Math.round(p.x),y:Math.round(p.y),stamina:Math.round(this.stamina),health:Math.round(this.health),berries:this.count,meat:this.meat,cooked:this.cooked,healPulse:this.healPulse,skull:this.stock.skull??0,wood:this.stock.wood,stone:this.stock.stone,flint:this.stock.flint,wolfPelt:this.stock.wolfPelt??0,sabrePelt:this.stock.sabrePelt??0,fiber:this.stock.fiber,xp:this.xp,level:levelFromXp(this.xp),owned:this.owned,hunger:Math.round(this.hunger),warmth:Math.round(this.warmth),thirst:Math.round(this.thirst),drinking:this.drinking,day:clockOf(this.clock).day,minutes:clockOf(this.clock).minutesOfDay,nearFire:this.hut?this.hutWarm(p):this.caves.current?this.caveWarm(p):Math.hypot(p.x-CAMP.x,p.y-CAMP.y-FIRE_DY)<70||OSHKORA_OUTPOST_FIRES.some(f=>Math.hypot(p.x-f.x,p.y-f.y)<70),hidden:this.hidden,weapon:this.held,sleeping:this.sleeping,nearBed:this.nearBed,crouching:this.crouching,dead:this.dead,area:this.hut?hutTitle(this.hut.house.owner,this.hut.house.name):this.caves.current?CAVES[this.caves.current].name:Math.hypot(p.x-CAMP.x,p.y-CAMP.y)<200?'Höhlenlager':oshkoraAt(p.x,p.y)?oshkoraSettlementAt(p.x,p.y)?.name??'Oshkora':aruunVillageAt(p.x,p.y)?aruunVillageAt(p.x,p.y)!.name:jungleVillageAt(p.x,p.y)?jungleVillageAt(p.x,p.y)!.name:dragonPaddyAt(p.x,p.y)?'Reisterrassen der Drachenterrasse':dragonVillageAt(p.x,p.y)?'Drachenterrasse':aruunLakeAt(p.x,p.y,1.3)?aruunLakeAt(p.x,p.y,1.3)!.name:p.x>=0&&p.x<=WORLD&&p.y>=0&&p.y<mEdge(p.x)+140?'Am Bergmassiv':isFord(p.y)&&Math.abs(p.x-riverX(p.y))<90?'Furt':Math.abs(p.x-riverX(p.y))<130?'Flussufer':BIOME_NAME[terrain.biome],message:time<this.messageUntil?this.message:'',talk:this.talk,companionCount:this.followingCount(),craftDiscount:this.party().craftDiscount,nearChest:this.nearChest,chest:{...this.chest},chestOpen:this.chestOpen,tutorial:{...this.tutorial},squad:this.squad(),jerky:this.jerky,build:this.building?{...this.building}:null,nearRack:this.nearRack?{hung:this.nearRack.meat.length,ready:dryCount(this.nearRack,this.clock)}:null,nearTrap:this.nearTrap?{meat:this.nearTrap.meat}:null,nearOwnBuild:!!this.ownBuildNear(p)||this.traps.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<30),weather:this.weatherNow(p),boss:this.inPocket()?null:(this.duelBoss()??this.bossStatus(p)),duel:this.duelStatus(),shamed:this.inPocket()?null:this.shamedHere(p)});}
+      if(time-this.lastReport>100){this.lastReport=time;const terrain=terrainAt(p.x,p.y);onStatus({danger:!this.dead&&(!!this.campAlarm||this.allyFoes().some(f=>f.alive&&f.hostile&&Math.hypot(f.x-p.x,f.y-p.y)<240)),biome:terrain.biome,guards:this.campGuards(),canPostHere:canPostHere({x:p.x,y:p.y}),lore:this.lore,bleeding:isBleeding(this.bleedUntil,time),campAlarm:!this.inPocket()&&this.campAlarm,nearDrum:!this.inPocket()&&this.nearDrum,indoors:this.hut?{name:hutTitle(this.hut.house.owner,this.hut.house.name),x:this.hut.house.x,y:this.hut.house.y}:null,hornCooldown:Math.max(0,Math.ceil(this.hornReadyAt-this.clock)),caves:this.caves,cavePrompt:this.cavePrompt,nearPaint:!!this.caves.current&&Math.hypot(p.x-PAINT_WALL.x,p.y-PAINT_WALL.y)<44,x:Math.round(p.x),y:Math.round(p.y),stamina:Math.round(this.stamina),health:Math.round(this.health),berries:this.count,meat:this.meat,cooked:this.cooked,healPulse:this.healPulse,skull:this.stock.skull??0,wood:this.stock.wood,stone:this.stock.stone,flint:this.stock.flint,wolfPelt:this.stock.wolfPelt??0,sabrePelt:this.stock.sabrePelt??0,fiber:this.stock.fiber,xp:this.xp,level:levelFromXp(this.xp),owned:this.owned,hunger:Math.round(this.hunger),warmth:Math.round(this.warmth),thirst:Math.round(this.thirst),drinking:this.drinking,day:clockOf(this.clock).day,minutes:clockOf(this.clock).minutesOfDay,nearFire:this.hut?this.hutWarm(p):this.caves.current?this.caveWarm(p):Math.hypot(p.x-CAMP.x,p.y-CAMP.y-FIRE_DY)<70||OSHKORA_OUTPOST_FIRES.some(f=>Math.hypot(p.x-f.x,p.y-f.y)<70),hidden:this.hidden,weapon:this.held,sleeping:this.sleeping,nearBed:this.nearBed,crouching:this.crouching,dead:this.dead,area:this.hut?hutTitle(this.hut.house.owner,this.hut.house.name):this.caves.current?CAVES[this.caves.current].name:Math.hypot(p.x-CAMP.x,p.y-CAMP.y)<200?'Höhlenlager':oshkoraAt(p.x,p.y)?oshkoraSettlementAt(p.x,p.y)?.name??'Oshkora':aruunVillageAt(p.x,p.y)?aruunVillageAt(p.x,p.y)!.name:jungleVillageAt(p.x,p.y)?jungleVillageAt(p.x,p.y)!.name:dragonPaddyAt(p.x,p.y)?'Reisterrassen der Drachenterrasse':dragonVillageAt(p.x,p.y)?'Drachenterrasse':aruunLakeAt(p.x,p.y,1.3)?aruunLakeAt(p.x,p.y,1.3)!.name:p.x>=0&&p.x<=WORLD&&p.y>=0&&p.y<mEdge(p.x)+140?'Am Bergmassiv':isFord(p.y)&&Math.abs(p.x-riverX(p.y))<90?'Furt':Math.abs(p.x-riverX(p.y))<130?'Flussufer':BIOME_NAME[terrain.biome],message:time<this.messageUntil?this.message:'',talk:this.talk,companionCount:this.followingCount(),craftDiscount:this.party().craftDiscount,nearChest:this.nearChest,chest:{...this.chest},chestOpen:this.chestOpen,tutorial:{...this.tutorial},squad:this.squad(),jerky:this.jerky,build:this.building?{...this.building}:null,nearRack:this.nearRack?{hung:this.nearRack.meat.length,ready:dryCount(this.nearRack,this.clock)}:null,nearTrap:this.nearTrap?{meat:this.nearTrap.meat}:null,nearOwnBuild:!!this.ownBuildNear(p)||this.traps.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<30),weather:this.weatherNow(p),boss:this.inPocket()?null:(this.duelBoss()??this.bossStatus(p)),duel:this.duelStatus(),shamed:this.inPocket()?null:this.shamedHere(p),trade:this.tradeView(),wares:{...this.wares},carrion:countOf(this.wares,'carrion')});}
     }
   }
   const game=new Phaser.Game({type:Phaser.AUTO,parent,width:Math.max(1,parent.clientWidth),height:Math.max(1,parent.clientHeight),pixelArt:true,roundPixels:true,backgroundColor:'#56654c',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},physics:{default:'arcade',arcade:{debug:false}},scene:Wilderness,audio:{noAudio:true},input:{activePointers:4}});const resizeObserver=new ResizeObserver(()=>{if(parent.clientWidth&&parent.clientHeight)game.scale.resize(parent.clientWidth,parent.clientHeight);});resizeObserver.observe(parent);game.events.once('destroy',()=>resizeObserver.disconnect());(window as unknown as {__game?:Phaser.Game}).__game=game;return game;

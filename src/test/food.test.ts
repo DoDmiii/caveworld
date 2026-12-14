@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eat, roast } from '../game/food';
+import { cure, eat, roast } from '../game/food';
 
 const base = { health: 50, stamina: 30, hunger: 50, berries: 1, meat: 1, cooked: 1, jerky: 1 };
 describe('healing food', () => {
@@ -18,5 +18,16 @@ describe('healing food', () => {
   it('roasting turns one raw meat into roasted meat', () => {
     const r = roast(base);
     expect(r?.meat).toBe(0); expect(r?.cooked).toBe(2);
+  });
+  it('curing consumes exactly one raw meat and one salt for one lasting portion', () => {
+    const r = cure(base, 1);
+    expect(r?.salt).toBe(0);
+    expect(r?.pantry.meat).toBe(0);
+    expect(r?.pantry.salted).toBe(1);
+    expect(cure(base, 0)).toBeUndefined();
+  });
+  it('salted meat and smoked fish are edible provisions', () => {
+    expect(eat({ ...base, salted: 1 }, 'salted')?.health).toBe(85);
+    expect(eat({ ...base, smokedFish: 1 }, 'smokedFish')?.hunger).toBe(85);
   });
 });
