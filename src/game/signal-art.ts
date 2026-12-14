@@ -1,7 +1,9 @@
+import tannerFrame from '@/assets/camp/tanner-frame.png.asset.json';
+import healerMortar from '@/assets/camp/healer-mortar.png.asset.json';
 // Crisp, self-contained pixel artwork shared by the HUD and engine textures.
 const pixelImage = (body: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">${body}</svg>`)}`;
 export const HORN_ICON = pixelImage('<path fill="#33251d" d="M3 6h6v5h4v4h5v2h7v-4h4v12H17v-3h-5v-4H8v-5H3z"/><path fill="#c7b27b" d="M5 8h3v5h4v4h6v2h7v-4h2v8H18v-3h-5v-4H9v-5H5z"/><path fill="#eee2b8" d="M5 8h2v3H5zm8 9h5v2h-5zm12-2h2v8h-2z"/><path fill="#85503b" d="M18 19h3v7h-3z"/>');
 export const DRUM_ICON = pixelImage('<path fill="#30251e" d="M5 12h22v13h-3v4H8v-4H5z"/><path fill="#875640" d="M7 14h18v10h-3v3H10v-3H7z"/><path fill="#c4ad78" d="M5 10h22v3H5zm3-3h16v3H8z"/><path fill="#eee1af" d="M8 9h16v2H8z"/><path fill="#d8c69a" d="M9 15h2v9H9zm6 0h2v12h-2zm6 0h2v9h-2z"/><path fill="#30251e" d="M4 3h3v5H4zm17-2h3v6h-3z"/><path fill="#d8c69a" d="M2 2h6v3H2zm18-2h6v3h-6z"/>');/** Gerber-Spannrahmen: two posts, crossbar and a stretched hide. */
-export const TANNERY_ICON = pixelImage('<path fill="#30251e" d="M3 4h4v26H3zm22 0h4v26h-4zM3 3h26v4H3zM6 26h20v3H6z"/><path fill="#7a4f33" d="M4 5h2v24H4zm22 0h2v24h-2zM4 4h24v2H4z"/><path fill="#b98a5a" d="M9 9h14v14H9z"/><path fill="#d9b27c" d="M10 10h12v3H10zm2 5h8v2h-8z"/><path fill="#8b5f3c" d="M8 8h2v2H8zm14 0h2v2h-2zM8 22h2v2H8zm14 0h2v2h-2z"/>');
+export const TANNERY_ICON = tannerFrame.url;
 /** Kräutermörser: stone bowl with pestle and green herbs. */
-export const MORTAR_ICON = pixelImage('<path fill="#2e2a27" d="M5 16h22v4h-2v5h-3v3H10v-3H7v-5H5z"/><path fill="#8d8a80" d="M7 17h18v3h-2v4h-3v2h-8v-2H9v-4H7z"/><path fill="#b9b5a8" d="M8 17h16v2H8z"/><path fill="#4f8a3a" d="M10 14h4v3h-4zm8-1h4v4h-4z"/><path fill="#8fc15a" d="M11 14h2v2h-2zm8-1h2v2h-2z"/><path fill="#30251e" d="M17 3h4v4h-2v9h-3V7h1z"/><path fill="#a0784f" d="M18 4h2v3h-1v8h-1z"/>');
+export const MORTAR_ICON = healerMortar.url;
