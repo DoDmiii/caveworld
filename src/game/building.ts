@@ -2,8 +2,8 @@
 import type { Stock, CostKey } from './harvest';
 import { CAMP_POS } from './biomes';
 
-export type StructureKind = 'rack' | 'shelter' | 'barricade' | 'drum' | 'totem';
-export const STRUCTURE_KINDS = ['rack', 'shelter', 'barricade', 'drum', 'totem'] as const satisfies readonly StructureKind[];
+export type StructureKind = 'rack' | 'shelter' | 'barricade' | 'drum' | 'totem' | 'tannery' | 'mortar';
+export const STRUCTURE_KINDS = ['rack', 'shelter', 'barricade', 'drum', 'totem', 'tannery', 'mortar'] as const satisfies readonly StructureKind[];
 
 export type StructureDef = { name: string; cost: Partial<Record<CostKey, number>>; zone: 'camp' | 'anywhere'; radius: number; rotates: boolean; effect: string };
 export const STRUCTURES: Record<StructureKind, StructureDef> = {
@@ -11,6 +11,8 @@ export const STRUCTURES: Record<StructureKind, StructureDef> = {
   rack: { name: 'Räuchergestell', cost: { wood: 4, fiber: 2 }, zone: 'camp', radius: 14, rotates: false, effect: 'Trocknet rohes Fleisch zu Dörrfleisch' },
   shelter: { name: 'Leder-Unterstand', cost: { wood: 3, fiber: 4 }, zone: 'anywhere', radius: 20, rotates: true, effect: 'Halbe Kälte darunter' },
   totem: { name: 'Schandpfahl', cost: { skull: 1, wood: 4 }, zone: 'anywhere', radius: 12, rotates: true, effect: 'Ein Schädel auf dem Pfahl · nahe Dörfer erzittern vor Furcht' },
+  tannery: { name: 'Gerber-Spannrahmen', cost: { wood: 5, fiber: 3 }, zone: 'camp', radius: 16, rotates: false, effect: 'Arbeitsplatz für Gerber · liefert Lederriemen (Fasern)' },
+  mortar: { name: 'Kräutermörser', cost: { stone: 4, wood: 1 }, zone: 'camp', radius: 12, rotates: false, effect: 'Arbeitsplatz für Heiler · Salben heilen alle am Lagerfeuer' },
   barricade: { name: 'Barrikade', cost: { wood: 5 }, zone: 'anywhere', radius: 14, rotates: true, effect: 'Versperrt Tieren und Feinden den Weg' },
 };
 

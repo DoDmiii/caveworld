@@ -34,7 +34,7 @@ const GameSchema = z.object({
   wares: WareSchema.optional(),
   foodBatches: z.array(z.object({ amount: count, acquired: z.number().min(0).max(10_000_000) })).max(500).optional(),
   trade: TradeBookSchema.optional(),
-  tasks: z.record(z.string().max(40), z.object({ kind: z.enum(['none', 'wood', 'stone', 'forage']), since: z.number().min(0).max(10_000_000) })).optional(),
+  tasks: z.record(z.string().max(40), z.object({ kind: z.enum(['none', 'wood', 'stone', 'forage', 'trap', 'tan', 'heal']), since: z.number().min(0).max(10_000_000), salveUntil: z.number().min(0).max(10_000_000).optional() })).optional(),
   stock: z.object({ wood: count, stone: count, flint: count, fiber: count, skull: count.optional(), wolfPelt: count.optional(), sabrePelt: count.optional() }),
   xp: count,
   owned: z.array(z.enum(ITEM_IDS)).max(20),

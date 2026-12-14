@@ -1,11 +1,39 @@
 import { Shield } from "lucide-react";
 import { GUARD_POST_IDS, GUARD_POST_LABEL, type GuardPostId } from "./guards";
-import type { CampGuard } from "./world";
+import type { CampGuard, CampRole } from "./world";
+import { TASK_KINDS, taskLabel, TASKS, type TaskKind } from "./tasks";
+
+const ROLE_HINT: Record<TaskKind, string> = {
+  none: "Ruht und hilft im Alltag",
+  wood: "Bringt Holz in die Vorratskiste",
+  stone: "Bringt Steine und Feuerstein",
+  forage: "Bringt Beeren und Fasern",
+  trap: "Legt Schlingen, liefert Fleisch",
+  tan: "Gerbt Felle zu Lederriemen (Fasern)",
+  heal: "Braucht Beeren + Fasern aus der Kiste; Salben heilen alle am Feuer",
+};
 
 /** Lagerverwaltung: jeder Lagerkrieger bekommt einen Wachposten. */
-export function CampManager({ guards, canHere, onAssign }: { guards: CampGuard[]; canHere: boolean; onAssign: (id: string, post: GuardPostId) => void }) {
+export function CampManager({ guards, canHere, onAssign, roles, salves, onRole }: { guards: CampGuard[]; canHere: boolean; onAssign: (id: string, post: GuardPostId) => void; roles: CampRole[]; salves: boolean; onRole: (id: string, role: TaskKind) => void }) {
   return (
     <>
+      <h2 className="lore-title">Stammesrollen</h2>
+      <p className="camp-manage-hint">Jedes Mitglied im Lager übernimmt eine Rolle. Gerber und Heiler brauchen ihren Arbeitsplatz im Lager (Baumenü). Abends versammeln sich alle am Feuer. {salves ? "Salben sind bereit: Wunden am Lagerfeuer heilen schneller." : ""}</p>
+      <div className="camp-manage-list">
+        {roles.length === 0 && <p className="camp-manage-hint">Im Lager lebt noch niemand.</p>}
+        {roles.map((r) => (
+          <section key={r.id} className="camp-guard" aria-label={`Rolle für ${r.name}`}>
+            <header><strong>{r.name}</strong><em>{r.away ? "Folgt dir gerade" : r.lack ? `${r.label} · braucht ${r.lack}` : r.label}</em></header>
+            <div className="camp-guard-posts">
+              {TASK_KINDS.map((k) => (
+                <button key={k} type="button" className={`camp-post ${r.role === k ? "is-active" : ""}`} aria-pressed={r.role === k} title={ROLE_HINT[k]} onClick={() => onRole(r.id, k)}>
+                  {k === "none" ? "Keine" : taskLabel(k)}{k !== "none" && TASKS[k].needs ? " ⚒" : ""}
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
       <h2 className="lore-title"><Shield size={20} /> Lagerverwaltung</h2>
       <p className="camp-manage-hint">Lege fest, wo deine Krieger Wache stehen. Bei Alarm kämpfen sie und kehren danach auf ihren Posten zurück. Wer bei den Gefangenen steht, verhindert Fluchtversuche.</p>
       <div className="camp-manage-list">

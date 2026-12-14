@@ -46,7 +46,7 @@ export function createCampers(scene: Phaser.Scene, player: Phaser.Physics.Arcade
   return campers;
 }
 
-export function tickCampers(campers: Camper[], obstacles: Phaser.Physics.Arcade.StaticGroup | undefined, time: number, stopped: boolean, controlled: ReadonlySet<string> = new Set()) {
+export function tickCampers(campers: Camper[], obstacles: Phaser.Physics.Arcade.StaticGroup | undefined, time: number, stopped: boolean, controlled: ReadonlySet<string> = new Set(), gather?: { x: number; y: number }) {
   const clear = (x: number, y: number) => !obstacles?.getChildren().some(object => {
     const body = (object as Phaser.Physics.Arcade.Sprite).body;
     // Test at the feet, where all actor bodies are anchored.
@@ -65,7 +65,8 @@ export function tickCampers(campers: Camper[], obstacles: Phaser.Physics.Arcade.
       continue;
     }
     if (time > camper.nextDecision) {
-      const target = pickWander(sprite.x, sprite.y, CAMP_HOME, clear, random, 100, 80);
+      // Abendfeuer: at dusk free campers settle in a ring close to the campfire.
+      const target = gather ? pickWander(sprite.x, sprite.y, { ...CAMP_HOME, within: (x, y) => Math.hypot(x - gather.x, y - gather.y) < 70, cx: gather.x, cy: gather.y + 26 }, clear, random, 46, 34) : pickWander(sprite.x, sprite.y, CAMP_HOME, clear, random, 100, 80);
       camper.targetX = target.x; camper.targetY = target.y;
       camper.walkUntil = time + 3200;
       camper.nextDecision = time + 4800 + random() * 2200;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tickTask, nextTask, TASK_CHEST_CAP } from '@/game/tasks';
+import { tickTask, nextTask, TASK_CHEST_CAP, campHealActive, isGatheringTime, SALVE_MINUTES } from '@/game/tasks';
 import { EMPTY_CHEST } from '@/game/storage';
 
 describe('Stammesaufgaben', () => {
@@ -24,6 +24,32 @@ describe('Stammesaufgaben', () => {
   });
   it('Aufgaben wechseln reihum', () => {
     expect(nextTask('none')).toBe('wood');
-    expect(nextTask('forage')).toBe('none');
+    expect(nextTask('forage')).toBe('trap');
+    expect(nextTask('heal')).toBe('none');
+  });
+});
+
+describe('Stammesrollen', () => {
+  it('Fallensteller bringt alle zwei Stunden 1 Fleisch', () => {
+    expect(tickTask({ kind: 'trap', since: 0 }, EMPTY_CHEST, 240, true).chest.meat).toBe(2);
+  });
+  it('Gerber arbeitet nur mit Spannrahmen im Lager', () => {
+    expect(tickTask({ kind: 'tan', since: 0 }, EMPTY_CHEST, 240, true).chest.fiber).toBe(0);
+    expect(tickTask({ kind: 'tan', since: 0 }, EMPTY_CHEST, 240, true, new Set(['tannery'])).chest.fiber).toBe(4);
+  });
+  it('Heiler verbraucht Beeren und Fasern und hält Salben bereit', () => {
+    const r = tickTask({ kind: 'heal', since: 0 }, { ...EMPTY_CHEST, berries: 1, fiber: 5 }, 240, true, new Set(['mortar']));
+    expect(r.chest.berries).toBe(0);
+    expect(r.chest.fiber).toBe(4);
+    expect(campHealActive({ h: r.task }, 300)).toBe(true);
+    expect(campHealActive({ h: r.task }, 120 + SALVE_MINUTES + 1)).toBe(false);
+  });
+  it('Heiler ohne Vorräte macht keine Salben', () => {
+    const r = tickTask({ kind: 'heal', since: 0 }, EMPTY_CHEST, 240, true, new Set(['mortar']));
+    expect(campHealActive({ h: r.task }, 240)).toBe(false);
+  });
+  it('Abendfeuer von 18 bis 21 Uhr', () => {
+    expect(isGatheringTime(18 * 60)).toBe(true);
+    expect(isGatheringTime(21 * 60)).toBe(false);
   });
 });

@@ -111,3 +111,8 @@
 - [x] Afrikaans: sechs Original-Atlanten, 15 Bewohner in vier Dörfern, eigene Steckbriefe/Paare/Hütten und vorhandene Tagesabläufe anbinden.
 - [x] Afrikaans-Notizbuch Stufen 0–3 und Aruun/Yamar-Vorgeschichte ergänzen, Freischaltung und Speicherung prüfen.
 - [x] Afrikaans: 604 Gesamtprüfungen plus neue Wiederherstellungsprüfung bestanden; vier Dörfer besucht, Bikos Steckbrief und vier echte Grüße, volle Notizbuchseite nach Neuladen sowie Handy-Hoch-/Querformat geprüft; Biko und Amina nachts in eigenen Betten der Ratshütte gesehen. Afrikaans-Kinder bleiben bis zu passenden Grafiken unsichtbar; Kämpfe und Brände nicht live geprüft.
+
+## Schritt B – Lagerleben (offen)
+- Feste Wenja-Schlafhütte für Paare im Lager
+- Lager-Versorgung aus der Kiste mit Zufriedenheit
+- Abendfeuer auch für aufgenommene Dorfbewohner (bisher nur Wenja-Lagerbewohner)
