@@ -3,6 +3,7 @@ import { renderCave } from './cave-render';
 import { FIST_FINISHER } from './wedge';
 import { EMPTY_DUELS, DUEL_EFFECTS, DUEL_HP, RING_RADIUS, SPECTATOR_RANGE, CHALLENGE_REACH, APPROACH_SPEED, APPROACH_ESCAPE, GATHER_MS, FIST_FINISHER_IMPACT, MOCK_LINES, CHEER_LINES, rollRules, acceptChance, claimsWoman, opponentDamage, playerDuelDamage, hitDuelist, playerYields, leftRing, ringSlot, duelTribute, recordOutcome, isShamed, onCooldown, setCooldown, nextMockDelay, challengeLine, rulesText, newDuelAi, duelThink, staggerAi, isDodging, duelVelocity, type DuelBook, type DuelRules, type DuelCause, type DuelOutcome, type DuelAi } from './duel';
 import { corpseHit, corpsePoolScale, corpseWitnesses, inCorpseCone } from './corpse-hits';
+import { hitDrops, sprayDir, type BloodKind } from './blood';
 import { createFlow, tickFlow, streakPose, type FlowState } from './water-flow';
 import { createFlocks, createFish, tickFlocks, tickFish, guardsNotice, type Flock, type Fish, type Movement } from './ambient';
 import { FOG_BANKS, FOREST_ART, fogDensity } from './forest-ambience';
@@ -507,7 +508,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if (armed && f && isWarrior(f.t)) {
           const reach = strikeReach(fightingStyle(f.t.tex));
           s.setVelocity(d > reach ? dx / Math.max(1, d) * 28 : 0, d > reach ? dy / Math.max(1, d) * 28 : 0);
-          if (d <= reach && time > this.lastDamage + 1100) { this.hurtPlayer(6, time); this.lastDamage = time; s.play(`${tex}-attack-${dir}`, true); }
+          if (d <= reach && time > this.lastDamage + 1100) { this.hurtPlayer(6, time, 'hit', dx, dy); this.lastDamage = time; s.play(`${tex}-attack-${dir}`, true); }
           else if (d > reach) s.play(`${tex}-walk-${dir}`, true);
         } else if (!near && d > 4) { s.setVelocity(dx / d * 16, dy / d * 16); if (this.anims.exists(`${tex}-walk-${dir}`)) s.play(`${tex}-walk-${dir}`, true); }
         else { s.setVelocity(0, 0); s.anims.stop(); s.setFrame(dir); }
@@ -880,7 +881,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     hitCompanion(id: string, dmg: number, fx: number, fy: number, time: number) {
       const a = this.companionActors().find(o => o.id === id); if (!a) return;
       const h = hitAlly(this.allyHealth(id), dmg, time); this.allyHp.set(id, h);
-      this.bleed(a.sprite.x, a.sprite.y, fx, fy, 6); a.sprite.setTintFill(0xffffff); this.time.delayedCall(90, () => a.sprite.clearTint());
+      this.bleed(a.sprite.x, a.sprite.y, fx, fy, hitDrops(dmg)); a.sprite.setTintFill(0xffffff); this.time.delayedCall(90, () => a.sprite.clearTint());
       if (allyDowned(h)) { a.sprite.setVelocity(0, 0); a.sprite.anims.stop(); a.sprite.setAngle(90); this.companionMovement.reset(id); this.message = 'Ein Begleiter wurde niedergeschlagen!'; this.messageUntil = time + 1800; }
     }
     tickAllies(time: number, delta: number, paused: boolean) {
@@ -1473,7 +1474,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (d.phase === 'fight' && time > d.nextCheer && d.spectators.length) { d.nextCheer = time + 2200 + Math.random() * 2000; const id = d.spectators[Math.floor(Math.random() * d.spectators.length)]!; const o = this.folk.find(x => x.c.id === id); if (o) this.bark(id, o.sprite, 'greet', time, true, CHEER_LINES[Math.floor(Math.random() * CHEER_LINES.length)]); }
       if (leftRing(d.center, p) && (d.phase === 'fight' || time - d.since > 900)) {
         const guard = d.spectators.map(id => this.folk.find(o => o.c.id === id)).filter((o): o is Folk => !!o && isWarrior(o.t) && o.combat.phase === 'ready').sort((a, b) => Math.hypot(a.sprite.x - p.x, a.sprite.y - p.y) - Math.hypot(b.sprite.x - p.x, b.sprite.y - p.y))[0];
-        if (guard) { this.hurtPlayer(6, time); this.hitFlash = time + 200; this.bark(guard.c.id, guard.sprite, 'attack', time, true, 'Feigling! Kein Weglaufen!'); }
+        if (guard) { this.hurtPlayer(6, time, 'hit', p.x - guard.sprite.x, p.y - guard.sprite.y); this.hitFlash = time + 200; this.bark(guard.c.id, guard.sprite, 'attack', time, true, 'Feigling! Kein Weglaufen!'); }
         this.endDuel('fled', time); return;
       }
       if (d.phase === 'gather') {
@@ -1501,9 +1502,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       } else if (!striking) { if (Math.hypot(v.x, v.y) > 4) { const vf = (Math.round(Math.atan2(v.y, v.x) / (Math.PI / 4)) + 8) % 8; s.play(`${folkTex(f)}-walk-${d.ai.state === 'backstep' ? f.facing : vf}`, true); } else { s.anims.stop(); s.setFrame(f.facing); } }
       if (th.landHit && !this.finisher) {
         const dmg = opponentDamage(d.rules.arms), ux = (p.x - s.x) / Math.max(1, dist), uy = (p.y - s.y) / Math.max(1, dist);
-        this.hurtPlayer(dmg, time, d.rules.arms === 'weapons' ? 'hit' : 'punch'); this.hitFlash = time + 200; this.lastDamage = time;
+        this.hurtPlayer(dmg, time, d.rules.arms === 'weapons' ? 'hit' : 'punch', ux, uy); this.hitFlash = time + 200; this.lastDamage = time;
         this.shove = { vx: ux * 170, vy: uy * 170, until: time + 150 };
-        this.bleed(p.x, p.y, ux, uy, d.rules.arms === 'weapons' ? 6 : 2);
         this.message = d.rules.arms === 'weapons' ? `${this.personName(d.id)} trifft dich mit der Waffe!` : `${this.personName(d.id)} schlägt dir ins Gesicht!`; this.messageUntil = time + 1200;
       }
     }
@@ -1515,7 +1515,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       const dmg = playerDuelDamage(base), r = hitDuelist(f.combat, dmg, time, d.rules.goal);
       this.sfx(d.rules.arms === 'weapons' ? 'hit' : 'punch');
       f.combat = r.fighter; d.ai = staggerAi(d.ai, time); d.knock = { vx: fx * 140, vy: fy * 140, until: time + 140 };
-      this.punch(dmg); this.bleed(f.sprite.x, f.sprite.y, fx, fy, d.rules.arms === 'weapons' ? 12 : 4);
+      this.punch(dmg); this.bleed(f.sprite.x, f.sprite.y, fx, fy, 4 + hitDrops(dmg, d.rules.arms === 'weapons' ? 'weapon' : 'blunt'));
       f.sprite.setTint(0xff6b4a); this.time.delayedCall(140, () => f.sprite.clearTint());
       if (r.result === 'submitted') { f.sprite.setVelocity(0, 0); f.sprite.anims.stop(); f.sprite.setFrame(surrenderFrameOf(f)); this.bark(d.id, f.sprite, 'flee', time, true, 'Genug! Ich unterwerfe mich!'); this.endDuel('win', time); return; }
       if (r.result === 'downed') { poseFolk(f); this.message = `${this.personName(d.id)} geht zu Boden · Angriff: Finisher!`; this.messageUntil = time + 2200; return; }
@@ -1650,7 +1650,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     /** Sound effect, quieter the further (x, y) is from the player. */
     sfx(id: SoundId, x?: number, y?: number, gain = 1) { const p = this.player; const g = x === undefined || y === undefined || !p ? 1 : distanceGain(Math.hypot(x - p.x, y - p.y)); if (g > 0) onSound?.({ id, gain: g * gain }); }
     punch(dmg: number, finisher = false) { if (!this.physics.world.isPaused) { this.physics.pause(); this.anims.pauseAll(); this.time.delayedCall(hitstopMs(dmg, finisher), () => { this.physics.resume(); this.anims.resumeAll(); }); } this.cameras.main.shake(finisher ? 260 : 110, finisher ? 0.012 : Math.min(0.008, 0.002 + dmg * 0.0003)); if (finisher) { this.cameras.main.zoomTo(this.cameras.main.zoom * 1.08, 120, 'Sine.easeOut', true); this.time.delayedCall(500, () => this.cameras.main.zoomTo(this.cameras.main.zoom / 1.08, 300, 'Sine.easeIn', true)); } }
-    hurtPlayer(dmg: number, time: number, kind: SoundId = 'hit') { this.sfx(kind, undefined, undefined, 0.8); this.health = Math.max(0, this.health - dmg); this.bleedUntil = woundFrom(this.bleedUntil, dmg, Math.random(), time, this.owned.includes('bandage')); this.punch(dmg); }
+    hurtPlayer(dmg: number, time: number, kind: SoundId = 'hit', dx?: number, dy?: number, blood: BloodKind = kind === 'punch' ? 'blunt' : 'weapon') { this.sfx(kind, undefined, undefined, 0.8); if (dx !== undefined && dy !== undefined && this.player) { const d = sprayDir(dx, dy); this.bleed(this.player.x, this.player.y, d.x, d.y, hitDrops(dmg, blood)); } this.health = Math.max(0, this.health - dmg); this.bleedUntil = woundFrom(this.bleedUntil, dmg, Math.random(), time, this.owned.includes('bandage')); this.punch(dmg); }
     attackPending = false;
     lastDamage = 0;
     target: Creature | undefined = undefined;
@@ -2823,9 +2823,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
             (m as { allyHitAt?: number }).allyHitAt = time + 1000; (m as { swingUntil?: number }).swingUntil = time + 500; if (isWarrior(f.t)) s2.play(`${folkTex(f)}-attack-${f.facing}`);
             this.hitCompanion(vic, isChampion(f.t) ? CHAMPION_ALLY_DAMAGE : f.t.captive ? 8 : 11, -dx / Math.max(1, d), -dy / Math.max(1, d), time);
           } else if (vic === 'player' && time > this.lastDamage + 900) {
-            this.hurtPlayer(isChampion(f.t) ? CHAMPION_DAMAGE : f.t.captive ? 5 : 7, time); this.hitFlash = time + 200; this.lastDamage = time;
+            this.hurtPlayer(isChampion(f.t) ? CHAMPION_DAMAGE : f.t.captive ? 5 : 7, time, 'hit', dx, dy); this.hitFlash = time + 200; this.lastDamage = time;
             (m as { swingUntil?: number }).swingUntil = time + 500; if (isWarrior(f.t)) s2.play(`${folkTex(f)}-attack-${f.facing}`);
-            this.bleed(p.x, p.y, dx / Math.max(1, d), dy / Math.max(1, d), 6);
             this.message = isChampion(f.t) ? `${CHAMPION_NAMES[f.t.village]} trifft dich hart!` : f.t.captive ? 'Ein Dorfbewohner schlägt mit seiner Waffe zu!' : 'Eine Wache schlägt zu!'; this.messageUntil = time + 1400;
           }
           const sw = time < swing ? 1.2 : 0;
@@ -2890,7 +2889,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
           if (tribeOfVillage(f.t.village) === 'aruun' && isWarrior(f.t)) { m.armedUntil = time + 25000; s.setVelocity(0, 0); continue; }
           // Guards close in and strike; they never leave their village.
           if (d > 16 && home) { s.setVelocity(dx / len * 55, dy / len * 55); face(dx, dy); }
-          else { s.setVelocity(0, 0); if (d <= 18 && time > this.lastDamage + 1100) { this.hurtPlayer(6, time); this.hitFlash = time + 200; this.lastDamage = time; this.message = 'Eine Wache schlägt zu!'; this.messageUntil = time + 1400; } }
+          else { s.setVelocity(0, 0); if (d <= 18 && time > this.lastDamage + 1100) { this.hurtPlayer(6, time, 'hit', dx, dy); this.hitFlash = time + 200; this.lastDamage = time; this.message = 'Eine Wache schlägt zu!'; this.messageUntil = time + 1400; } }
         } else if ((dec.shouldFlee || dec.state === 'hostile') && home) { s.setVelocity(-dx / len * 45, -dy / len * 45); face(-dx, -dy); }
         s.setDepth(s.y);
       }
@@ -2973,7 +2972,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if ('kind' in t.ref) { if (t.ref.state !== 'dead') this.hurt(t.ref, ALLY_DAMAGE*caveDamageFactor(this.caves,companionWeapon(a.id)), fx, fy, time); }
         else {
           const f = t.ref; if (f.combat.phase !== 'ready' || f.c.state !== 'free') continue;
-          const dmg=ALLY_DAMAGE*caveDamageFactor(this.caves,companionWeapon(a.id)); f.combat = isWarrior(f.t) && !isChampion(f.t) ? hitWarrior(f.combat, dmg, time, true) : hitFighter(f.combat, dmg, time); this.armFolk(f, time); this.bleed(f.sprite.x, f.sprite.y, fx, fy, f.combat.phase === 'dead' ? 28 : 14);
+          const dmg=ALLY_DAMAGE*caveDamageFactor(this.caves,companionWeapon(a.id)); f.combat = isWarrior(f.t) && !isChampion(f.t) ? hitWarrior(f.combat, dmg, time, true) : hitFighter(f.combat, dmg, time); this.armFolk(f, time); this.bleed(f.sprite.x, f.sprite.y, fx, fy, f.combat.phase === 'dead' ? 30 : 8 + hitDrops(dmg));
           if (f.combat.phase === 'dead') { dieFolk(f); this.message = 'Dein Trupp hat einen Krieger erschlagen'; this.messageUntil = time + 2200; this.persist(); }
           if (f.combat.phase === 'downed') { poseFolk(f); this.message = isChampion(f.t) ? `Dein Trupp hat ${CHAMPION_NAMES[f.t.village]} niedergerungen · jetzt der Finisher!` : 'Dein Jagdtrupp hat einen Gegner niedergeschlagen'; this.messageUntil = time + 2200; }
         }
@@ -3497,14 +3496,22 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     }
     /** Pixel blood: droplets fly in hit direction, then leave fading stains on the ground. */
     bleed(x: number, y: number, dx: number, dy: number, n: number) {
-      const reds = [0x8a0f0f, 0xb01818, 0x5e0808];
+      if (n <= 0) return;
+      const reds = [0x8a0f0f, 0xb01818, 0x5e0808, 0xc42222, 0x730c0c];
+      const base = Math.atan2(dy, dx);
       for (let i = 0; i < n; i++) {
-        const sz = Math.random() < 0.3 ? 2 : 1;
-        const drop = this.add.rectangle(x, y - 6, sz, sz, reds[i % 3]).setDepth(y + 5);
-        const spread = (Math.random() - 0.5) * 1.4, sp = 10 + Math.random() * 18;
-        const a = Math.atan2(dy, dx) + spread;
+        const r = Math.random(), sz = r < 0.1 ? 3 : r < 0.4 ? 2 : 1;
+        const drop = this.add.rectangle(x, y - 6, sz, sz, reds[i % reds.length]).setDepth(y + 5);
+        // A few droplets fly far, most land close; each one arcs up before it falls.
+        const far = Math.random() < 0.25, sp = (far ? 26 : 8) + Math.random() * (far ? 20 : 18);
+        const a = base + (Math.random() - 0.5) * (far ? 0.7 : 1.5);
         const tx = x + Math.cos(a) * sp, ty = y + Math.sin(a) * sp * 0.6 + 2;
-        this.tweens.add({ targets: drop, x: tx, y: { from: y - 6, to: ty }, duration: 220 + Math.random() * 160, ease: 'Quad.easeOut', onComplete: () => {
+        const dur = 200 + Math.random() * 180 + (far ? 90 : 0), lift = 3 + Math.random() * (far ? 9 : 5);
+        this.tweens.add({ targets: drop, x: tx, duration: dur, ease: 'Sine.easeOut' });
+        this.tweens.chain({ targets: drop, tweens: [
+          { y: Math.min(y - 6, ty) - lift, duration: dur * 0.4, ease: 'Quad.easeOut' },
+          { y: ty, duration: dur * 0.6, ease: 'Quad.easeIn' },
+        ], onComplete: () => {
           drop.setDepth(MAP.y - 197).setAlpha(0.85);
           this.tweens.add({ targets: drop, alpha: 0, delay: 240000, duration: 30000, onComplete: () => drop.destroy() });
         } });
@@ -3570,7 +3577,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       }
     }
     hurt(c: Creature, dmg: number, fx: number, fy: number, time: number) {
-      if (c.kind !== 'mammoth' || dmg > 0) this.bleed(c.sprite.x, c.sprite.y, fx, fy, c.kind === 'gazelle' ? 6 : 9);
+      if (c.kind !== 'mammoth' || dmg > 0) this.bleed(c.sprite.x, c.sprite.y, fx, fy, 4 + hitDrops(dmg));
       c.hp -= dmg;
       c.sprite.setTint(0xff6b4a);
       this.time.delayedCall(140, () => { if (c.state !== 'dead') c.sprite.clearTint(); });
@@ -3643,9 +3650,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
           if(f.combat.phase!=='ready')continue;
           if(this.duel&&this.duel.phase!=='done'){if(f.c.id===this.duel.id){if(this.duel.phase==='fight')this.duelStruck(f,hw==='wedge'?24:hw==='spear'?22:hw==='axe'?18:this.clubNow()?16:10,fx,fy,time);else this.duel=null;if(this.duel)continue;}else if(this.inDuelFight())continue;}
           this.allyFocus='f'+f.c.id; struck = true;
-          {const dmg=(hw==='wedge'?24:hw==='spear'?22:hw==='axe'?18:this.clubNow()?16:10)*caveDamageFactor(this.caves,this.clubNow()?'club':hw)*armorDamage(this.armorNow());f.combat=isWarrior(f.t)&&!isChampion(f.t)?hitWarrior(f.combat,dmg,time,isLethalWeapon(hw)):hitFighter(f.combat,dmg,time);this.punch(dmg);}
+          {const dmg=(hw==='wedge'?24:hw==='spear'?22:hw==='axe'?18:this.clubNow()?16:10)*caveDamageFactor(this.caves,this.clubNow()?'club':hw)*armorDamage(this.armorNow());f.combat=isWarrior(f.t)&&!isChampion(f.t)?hitWarrior(f.combat,dmg,time,isLethalWeapon(hw)):hitFighter(f.combat,dmg,time);this.punch(dmg);this.bleed(f.sprite.x,f.sprite.y,fx,fy,f.combat.phase==='dead'?34:8+hitDrops(dmg,isLethalWeapon(hw)?'weapon':'blunt'));}
           this.armFolk(f,time);
-          this.bleed(f.sprite.x,f.sprite.y,fx,fy,f.combat.phase==='dead'?30:16);
           if(f.combat.phase==='dead'){dieFolk(f);this.witnessDeed(f,'kill','kill');this.message='Krieger erschlagen';this.persist();}
           else if(f.combat.phase==='downed'){poseFolk(f);this.message=isChampion(f.t)?`${CHAMPION_NAMES[f.t.village]} geht zu Boden · nur ein Finisher mit dem Steinkeil beendet es!`:f.t.captive?'Niedergeschlagen · Steinkeil: Finisher · ohne: [E] fesseln':'Krieger niedergeschlagen · Steinkeil: Finisher';}
           else{f.sprite.setTint(0xff6b4a);this.time.delayedCall(140,()=>{f.sprite.clearTint();if(isChampion(f.t))f.sprite.setTint(0xffe6c0);});this.message=isChampion(f.t)?`Treffer! ${CHAMPION_NAMES[f.t.village]} brüllt vor Wut`:'Treffer! Das Dorf greift an!';}
@@ -3710,9 +3716,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
             const vic = pickVictim(s, p, this.standingAllies(), reachOf(c.kind));
             if (vic && vic !== 'player') this.hitCompanion(vic, c.kind === 'tiger' ? 14 : SNOW[c.kind].damage * 1.4, dx / Math.max(1, dist), dy / Math.max(1, dist), time);
             else if (time > this.lastDamage + 900) {
-              this.hurtPlayer(c.kind === 'tiger' ? 10 : SNOW[c.kind].damage, time);
+              this.hurtPlayer(c.kind === 'tiger' ? 10 : SNOW[c.kind].damage, time, 'hit', dx, dy, 'bite');
               this.hitFlash = time + 200;
-              this.bleed(p.x, p.y, dx / Math.max(1, dist), dy / Math.max(1, dist), 7);
               this.lastDamage = time;
               this.message = `${nm} greift dich an!`;
               this.messageUntil = time + 1600;
