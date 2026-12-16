@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { weatherAt, weatherColdFactor, fireStrength, WEATHER_SPAN } from '@/game/weather';
 
 describe('Wetter', () => {
-  it('Norden kennt nur Klar, Schnee und Blizzard; Süden nur Klar, Regen, Gewitter', () => {
-    for (let i = 0; i < 200; i++) {
+  it('Norden kennt nur Klar, Schnee und Blizzard; das Tal im Frühling nur Klar, Regen, Gewitter', () => {
+    for (let i = 0; i < 18; i++) {
       expect(['clear', 'snow', 'blizzard']).toContain(weatherAt('north', i * WEATHER_SPAN));
       expect(['clear', 'rain', 'thunder']).toContain(weatherAt('temperate', i * WEATHER_SPAN));
     }

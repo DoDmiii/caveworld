@@ -1,6 +1,7 @@
 // Engine-free regional goods, barter valuation and finite village stock.
 import type { TribeId } from './tribe-registry';
 import { YMRA_TRADE_BONUS } from './bonuses';
+import { seasonPrice, type Season } from './seasons';
 
 export const WARE_IDS = [
   'berries', 'meat', 'cooked', 'jerky', 'salted', 'smokedFish', 'carrion',
@@ -12,7 +13,7 @@ export type WareId = (typeof WARE_IDS)[number];
 export type Goods = Partial<Record<WareId, number>>;
 export type TradeStock = { day: number; goods: Goods };
 export type TradeBook = Record<string, TradeStock>;
-export type TradeView = { target: string; name: string; village: string; tribe: TribeId; bag: Goods; stock: Goods; ymra: boolean };
+export type TradeView = { target: string; name: string; village: string; tribe: TribeId; bag: Goods; stock: Goods; ymra: boolean; season?: Season };
 export type TradeOffer = { target: string; give: Goods; take: Goods };
 
 export type WareDefinition = {
@@ -68,28 +69,28 @@ const REGION_PRICE: Record<TribeId, Partial<Record<WareId, number>>> = {
 };
 
 /** Value in local barter units; no currency is created or stored. */
-export function wareValue(id: WareId, tribe: TribeId): number {
-  return WARES[id].value * (REGION_PRICE[tribe][id] ?? 1);
+export function wareValue(id: WareId, tribe: TribeId, season: Season = 'spring'): number {
+  return WARES[id].value * (REGION_PRICE[tribe][id] ?? 1) * seasonPrice(id, season);
 }
-export function goodsValue(goods: Goods, tribe: TribeId): number {
-  return WARE_IDS.reduce((sum, id) => sum + countOf(goods, id) * wareValue(id, tribe), 0);
+export function goodsValue(goods: Goods, tribe: TribeId, season: Season = 'spring'): number {
+  return WARE_IDS.reduce((sum, id) => sum + countOf(goods, id) * wareValue(id, tribe, season), 0);
 }
 
 export type TradeQuote = { offered: number; requested: number; accepted: boolean; ratio: number };
-export function quoteTrade(give: Goods, take: Goods, tribe: TribeId, ymra = false): TradeQuote {
-  const requested = goodsValue(take, tribe);
-  const offered = goodsValue(give, tribe) * (ymra ? 1 + YMRA_TRADE_BONUS : 1);
+export function quoteTrade(give: Goods, take: Goods, tribe: TribeId, ymra = false, season: Season = 'spring'): TradeQuote {
+  const requested = goodsValue(take, tribe, season);
+  const offered = goodsValue(give, tribe, season) * (ymra ? 1 + YMRA_TRADE_BONUS : 1);
   return { offered, requested, accepted: requested > 0 && offered + 1e-9 >= requested, ratio: requested > 0 ? offered / requested : 0 };
 }
 
-export function tradeError(bag: Goods, stock: Goods, give: Goods, take: Goods, tribe: TribeId, ymra = false): string | null {
+export function tradeError(bag: Goods, stock: Goods, give: Goods, take: Goods, tribe: TribeId, ymra = false, season: Season = 'spring'): string | null {
   for (const id of WARE_IDS) {
     if (!Number.isInteger(give[id] ?? 0) || !Number.isInteger(take[id] ?? 0) || (give[id] ?? 0) < 0 || (take[id] ?? 0) < 0) return 'Ungültige Waremenge.';
     if (countOf(give, id) > countOf(bag, id)) return `Dir fehlt: ${WARES[id].name}.`;
     if (countOf(take, id) > countOf(stock, id)) return `Nur noch ${countOf(stock, id)} × ${WARES[id].name} vorrätig.`;
   }
   if (WARE_IDS.every(id => countOf(take, id) === 0)) return 'Wähle zuerst eine Ware des Dorfes.';
-  return quoteTrade(give, take, tribe, ymra).accepted ? null : 'Das Angebot ist noch nicht ausgewogen.';
+  return quoteTrade(give, take, tribe, ymra, season).accepted ? null : 'Das Angebot ist noch nicht ausgewogen.';
 }
 
 /** Applies an already validated exchange atomically to copies of bag and stock. */

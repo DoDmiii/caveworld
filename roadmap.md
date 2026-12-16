@@ -9,7 +9,8 @@
 ## Langzeit-Antrieb (Plan, ohne die offene Welt einzuschränken; Reihenfolge nach Nutzen)
 - [ ] Ruf und Legende (zuerst): jedes Volk merkt sich, wer du bist (Retter, Schlächter, Händler, Dieb) auf Basis von Zeugen und Gerüchten; Titel, Aufnahme oder Kopfgeld, Lieder über dich. Baut auf Zeugen/Gerüchten auf.
 - [ ] Stammespolitik ohne den Spieler: Dörfer wachsen, rivalisieren, erobern Außenposten, Fehden (zum Beispiel Velka gegen Nordics ums Yamar-Erbe); der Spieler kann eingreifen oder zusehen.
-- [ ] Winter und Jahreszeiten: harte Winter zwingen zu Vorräten, Lagerbefestigung, Wanderung oder Tauschhandel.
+- [x] Schritt C – Jahreszeiten: 6 Spieltage je Jahreszeit, Winterkälte und Schnee im Tal, kahle Sträucher, weniger Lagerertrag, Winterpreise, Anzeige; Cheats wetter/zeit/jahreszeit/tag. Winter, Schnee, Uhrzeit und Vorspulen live geprüft; 662 Tests grün.
+- [ ] Jahreszeiten später: echte Schneedecke und zugefrorene Bachränder (Grafik), Frost-Schrittgeräusche, Winterwanderung der Tiere.
 - [ ] Generationen: stirbt der Spieler, spielt er ein Kind mit geerbtem Ruf weiter (nutzt Paare und Kinder).
 - [ ] Kleine Antriebe: Entdecker-Belohnungen (Yamar-Gräber, Höhlenmalereien, Relikte, Inseln); seltene Rohstoffe (Obsidian, Ocker, Salz) mit Reisezwang und Handel; große Jagden (Mammut, Wollnashorn, Höhlenlöwe) als Ereignis; kleine Anliegen von Dorfbewohnern (Verwundeter, vermisstes Kind, Blutfehde) ohne Questmarker; frei wählbare Lebensziele (Häuptling, Jägerlegende, Rächer, Seher) nur als Wegweiser.
 ## Tierwelt-Backlog (nach und nach, je Gebiet; fast überall warten die Grafiken noch)

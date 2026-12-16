@@ -42,7 +42,7 @@ function OfferList({ title, goods, onStep }: { title: string; goods: Goods; onSt
 export function TradeDialog({ trade, onClose, onTrade }: { trade: TradeView; onClose: () => void; onTrade: (offer: TradeOffer) => void }) {
   const [give, setGive] = useState<Goods>({});
   const [take, setTake] = useState<Goods>({});
-  const quote = useMemo(() => quoteTrade(give, take, trade.tribe, trade.ymra), [give, take, trade.tribe, trade.ymra]);
+  const quote = useMemo(() => quoteTrade(give, take, trade.tribe, trade.ymra, trade.season), [give, take, trade.tribe, trade.ymra, trade.season]);
   const step = (side: 'give' | 'take', id: WareId, delta: number) => {
     const setter = side === 'give' ? setGive : setTake;
     const source = side === 'give' ? trade.bag : trade.stock;
@@ -60,6 +60,7 @@ export function TradeDialog({ trade, onClose, onTrade }: { trade: TradeView; onC
         <div><span className="eyebrow">{trade.village} · TAUSCHHANDEL</span><h2>{trade.name}</h2><p>Keine Münzen. Nur der Wert, den eure Waren hier haben.</p></div>
         <Button variant="ghost" size="icon" aria-label="Handel schließen" onClick={onClose}><X/></Button>
       </header>
+      {trade.season === 'winter' && <div className="trade-ymra">❄ Winter · Pelze, Salz, Brennholz und haltbare Nahrung sind jetzt überall mehr wert.</div>}
       {trade.ymra && <div className="trade-ymra"><Sparkles/> Ymra kennt die Maße und Schalen · dein Angebot zählt 25 % mehr.</div>}
       <div className="trade-market">
         <GoodsPicker title="Dein Beutel" subtitle="Wähle dein Angebot" goods={trade.bag} selected={give} side="give" onAdd={id => step('give', id, 1)}/>
