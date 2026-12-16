@@ -2,19 +2,23 @@
 // world.ts only steers residents to the door, hides them while indoors and shows them in the room.
 import type { Weather } from './weather';
 import type { Furnishing } from './interiors';
+import { pairUnits } from './camp-supply';
 
 export type ResidentHut = { id: string; owner: 'camp' | 'nordic' | 'dragon' | 'desert' | 'aruun' | 'jungle'; village?: number; x: number; y: number };
 export type Resident = { id: string; home: 'camp' | number; hut?: string };
 
-/** Deterministic round-robin: residents sorted by ID fill their own village's huts in ID order. */
-export function assignResidents(huts: readonly ResidentHut[], people: readonly Resident[]): Record<string, string> {
+/** Deterministic round-robin: residents sorted by ID fill their own village's huts in ID order.
+ * In the camp, couples (`partner`: woman -> man) count as one unit and always share a hut. */
+export function assignResidents(huts: readonly ResidentHut[], people: readonly Resident[], partner: Readonly<Record<string, string | undefined>> = {}): Record<string, string> {
   const out: Record<string, string> = {};
   const groups = new Map<string, Resident[]>();
   for (const p of people) { const k = String(p.home); groups.set(k, [...(groups.get(k) ?? []), p]); }
   for (const [k, list] of groups) {
     const own = huts.filter(h => (k === 'camp' ? h.owner === 'camp' : h.owner !== 'camp' && String(h.village) === k)).map(h => h.id).sort();
     if (!own.length) continue;
-    [...list].sort((a, b) => a.id.localeCompare(b.id)).forEach((p, i) => {
+    const sorted = [...list].sort((a, b) => a.id.localeCompare(b.id));
+    if (k === 'camp') { pairUnits(sorted.map(p => p.id), partner).forEach((unit, i) => { for (const id of unit) out[id] = own[i % own.length]!; }); continue; }
+    sorted.forEach((p, i) => {
       const chosen = p.hut && own.includes(p.hut) ? p.hut : own[i % own.length];
       if (chosen) out[p.id] = chosen;
     });

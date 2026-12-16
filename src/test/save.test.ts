@@ -30,6 +30,7 @@ describe('save', () => {
       wares: { salt: 999999, rice: 12, poison: 4, carrion: 2, salted: 8, smokedFish: 5 },
       foodBatches: [{ amount: 1, acquired: 100 }, { amount: 500, acquired: 1500 }],
       trade: { '4': { day: 2, goods: { salt: 0, pigment: 1 } } },
+      supply: { mood: 100, day: 10000 },
     };
     expect(saveGame({ game: next })).toBe(true);
     expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 0 } })).toBe(true);
@@ -41,6 +42,7 @@ describe('save', () => {
     expect(loaded?.wares).toBeUndefined();
     expect(loaded?.foodBatches).toBeUndefined();
     expect(loaded?.trade).toBeUndefined();
+    expect(loaded?.supply).toBeUndefined();
   });
   it('keeps Afrikaans notebook progress, household and reused identities independent on reload', () => {
     const lore = { afrikaans: { met: 1, contact: 4 }, aruun: { met: 1, contact: 0 } };

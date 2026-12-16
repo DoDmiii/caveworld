@@ -33,3 +33,4 @@
 - Keep raw-meat batch freshness engine-free in provisions.ts and curing in food.ts; world.ts only reconciles counts, shows messages and saves batches so old saves start fresh and reloads cannot reroll spoilage.
 - Keep camp roles (trapper, tanner, healer), their workplaces, salve healing and the dusk gathering window engine-free in tasks.ts; world.ts only checks built workplaces, applies healing near the fire and saves role state with tasks.
 - Keep hit-splatter amounts (by damage; fists < weapons < bites) engine-free in blood.ts; hurtPlayer sprays centrally when given a hit direction, so new attackers only pass it and pushes without a direction stay bloodless.
+- Keep camp provisioning (one evening meal per game day, mood, yield factor, ration days, supper lines, couple hut units) engine-free in camp-supply.ts; world.ts only counts who stays in camp, applies the result and saves mood plus last meal day, so old saves start neutral and reloads cannot replay a meal.

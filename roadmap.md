@@ -112,7 +112,8 @@
 - [x] Afrikaans-Notizbuch Stufen 0–3 und Aruun/Yamar-Vorgeschichte ergänzen, Freischaltung und Speicherung prüfen.
 - [x] Afrikaans: 604 Gesamtprüfungen plus neue Wiederherstellungsprüfung bestanden; vier Dörfer besucht, Bikos Steckbrief und vier echte Grüße, volle Notizbuchseite nach Neuladen sowie Handy-Hoch-/Querformat geprüft; Biko und Amina nachts in eigenen Betten der Ratshütte gesehen. Afrikaans-Kinder bleiben bis zu passenden Grafiken unsichtbar; Kämpfe und Brände nicht live geprüft.
 
-## Schritt B – Lagerleben (offen)
-- Feste Wenja-Schlafhütte für Paare im Lager
-- Lager-Versorgung aus der Kiste mit Zufriedenheit
-- Abendfeuer auch für aufgenommene Dorfbewohner (bisher nur Wenja-Lagerbewohner)
+## Schritt B – Lagerleben
+- [x] Paare im Lager teilen sich fest eine Schlafhütte (im Spiel geprüft).
+- [x] Abendmahl aus der Vorratskiste (1 Portion je Person, täglich 18 Uhr), Stimmung 0–100: zufrieden +20 % Ertrag und +1 Vertrauen, hungrig −30 % Ertrag; Anzeige in der Lagerverwaltung, gespeichert (im Spiel geprüft).
+- [x] Abendfeuer auch für aufgenommene Dorfbewohner, mit kurzen Sprüchen je nach Stimmung (im Spiel geprüft).
+- [ ] Offen: selbst baubare Wohnhütten als neues Zuhause (braucht Hütten-Grafik); Pökelfleisch/Räucherfisch lassen sich noch nicht in die Kiste legen.

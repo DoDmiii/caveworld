@@ -1,6 +1,6 @@
 import { Shield } from "lucide-react";
 import { GUARD_POST_IDS, GUARD_POST_LABEL, type GuardPostId } from "./guards";
-import type { CampGuard, CampRole } from "./world";
+import type { CampGuard, CampRole, CampSupplyStatus } from "./world";
 import { TASK_KINDS, taskLabel, TASKS, type TaskKind } from "./tasks";
 
 const ROLE_HINT: Record<TaskKind, string> = {
@@ -14,9 +14,17 @@ const ROLE_HINT: Record<TaskKind, string> = {
 };
 
 /** Lagerverwaltung: jeder Lagerkrieger bekommt einen Wachposten. */
-export function CampManager({ guards, canHere, onAssign, roles, salves, onRole }: { guards: CampGuard[]; canHere: boolean; onAssign: (id: string, post: GuardPostId) => void; roles: CampRole[]; salves: boolean; onRole: (id: string, role: TaskKind) => void }) {
+export function CampManager({ guards, canHere, onAssign, roles, salves, onRole, supply }: { supply?: CampSupplyStatus | undefined; guards: CampGuard[]; canHere: boolean; onAssign: (id: string, post: GuardPostId) => void; roles: CampRole[]; salves: boolean; onRole: (id: string, role: TaskKind) => void }) {
   return (
     <>
+      {supply && <>
+        <h2 className="lore-title">Versorgung</h2>
+        <section className={`camp-supply is-${supply.level}`} aria-label="Lagerversorgung">
+          <header><strong>Stimmung: {supply.label}</strong><em>{supply.mood}/100</em></header>
+          <div className="camp-supply-bar" role="meter" aria-label="Zufriedenheit im Lager" aria-valuemin={0} aria-valuemax={100} aria-valuenow={supply.mood}><i style={{ width: `${supply.mood}%` }} /></div>
+          <p className="camp-manage-hint">{supply.mouths === 0 ? "Heute Abend isst niemand im Lager." : `Abends essen ${supply.mouths} ${supply.mouths === 1 ? "Person" : "Personen"} aus der Vorratskiste (Gebratenes, Fleisch, Beeren). Die Vorräte reichen für ${supply.days === 0 ? "keinen vollen Abend" : supply.days === 1 ? "1 Abend" : `${supply.days} Abende`}.`} {supply.level === "content" ? "Zufriedene Leute bringen 20 % mehr Ertrag und fassen Vertrauen." : supply.level === "hungry" ? "Hungrige Leute bringen deutlich weniger Ertrag." : "Volle Abende heben die Stimmung, leere drücken sie."}</p>
+        </section>
+      </>}
       <h2 className="lore-title">Stammesrollen</h2>
       <p className="camp-manage-hint">Jedes Mitglied im Lager übernimmt eine Rolle. Gerber und Heiler brauchen ihren Arbeitsplatz im Lager (Baumenü). Abends versammeln sich alle am Feuer. {salves ? "Salben sind bereit: Wunden am Lagerfeuer heilen schneller." : ""}</p>
       <div className="camp-manage-list">

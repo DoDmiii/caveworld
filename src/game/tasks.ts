@@ -34,7 +34,7 @@ export const taskLabel = (k: TaskKind) => (k === 'none' ? 'Keine' : TASKS[k].lab
 export const nextTask = (k: TaskKind): TaskKind => TASK_KINDS[(TASK_KINDS.indexOf(k) + 1) % TASK_KINDS.length]!;
 
 /** Advances one worker to `clock`. Workers who are away (following) make no progress. */
-export function tickTask(task: TaskState, chest: ChestGoods, clock: number, working: boolean, built: ReadonlySet<StructureKind> = new Set()): { task: TaskState; chest: ChestGoods } {
+export function tickTask(task: TaskState, chest: ChestGoods, clock: number, working: boolean, built: ReadonlySet<StructureKind> = new Set(), factor = 1): { task: TaskState; chest: ChestGoods } {
   if (task.kind === 'none' || !working || missingWorkplace(task.kind, built)) return { task: { ...task, since: clock }, chest };
   const def = TASKS[task.kind];
   let cycles = Math.floor((clock - task.since) / def.minutes);
@@ -52,7 +52,7 @@ export function tickTask(task: TaskState, chest: ChestGoods, clock: number, work
   }
   const carry = { ...(task.carry ?? {}) };
   for (const [k, per] of Object.entries(def.yields) as [Storable, number][]) {
-    const total = (carry[k] ?? 0) + per * cycles;
+    const total = (carry[k] ?? 0) + per * cycles * factor;
     const whole = Math.floor(total);
     carry[k] = total - whole;
     next[k] = next[k] >= TASK_CHEST_CAP ? next[k] : Math.min(TASK_CHEST_CAP, next[k] + whole);

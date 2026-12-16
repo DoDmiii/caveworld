@@ -567,6 +567,13 @@ h1 {font-size:28px;font-family:'Barlow Condensed',sans-serif;font-weight:600;mar
 .camp-button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 262px);right:10px;z-index:30;color:var(--foreground);}
 @media (orientation:landscape) and (max-height:600px){.camp-button{top:62px;right:calc(max(12px,env(safe-area-inset-right)) + 156px);width:44px;height:44px;}}
 @media (orientation:portrait){.camp-button{top:322px;right:10px;width:44px;height:44px;}}
+.camp-supply{border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:0 0 14px;}
+.camp-supply header{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.camp-supply header em{font-style:normal;color:var(--muted-foreground);}
+.camp-supply-bar{height:8px;border-radius:4px;background:var(--muted);overflow:hidden;margin-bottom:8px;}
+.camp-supply-bar i{display:block;height:100%;background:var(--primary);}
+.camp-supply.is-hungry .camp-supply-bar i{background:var(--destructive);}
+.camp-supply .camp-manage-hint{margin:0;}
 .camp-manage-hint{font-size:13px;color:var(--muted-foreground);margin:0 0 10px;}
 .camp-manage-list{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto;touch-action:pan-y;}
 .camp-guard{border:1px solid var(--border);border-radius:5px;padding:10px;background:var(--glass-soft);}

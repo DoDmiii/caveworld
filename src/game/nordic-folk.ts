@@ -204,7 +204,7 @@ export function poseFolk(f: Folk) {
   s.setDepth(s.y);
 }
 
-export function tickFolk(folk: Folk[], obstacles: Phaser.Physics.Arcade.StaticGroup | undefined, time: number, stopped: boolean, controlled: ReadonlySet<string> = new Set()) {
+export function tickFolk(folk: Folk[], obstacles: Phaser.Physics.Arcade.StaticGroup | undefined, time: number, stopped: boolean, controlled: ReadonlySet<string> = new Set(), gather?: { x: number; y: number }) {
   for (const f of folk) {
     if (controlled.has(f.c.id)) { f.next = time + 600; continue; }
     if (f.combat.phase !== 'ready') continue;
@@ -220,7 +220,9 @@ export function tickFolk(folk: Folk[], obstacles: Phaser.Physics.Arcade.StaticGr
     const rnd = () => { f.seed = f.seed * 16807 % 2147483647; return f.seed / 2147483647; };
     if (stopped) { s.setVelocity(0, 0); s.anims.stop(); s.setFrame(f.facing); f.next = time + 600; continue; }
     if (time > f.next) {
-      const target = pickWander(s.x, s.y, home, clear, rnd, 110, 90);
+      // Abendfeuer: integrated camp members join the ring at the fire like the Wenja do.
+      const atFire = gather && f.c.state === 'camp';
+      const target = atFire ? pickWander(s.x, s.y, { ...home, within: (x, y) => Math.hypot(x - gather.x, y - gather.y) < 70, cx: gather.x, cy: gather.y + 26 }, clear, rnd, 46, 34) : pickWander(s.x, s.y, home, clear, rnd, 110, 90);
       f.tx = target.x; f.ty = target.y;
       f.until = time + 3200; f.next = time + 4500 + rnd() * 2500;
     }
