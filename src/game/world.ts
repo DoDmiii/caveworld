@@ -1123,9 +1123,9 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       return (this.obstacles?.getChildren() ?? []).flatMap(o => { const b = (o as Phaser.Physics.Arcade.Sprite).body; return b ? [{ x: b.x, y: b.y, width: b.width, height: b.height }] : []; });
     }
     /** Long marches follow a path around the mountain wall, river and cliffs; close to the goal raiders walk straight. One path search per frame. */
-    raidTravel(f: Folk, goal: { x: number; y: number }, speed: number, time: number, blocks: () => Block[]) {
+    raidTravel(f: Folk, goal: { x: number; y: number }, speed: number, time: number, blocks: () => Block[], straight = 200) {
       const s = f.sprite, far = Math.hypot(goal.x - s.x, goal.y - s.y);
-      if (far < 200) { this.raidRoutes.delete(f.c.id); this.walkTo(f, goal.x, goal.y, speed, time); return far; }
+      if (far < straight) { this.raidRoutes.delete(f.c.id); this.walkTo(f, goal.x, goal.y, speed, time); return far; }
       let r = this.raidRoutes.get(f.c.id); const wp0 = r?.pts[r.i];
       if (!r || Math.hypot(r.goal.x - goal.x, r.goal.y - goal.y) > 64 || (wp0 && Math.hypot(wp0.x - s.x, wp0.y - s.y) > 160) || (!r.pts.length && time > r.retry)) {
         if (this.routeBudget <= 0) { s.setVelocity(0, 0); s.anims.stop(); return far; }
@@ -1137,6 +1137,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     /** Path search that first steps off a blocked spot (a hut wall, a fence corner) onto the nearest free ground. */
     raidPath(from: { x: number; y: number }, goal: { x: number; y: number }, blocks: Block[]) {
       const direct = findCompanionPath(from, goal, blocks); if (direct.length) return direct;
+      const around = findCompanionPath(from, goal, blocks, true); if (around.length) return around;
       let tries = 3;
       for (let rad = 12; rad <= 60 && tries > 0; rad += 12) for (let k = 0; k < 8 && tries > 0; k++) {
         const st = { x: from.x + Math.cos(k * Math.PI / 4) * rad, y: from.y + Math.sin(k * Math.PI / 4) * rad };
@@ -1447,15 +1448,15 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         const s = f.sprite, foes = ready[1 - i]!, v = FOLK_HOMES[f.t.village];
         if (stopped) { s.setVelocity(0, 0); s.anims.stop(); return; }
         if (a.phase === 'march') {
-          if (this.raidTravel(f, lineUp(fr, FOLK_HOMES[a.villages[i]]!, k), 46, time, blocks) < 12) halt(f);
+          if (this.raidTravel(f, lineUp(fr, FOLK_HOMES[a.villages[i]]!, k), 46, time, blocks, 48) < 12) halt(f);
           if (Math.hypot(s.x - fr.x, s.y - fr.y) > 130) atPoint[i] = false;
           if (foes.some(o => Math.hypot(o.sprite.x - s.x, o.sprite.y - s.y) < 90)) met = true;
           return;
         }
         if (a.phase === 'fight') { this.borderStrike(i, f, foes, time); return; }
         out++;
-        if (a.phase === 'hold' && a.winner === i) { if (this.raidTravel(f, lineUp(fr, FOLK_HOMES[a.villages[i]]!, k, 16), 30, time, blocks) < 10) halt(f); return; }
-        if (this.raidTravel(f, { x: f.t.x, y: f.t.y }, 44, time, blocks) < 20 || Math.hypot(s.x - v.x, s.y - v.y) < v.r * 0.6) { home++; halt(f); }
+        if (a.phase === 'hold' && a.winner === i) { if (this.raidTravel(f, lineUp(fr, FOLK_HOMES[a.villages[i]]!, k, 16), 30, time, blocks, 48) < 10) halt(f); return; }
+        if (this.raidTravel(f, { x: f.t.x, y: f.t.y }, 44, time, blocks, 48) < 20 || Math.hypot(s.x - v.x, s.y - v.y) < v.r * 0.6) { home++; halt(f); }
       });
       const near = this.nearFront(a.front, 800);
       if (a.phase === 'march' && (!ready[0].length || !ready[1].length)) { this.border = finishClash(this.border, this.clock, Math.random); this.disbandBorder(); this.persist(); return; }

@@ -16,19 +16,20 @@ export function clearCompanionPoint(p: Pt, blocks: Block[]) {
     && coastWalkable(p.x, p.y)
     && !blocks.some(b => p.x + 7 > b.x && p.x - 7 < b.x + b.width && p.y + 15 > b.y && p.y + 5 < b.y + b.height);
 }
-export function findCompanionPath(start: Pt, goal: Pt, blocks: Block[]): Pt[] {
-  const length = Math.hypot(goal.x - start.x, goal.y - start.y);
-  const CELL = length > 800 ? 16 : 8;
-  const straight = Array.from({ length: Math.max(1, Math.ceil(length / 4)) }, (_, i) => {
-    const t = (i + 1) / Math.max(1, Math.ceil(length / 4));
+/** `wide` keeps the fine grid but searches far around both ends, for detours a tight box cannot contain (a narrow village gate on the far side). */
+export function findCompanionPath(start: Pt, goal: Pt, blocks: Block[], wide = false): Pt[] {
+  const span = Math.hypot(goal.x - start.x, goal.y - start.y), far = !wide && span > 800, pad = wide ? 420 : 128;
+  const CELL = far ? 16 : 8;
+  const straight = Array.from({ length: Math.max(1, Math.ceil(span / 4)) }, (_, i) => {
+    const t = (i + 1) / Math.max(1, Math.ceil(span / 4));
     return { x: start.x + (goal.x - start.x) * t, y: start.y + (goal.y - start.y) * t };
   });
   if (straight.every(p => clearCompanionPoint(p, blocks))) return [goal];
   // Local grid limits per-frame work, while leaving room to walk around buildings.
-  const x0 = length > 800 ? MAP.x : Math.floor((Math.min(start.x, goal.x) - 128) / CELL) * CELL;
-  const y0 = length > 800 ? MAP.y : Math.floor((Math.min(start.y, goal.y) - 128) / CELL) * CELL;
-  const w = length > 800 ? Math.ceil(MAP.w / CELL) : Math.ceil((Math.abs(start.x - goal.x) + 256) / CELL);
-  const h = length > 800 ? Math.ceil(MAP.h / CELL) : Math.ceil((Math.abs(start.y - goal.y) + 256) / CELL);
+  const x0 = far ? MAP.x : Math.floor((Math.min(start.x, goal.x) - pad) / CELL) * CELL;
+  const y0 = far ? MAP.y : Math.floor((Math.min(start.y, goal.y) - pad) / CELL) * CELL;
+  const w = far ? Math.ceil(MAP.w / CELL) : Math.ceil((Math.abs(start.x - goal.x) + 2 * pad) / CELL);
+  const h = far ? Math.ceil(MAP.h / CELL) : Math.ceil((Math.abs(start.y - goal.y) + 2 * pad) / CELL);
   const grid = new PF.Grid(w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const p = { x: x0 + x * CELL, y: y0 + y * CELL };
