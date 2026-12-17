@@ -28,7 +28,7 @@ describe("Velka", () => {
           expect(Math.hypot(s.x - o.x, s.y - o.y), `${s.name}/${o.name}`).toBeGreaterThan(
             s.r + o.r,
           );
-      for (const v of FOLK_HOMES)
+      for (const v of FOLK_HOMES.slice(0, 18))
         expect(Math.hypot(s.x - v.x, s.y - v.y), `${s.name}/${v.name}`).toBeGreaterThan(s.r + v.r);
     }
     expect(VELKA_VILLAGES.map((v) => v.name)).toEqual(["Velgrad", "Ledenez", "Zorjana"]);
@@ -43,10 +43,10 @@ describe("Velka", () => {
     expect(biomeAt(-1800, 900)).not.toBe("velka"); // south of the snow line stays green
     expect(BIOME_NAME.velka).toContain("Velka");
   });
-  it("ist ein eigenes Volk mit Notizbuch, aber noch ohne Dörfer in FOLK_HOMES", () => {
+  it("ist ein eigenes Volk mit fünf angehängten Heimatorten und Notizbuch", () => {
     expect(TRIBE_IDS).toContain("velka");
-    expect(TRIBES.velka.villages).toEqual([]);
-    expect(FOLK_HOMES.some((v) => (v.name as string) === "Velgrad")).toBe(false); // wartet auf Sprites und Bewohner
+    expect(TRIBES.velka.villages).toEqual([18, 19, 20, 21, 22]);
+    expect(FOLK_HOMES.slice(18)).toEqual(sites);
     expect(TRIBES.velka.biomes).toEqual(["velka"]);
     expect(velkaSiteAt(VELKA_VILLAGES[0].x, VELKA_VILLAGES[0].y)?.name).toBe("Velgrad");
     expect(velkaSiteAt(0, 0)).toBeUndefined();

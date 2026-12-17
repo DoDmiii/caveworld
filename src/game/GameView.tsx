@@ -51,7 +51,7 @@ import { TradeDialog } from './TradeDialog';
 import { countOf, WARES, type WareId } from './trade';
 import type { TalkTarget } from './world';
 import { loadSave, saveGame, clearSave, blockSaving, type UiSave } from './save';
-import { MAP, CAMP_POS, BIOME_COLOR, biomeAt, riverX, isFord, streamDist, STREAM_HALF, OSHKORA_OUTPOSTS, AFRIKAANS_VILLAGES } from './biomes';
+import { MAP, CAMP_POS, BIOME_COLOR, biomeAt, riverX, isFord, streamDist, STREAM_HALF, OSHKORA_OUTPOSTS, AFRIKAANS_VILLAGES, VELKA_VILLAGES, VELKA_OUTPOSTS } from './biomes';
 import { coastColor, coastDepth, BEACH_WIDTH } from './coast';
 import { STORABLES, chestTotal, type Storable } from './storage';
 import chestIcon from '@/assets/camp/storage-chest.png.asset.json';
@@ -70,7 +70,7 @@ const BUILD_DEFS: Record<string, { name: string; cost: Partial<Record<string, nu
 const STORABLE_LABEL: Record<Storable, string> = { wood: 'Holz', stone: 'Stein', flint: 'Feuerstein', fiber: 'Fasern', berries: 'Beeren', meat: 'Rohes Fleisch', cooked: 'Gebratenes' };
 const STORABLE_ICON: Record<Storable, string> = { wood: resWood.url, stone: resStone.url, flint: resFlint.url, fiber: resFiber.url, berries: '✦', meat: '🥩', cooked: '🍖' };
 
-const MAP_LABELS = [['Schneegebirge der Nordics',300,-700],['Gebirge der Drachenmenschen',2450,-700],['Westliches Tal der Wenja',500,1300],['Tal der unbekannten Wenja',2450,1200],['Trockengebiet',-350,3200],['Oshkora',420,2960],['Dschungel der Afrikans',2450,3000],...OSHKORA_OUTPOSTS.map(v=>[v.name,v.x,v.y] as const),...AFRIKAANS_VILLAGES.map(v=>[v.name,v.x,v.y] as const)] as const;
+const MAP_LABELS = [...[...VELKA_VILLAGES,...VELKA_OUTPOSTS].map(v=>[v.name,v.x,v.y] as const),['Schneegebirge der Nordics',300,-700],['Gebirge der Drachenmenschen',2450,-700],['Westliches Tal der Wenja',500,1300],['Tal der unbekannten Wenja',2450,1200],['Trockengebiet',-350,3200],['Oshkora',420,2960],['Dschungel der Afrikans',2450,3000],...OSHKORA_OUTPOSTS.map(v=>[v.name,v.x,v.y] as const),...AFRIKAANS_VILLAGES.map(v=>[v.name,v.x,v.y] as const)] as const;
 /** Paints the biome layout into a small image for the mini and world map. */
 function renderBiomeMap(){
  const S=32,w=Math.ceil(MAP.w/S),h=Math.ceil(MAP.h/S);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');if(!c)return '';

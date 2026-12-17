@@ -6,6 +6,7 @@ import { ITEM_IDS } from './progress';
 import { STRUCTURE_KINDS } from './building';
 import { TRAP_KINDS } from './traps';
 import { WARE_IDS } from './trade';
+import { FOLK_HOMES } from './tribe-registry';
 
 export const SAVE_KEY = 'caveworld:save';
 export const SAVE_VERSION = 1;
@@ -75,7 +76,7 @@ const GameSchema = z.object({
     cooldown: z.record(z.string().max(4), z.number().min(0)),
     fury: z.record(z.string().max(4), z.number().min(0).max(100)).optional(),
     squads: z.record(z.string().max(4), z.number().int().min(0).max(10)).optional(),
-    active: z.object({ village: z.number().int().min(0).max(20), phase: z.enum(['march', 'assault', 'return']), until: z.number().min(0), size: z.number().int().min(0).max(10).optional(), burned: z.number().int().min(0).max(20).optional() }).optional(),
+    active: z.object({ village: z.number().int().min(0).max(FOLK_HOMES.length - 1), phase: z.enum(['march', 'assault', 'return']), until: z.number().min(0), size: z.number().int().min(0).max(10).optional(), burned: z.number().int().min(0).max(20).optional() }).optional(),
   }).optional(),
   raid: z.record(z.string().max(4), z.number().min(0).max(10_000_000)).optional(),
   // Liegende Felle erlegter Wölfe/Säbelzahntiger; optional, damit ältere Spielstände weiter laden.
@@ -85,7 +86,7 @@ const GameSchema = z.object({
   guardPosts: z.record(z.string().max(40), z.object({ post: z.enum(['free', 'gate', 'fire', 'chest', 'captives', 'west', 'east', 'north', 'here']), x: z.number().optional(), y: z.number().optional() })).optional(),
   escape: z.object({ progress: z.record(z.string().max(40), z.number().min(0).max(100)), since: z.record(z.string().max(40), z.number().min(0)), rescueAt: z.record(z.string().max(40), z.number().min(0)) }).optional(),
   // Brennende und abgebrannte Hütten; optional, damit ältere Spielstände weiter laden.
-  fires: z.record(z.string().max(80), z.object({ litAt: z.number().min(0).max(10_000_000), owner: z.enum(['camp', 'nordic', 'dragon', 'desert', 'aruun', 'jungle']), village: z.number().int().min(0).max(20).optional() })).optional(),
+  fires: z.record(z.string().max(80), z.object({ litAt: z.number().min(0).max(10_000_000), owner: z.enum(['camp', 'nordic', 'dragon', 'desert', 'aruun', 'jungle', 'velka']), village: z.number().int().min(0).max(FOLK_HOMES.length - 1).optional() })).optional(),
   // Ehren-Zweikämpfe: Spott pro Dorf und Abklingzeiten pro Herausforderer; optional für ältere Spielstände.
   duels: z.object({ shame: z.record(z.string().max(40), z.number().min(0).max(10_000_000)), cooldown: z.record(z.string().max(40), z.number().min(0).max(10_000_000)) }).optional(),
   fighters: z.array(z.object({ id: z.string().max(40), hp: z.number().min(0).max(200), phase: z.enum(['ready', 'downed', 'dead']), x: coord, y: coord, facing: z.number().int().min(0).max(7), beheaded: z.boolean().optional(), headPosition: z.object({ x: coord, y: coord }).optional(), deathClock: z.number().min(0).max(10_000_000).optional(), skullTaken: z.boolean().optional(), corpseHits: z.number().int().min(0).max(8).optional() })).max(50).optional(),
@@ -104,7 +105,7 @@ const GameSchema = z.object({
     grudge: z.record(z.string().max(40), z.number().int().min(0).max(10)),
     day: z.number().int().min(0),
   }).optional(),
-  rumors: z.object({ rumors: z.array(z.object({ id: z.string().max(80), kind: z.enum(['attack', 'kill', 'finisher', 'steal', 'capture', 'execution', 'champion', 'arson']), origin: z.string().max(40), bornAt: z.number().min(0), reached: z.array(z.string().max(40)).max(20) })).max(30) }).optional(),
+  rumors: z.object({ rumors: z.array(z.object({ id: z.string().max(80), kind: z.enum(['attack', 'kill', 'finisher', 'steal', 'capture', 'execution', 'champion', 'arson']), origin: z.string().max(40), bornAt: z.number().min(0), reached: z.array(z.string().max(40)).max(FOLK_HOMES.length) })).max(30) }).optional(),
   relationships: z.object({
     village: z.record(z.string(), z.number().int().min(-100).max(100)).default({}),
     personal: z.record(z.string(), z.number().int().min(-100).max(100)).default({}),

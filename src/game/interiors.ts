@@ -4,7 +4,7 @@
 import type { HouseOwner } from './arson';
 
 export type HutStyle = 'wenja' | 'nordic' | 'dragon' | 'desert';
-export const styleOf = (owner: HouseOwner): HutStyle => owner === 'camp' || owner === 'aruun' || owner === 'jungle' ? 'wenja' : owner;
+export const styleOf = (owner: HouseOwner): HutStyle => owner === 'camp' || owner === 'aruun' || owner === 'jungle' ? 'wenja' : owner === 'velka' ? 'nordic' : owner;
 
 /** Pocket space the room is drawn into (outdoor objects are hidden meanwhile, like caves). */
 export const POCKET = { w: 480, h: 360 } as const;
@@ -113,7 +113,7 @@ export type FurnishOptions = { beds: number; cradle: boolean; stash: boolean; ba
 /** Furnishing defaults per hut: deterministic per ID. */
 export function hutOptions(id: string, owner: HouseOwner, stash: boolean): FurnishOptions {
   const r = rng(hashId(`opt:${id}`));
-  const beds = owner === 'aruun' || owner === 'jungle' ? 2 : owner === 'camp' ? 2 + (r() < 0.4 ? 1 : 0) : owner === 'nordic' ? 1 + Math.floor(r() * 3) : 1 + Math.floor(r() * 2);
+  const beds = owner === 'aruun' || owner === 'jungle' ? 2 : owner === 'camp' ? 2 + (r() < 0.4 ? 1 : 0) : owner === 'nordic' || owner === 'velka' ? 1 + Math.floor(r() * 3) : 1 + Math.floor(r() * 2);
   // Oshkora farmers store grain: more baskets and jars.
   const farm = owner === 'desert' ? 1 : 0;
   return { beds, cradle: r() < 0.4, stash, baskets: 1 + farm + Math.floor(r() * 3), pots: 2 + farm * 2 + Math.floor(r() * 4) };
@@ -185,7 +185,7 @@ export const nearestFurnishing = (items: Furnishing[], x: number, y: number, kin
   return best;
 };
 export function hutTitle(owner: HouseOwner, village: string) {
-  return owner === 'camp' ? 'Deine Hütte im Höhlenlager' : owner === 'nordic' ? `Langhütte in ${village}` : owner === 'desert' ? `Lehmhütte in ${village}` : owner === 'aruun' ? `Kulthütte in ${village}` : owner === 'jungle' ? `Kuppelhütte in ${village}` : `Schieferhütte auf der ${village}`;
+  return owner === 'camp' ? 'Deine Hütte im Höhlenlager' : owner === 'velka' ? `Blockhütte in ${village}` : owner === 'nordic' ? `Langhütte in ${village}` : owner === 'desert' ? `Lehmhütte in ${village}` : owner === 'aruun' ? `Kulthütte in ${village}` : owner === 'jungle' ? `Kuppelhütte in ${village}` : `Schieferhütte auf der ${village}`;
 }
 
 /** Where the player lies on a bed (bed sprites stand on their bottom edge). */

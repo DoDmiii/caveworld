@@ -14,6 +14,17 @@ const game: GameSave = {
 beforeEach(() => localStorage.clear());
 
 describe('save', () => {
+  it('retains Velka fires at the highest appended home through world and HUD writes', () => {
+    const fires = { 'velka:4:0': { litAt: 300, owner: 'velka' as const, village: 22 }, 'Frostheim:0': { litAt: 100, owner: 'nordic' as const, village: 0 } };
+    expect(saveGame({ game: { ...game, fires, hut: 'velka:1:0' } })).toBe(true);
+    expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 0 } })).toBe(true);
+    expect(loadSave()?.game?.fires).toEqual(fires);
+    expect(loadSave()?.game?.hut).toBe('velka:1:0');
+    expect(saveGame({ game })).toBe(true);
+    expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 1 } })).toBe(true);
+    expect(loadSave()?.game).toEqual(game);
+  });
+
   it('retains capped corpse hits through world and HUD writes, and accepts old corpses', () => {
     const fighters = [{ id: 'nordic-m0', hp: 0, phase: 'dead' as const, x: 1000, y: 620, facing: 2, deathClock: 100, corpseHits: 8 }];
     expect(saveGame({ game: { ...game, fighters } })).toBe(true);

@@ -27,8 +27,8 @@ describe('Afrikaans jungle villages', () => {
     expect(rebuildDue(s, burnedOutAt(f) + REBUILD_MINUTES, () => false)).toEqual(['Kuba-Lichtung:1']);
   });
   it('append homes after all fourteen existing villages', () => {
-    expect(FOLK_HOMES.length).toBe(18);
+    expect(FOLK_HOMES.length).toBe(23);
     expect(FOLK_HOMES[13]?.name).toBe('Akazienrast');
-    expect(FOLK_HOMES.slice(14)).toEqual(AFRIKAANS_VILLAGES);
+    expect(FOLK_HOMES.slice(14, 18)).toEqual(AFRIKAANS_VILLAGES);
   });
 });

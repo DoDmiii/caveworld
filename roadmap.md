@@ -1,5 +1,11 @@
 # Roadmap
-## Aktueller Auftrag
+## Velka-Orte – aktueller Auftrag
+- [x] Fünf feste Orte mit Originalgebäuden, passenden Brandruinen, Palisaden, Toren und Dorf-Requisiten.
+- [x] Betretbare Hütten, animierte Feuer mit Wärme/Licht, Karte und stabile Dorfnummern.
+- [x] Alle fünf Orte, Feueranimationen, Hütteneintritt/Neuladen, echtes Fackelanzünden, Vollbrand, Originalruine, Wiederaufbau, offenes Tor und Karte geprüft; 667 Tests grün.
+- [ ] Velka-Bewohner warten auf ihre Grafiken; keine fremden Figuren als Ersatz.
+
+## Bisherige Wirtschaft
 - [x] Schritt A – Regionale Waren für Oshkora, Drachenmenschen, Aruun, Afrikaans und Nordics; Velka-Waren sind für die späteren Bewohner vorbereitet.
 - [x] Echte Tauschwaage ohne Währung: lokale Knappheit, faire/großzügige Angebote, Ymra +25 %, endliche Dorfvorräte mit täglicher Auffüllung und Speicherung.
 - [x] Rohes Fleisch verdirbt nach zwei Spieltagen; 1 Fleisch + 1 Salz am Feuer erzeugen dauerhaftes Pökelfleisch, Räucherfisch ist ebenfalls essbar.
@@ -22,7 +28,7 @@
 - [ ] Savanne der Oshkora (im Trockengebiet, neben der Wüste): Zebra und Gnu in großen Herden; Löwenrudel als Gegenstück zum Säbelzahntiger; Elefant, friedlich, außer man greift ihn an; Nashorn, das in Eindringlinge hineinstürmt; Giraffe nur zur Belebung.
 - [ ] Dschungel der Afrikaans (Südosten): Okapi und Pinselohrschwein als häufige Beute; Leopard, der aus den Bäumen angreift; Waldelefant, kleiner und scheuer als der in der Savanne; Gorilla, friedlich, aber gefährlich, wenn man ihn reizt; Krokodil und Flusspferd an den Flüssen im Dschungel; Papageien, Affen und Schlangen zur Belebung, Affen könnten auch Vorräte klauen.
 - [ ] Küste und Flüsse: Robben an den Stränden im Norden; Möwen und Krebse an den Stränden; Fische, die man sieht und mit Reusen fangen kann; Krokodil in den Flüssen im Süden.
-- [x] Velka vorbereitet (ohne Sprites): Biom `velka` westlich der Nordics, Dorf-Geografie (Velgrad, Ledenez, Zorjana; Außenposten Storosch, Medwedlager), Völker-Register, Notizbuch-Eintrag mit sechstem Reiter, Speicherfeld, Sichtung 'Stufe 1' beim Betreten. Noch NICHT in FOLK_HOMES: Bewohner, Hütten, Zäune, Kontakt (Stufe 2+) und Raubzüge warten auf Sprites. 593 Tests grün, nicht live gesehen.
+- [x] Velka vorbereitet (ohne Sprites): Biom `velka` westlich der Nordics, Dorf-Geografie (Velgrad, Ledenez, Zorjana; Außenposten Storosch, Medwedlager), Völker-Register, Notizbuch-Eintrag mit sechstem Reiter, Speicherfeld, Sichtung 'Stufe 1' beim Betreten. Orte inzwischen mit Hütten und Zäunen in FOLK_HOMES (18–22); Bewohner, Kontakt (Stufe 2+) und Raubzüge warten auf Figurengrafiken. 593 Tests grün, nicht live gesehen.
 - [x] Phase 1a Küste: Land nicht mehr rechteckig, sondern von Ozean umringt (coast.ts): Strände mit Flachwasser im Osten/Süden, Kliffküste im Norden/Nordwesten, Fjord und Golf an den Flussmündungen, Platz für die Velka im Nordwesten. Karte auf 7400×7340 vergrößert; alte Deko bleibt unverändert; Meer als Wand (Kollision), Terrain-Fassade kennt `sea`/`coast`. Cheat `tp x y`. Tests grün (573+), Texturfarben als Vorschau geprüft, im Spiel noch nicht live gesehen.
 - [ ] Phase 1b Meer: Schwimmen mit Flossen, Inseln, Velka-Biom und -Dörfer, Wellen/Schaum, Meeresgeräusche.
 - [x] Schnelle Schritte: geliefertes Yamar-Erbe ergänzt; Oshkora beim Betreten ohne Gespräch auf Stufe 1, nach Neuladen erhalten. Beides live geprüft; 553 Tests grün.

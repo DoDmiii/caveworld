@@ -16,7 +16,7 @@ describe('Phase 0 culture registry compatibility', () => {
     }
   });
   it('keeps the older saved home indices and appends the Oshkora outposts', () => {
-    expect(FOLK_HOMES.map(v => [v.name, v.x, v.y, v.r])).toEqual([
+    expect(FOLK_HOMES.slice(0, 18).map(v => [v.name, v.x, v.y, v.r])).toEqual([
       ['Frostheim', 250, -350, 220], ['Gipfelwacht', -560, -1050, 185], ['Eisfurt', 1150, -880, 185],
       ['Drachenterrasse', 2330, -720, 200], ['Oshkora', 420, 2980, 280],
       ['Rabenhain', 2516, 644, 165], ['Nebelwacht', 2696, 1410, 165], ['Knochenufer', 2203, 1577, 165],
@@ -36,12 +36,12 @@ describe('Phase 0 culture registry compatibility', () => {
     }
   });
   it('assigns existing villages once without equating culture and biome', () => {
-    expect(VILLAGE_TRIBES).toEqual(['nordics', 'nordics', 'nordics', 'dragon', 'oshkora', 'aruun', 'aruun', 'aruun', 'dragon', 'dragon', 'oshkora', 'oshkora', 'oshkora', 'oshkora', 'afrikaans', 'afrikaans', 'afrikaans', 'afrikaans']);
+    expect(VILLAGE_TRIBES).toEqual(['nordics', 'nordics', 'nordics', 'dragon', 'oshkora', 'aruun', 'aruun', 'aruun', 'dragon', 'dragon', 'oshkora', 'oshkora', 'oshkora', 'oshkora', 'afrikaans', 'afrikaans', 'afrikaans', 'afrikaans', 'velka', 'velka', 'velka', 'velka', 'velka']);
     expect(TRIBES.wenja.biomes).toEqual(['wenjaWest', 'wenjaEast']);
     expect(TRIBES.aruun.biomes).toEqual(['wenjaEast']);
     expect(TRIBES.oshkora.biomes).toEqual(['dry']);
     for (const id of TRIBE_IDS) for (const i of TRIBES[id].villages) expect(villageTribe(i)).toBe(id);
-    expect(villageTribe(18)).toBeUndefined();
+    expect(villageTribe(23)).toBeUndefined();
     expect(villageTribe(-1)).toBeUndefined();
     expect(tribeOfVillage(7)).toBe('aruun');
     expect(tribeOfVillage(9)).toBe('dragon');
