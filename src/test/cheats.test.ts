@@ -70,3 +70,17 @@ describe('cheat console', () => {
     expect(rel).toEqual({ village: { velgrad: 0, frostheim: 25 }, personal: { a: 0, b: 40 }, alarmUntil: {} });
   });
 });
+
+describe('border feud cheats', () => {
+  it('starts a feud at the nearest or a named front and jumps to contested points', async () => {
+    const { parseCheat, findPlace, FRONT_DY } = await import('@/game/cheats');
+    const { FRONTS } = await import('@/game/border-wars');
+    expect(parseCheat('fehde')).toEqual({ kind: 'feud', front: null });
+    expect(parseCheat('fehde wald')).toEqual({ kind: 'feud', front: 'wald' });
+    expect(parseCheat('Fehde Yamar')).toEqual({ kind: 'feud', front: 'yamar' });
+    expect(parseCheat('fehde mond')).toBeNull();
+    expect(findPlace('grenzstein')).toEqual({ name: FRONTS.yamar.name, x: FRONTS.yamar.x, y: FRONTS.yamar.y + FRONT_DY });
+    expect(findPlace('Schädelpfad')?.name).toBe('Schädelpfad');
+    expect(findPlace('velgrad')?.name).toBe('Velgrad');
+  });
+});

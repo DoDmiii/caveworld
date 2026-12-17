@@ -201,6 +201,17 @@ describe('save', () => {
     localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, savedAt: 1, game: old }));
     expect(loadSave()?.game?.traps).toEqual([]);
   });
+  it('eine laufende Grenzfehde mit Beute überlebt Welt- und HUD-Speichern; alte Spielstände laden ohne sie', () => {
+    const border = { next: { yamar: 9_000_000, wald: 5000 }, holder: { yamar: 1 }, wins: { yamar: [2, 7] as [number, number] },
+      active: { front: 'wald' as const, phase: 'hold' as const, until: 6000, villages: [7, 14] as [number, number], falls: [3, 1] as [number, number], aid: [0, 3] as [number, number], winner: 1 as const },
+      spoils: { front: 'wald' as const, until: 6500, n: 6, x: 2440, y: 2200 } };
+    expect(saveGame({ game: { ...game, border } })).toBe(true);
+    saveGame({ ui: { hotbar: ['axe', null, null], hand: 'axe', active: 1 } });
+    expect(loadSave()?.game?.border).toEqual(border);
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, savedAt: 1, game }));
+    expect(loadSave()?.game?.border).toBeUndefined();
+    expect(loadSave()?.game?.clock).toBe(game.clock);
+  });
   it('ohne Spielstand gibt es null', () => { expect(loadSave()).toBeNull(); });
 
   it('speichert und lädt unverändert', () => {

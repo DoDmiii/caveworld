@@ -33,7 +33,8 @@
 ## Langzeit-Antrieb (Plan, ohne die offene Welt einzuschränken; Reihenfolge nach Nutzen)
 - [x] Ruf und Legende – Grundlagen: jedes Volk bildet aus Zeugen und Gerüchten einen Titel; vier Rufachsen steuern Begrüßungen, Moral, Wachen und Handel.
 - [ ] Ruf später: besondere Aufnahme oder Kopfgeldjäger und Lieder über den Spieler.
-- [ ] Stammespolitik ohne den Spieler: Dörfer wachsen, rivalisieren, erobern Außenposten, Fehden (zum Beispiel Velka gegen Nordics ums Yamar-Erbe); der Spieler kann eingreifen oder zusehen.
+- [x] Schritt D – Grenzfehden: Velka gegen Nordics (Grenzstein der Yamar) und Aruun gegen Afrikaans (Schädelpfad); Trupps echter Dorfkrieger ziehen tagsüber von selbst los, kämpfen (nur Niederschläge), Sieger halten den Punkt; Spieler kann zusehen, Partei ergreifen (Ehre/Wohlwollen bei der geholfenen Seite) oder das Schlachtfeld plündern; Karte zeigt Besitzer und Stand; Cheats fehde, tp grenzstein, tp schädelpfad.
+- [ ] Stammespolitik später: Dörfer wachsen, Außenposten erobern, Folgen des Grenzbesitzes (Preise, Wachposten), weitere Fronten (Drachenmenschen, Oshkora), Bündnisangebote an den Spieler.
 - [x] Schritt C – Jahreszeiten: 6 Spieltage je Jahreszeit, Winterkälte und Schnee im Tal, kahle Sträucher, weniger Lagerertrag, Winterpreise, Anzeige; Cheats wetter/zeit/jahreszeit/tag. Winter, Schnee, Uhrzeit und Vorspulen live geprüft; 662 Tests grün.
 - [ ] Jahreszeiten später: echte Schneedecke und zugefrorene Bachränder (Grafik), Frost-Schrittgeräusche, Winterwanderung der Tiere.
 - [ ] Generationen: stirbt der Spieler, spielt er ein Kind mit geerbtem Ruf weiter (nutzt Paare und Kinder).

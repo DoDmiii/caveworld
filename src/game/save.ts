@@ -2,6 +2,7 @@ import { EXPLORE_COUNT } from './exploration';
 // Lokaler Spielstand (localStorage). Engine-frei, damit React-HUD und Phaser-Welt ihn teilen
 // und vitest ihn ohne Phaser testen kann.
 import { z } from 'zod';
+import { FRONT_IDS } from './border-wars';
 import { START_MINUTES } from './survival';
 import { ITEM_IDS } from './progress';
 import { STRUCTURE_KINDS } from './building';
@@ -79,6 +80,20 @@ const GameSchema = z.object({
     fury: z.record(z.string().max(4), z.number().min(0).max(100)).optional(),
     squads: z.record(z.string().max(4), z.number().int().min(0).max(10)).optional(),
     active: z.object({ village: z.number().int().min(0).max(FOLK_HOMES.length - 1), phase: z.enum(['march', 'assault', 'return']), until: z.number().min(0), size: z.number().int().min(0).max(10).optional(), burned: z.number().int().min(0).max(20).optional() }).optional(),
+  }).optional(),
+  // Grenzfehden zwischen Nachbarvölkern; optional, damit ältere Spielstände weiter laden.
+  border: z.object({
+    next: z.record(z.string().max(12), z.number().min(0).max(20_000_000)),
+    holder: z.record(z.string().max(12), z.number().int().min(0).max(1)),
+    wins: z.record(z.string().max(12), z.tuple([z.number().int().min(0).max(100_000), z.number().int().min(0).max(100_000)])),
+    active: z.object({
+      front: z.enum(FRONT_IDS), phase: z.enum(['march', 'fight', 'hold', 'return']), until: z.number().min(0).max(20_000_000),
+      villages: z.tuple([z.number().int().min(0).max(FOLK_HOMES.length - 1), z.number().int().min(0).max(FOLK_HOMES.length - 1)]),
+      falls: z.tuple([z.number().int().min(0).max(1000), z.number().int().min(0).max(1000)]),
+      aid: z.tuple([z.number().int().min(0).max(10), z.number().int().min(0).max(10)]),
+      winner: z.union([z.literal(0), z.literal(1)]).optional(),
+    }).optional(),
+    spoils: z.object({ front: z.enum(FRONT_IDS), until: z.number().min(0).max(20_000_000), n: z.number().int().min(0).max(6), x: coord, y: coord }).optional(),
   }).optional(),
   raid: z.record(z.string().max(4), z.number().min(0).max(10_000_000)).optional(),
   // Liegende Felle erlegter Wölfe/Säbelzahntiger; optional, damit ältere Spielstände weiter laden.

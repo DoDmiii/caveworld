@@ -15,7 +15,7 @@ import { openEscape, steerAround } from './flee-steer';
 import { EMPTY_CARRIERS, startCarriers, stepCarriers, isCarrier, pruneCarriers, type CarrierState, type CarrierView } from './chase';
 import { EMPTY_LORE, restoreLore, recordLore, tribeOfVillage, LORE, type LoreState, type LoreEvent, type TribeId } from './lore';
 import { EMPTY_FEAR, addFear, addFearAmount, decayFear, fearOf, moraleBreaks, canDemandTribute, demandTribute, fearTier, TRIBUTE_REL_COST, type FearState, type FearEvent } from './fear';
-import { EMPTY_REPUTATION, BLOOD_HOSTILE, barterFactor, bloodWarning, dreadOf, legendTitle, recordDeed, recordDuel, recordGift, recordRelease, recordTotem, recordTrade, rememberSecret, reputationGreeting, reputationOf, setTribeReputation, type ReputationBook } from './reputation';
+import { recordBorderAid, EMPTY_REPUTATION, BLOOD_HOSTILE, barterFactor, bloodWarning, dreadOf, legendTitle, recordDeed, recordDuel, recordGift, recordRelease, recordTotem, recordTrade, rememberSecret, reputationGreeting, reputationOf, setTribeReputation, type ReputationBook } from './reputation';
 import { DRUM_ICON, TANNERY_ICON, MORTAR_ICON } from './signal-art';
 import { campWarrior, hornReady, recallOrders, alarmThreats, campResponse, campAlarmActive, CAMP_RESPONSE_RANGE, HORN_COOLDOWN_MINUTES, HORN_RECALL_MINUTES, DRUM_REACH } from './signals';
 import { cameraZoom } from './mobile-controls';
@@ -183,6 +183,7 @@ import { partyBonuses, discountedRecipe, bonusYield, BRUK_EXTRA_HP, refusesFight
 import type { ProfileView } from './ProfileDetails';
 
 import { decideReaction, type BehaviorDecision } from './behavior';
+import { FRONTS, FRONT_IDS, SQUAD_MAX, AID_SIGHT, AID_HURT_MS, SPOILS_GUARD, STRIKE_MS, newBorderState, dueFront, pickVillage, postponeClash, startClash, beginFight, recordFall, recordAid, sideOfVillage, clashVerdict, resolveClash, finishClash, advanceClash, restoreClash, expireSpoils, takeSpoils, frontReports, lineUp, sideLabel, strikeDamage, type BorderState, type FrontId, type FrontReport, type SideIndex } from './border-wars';
 import { EMPTY_WARBANDS, scheduleRaid, launchDue, arrive, advanceRaid, endRaid, retreat, fordRoute, addRevenge, burnTarget, raidGoalsDone, raidSpoils, torchCount, MAX_RAIDERS, MIN_SQUAD, MARCH_LIMIT_MINUTES, CAMP_ARRIVAL, RAID_SIGHT, RAID_TORCH_MS, TORCH_ENGAGE, DEFENDER_ENGAGE, SQUAD_BROKEN_FEAR, RAIDER_HP, type WarbandState } from './warbands';
 import { PERSONAL_SPACE, SHOVE_RANGE, SHOVE_SPEED, SHOVE_MS, SHOVE_DAMAGE, SHOVE_COOLDOWN_MS, KIN_ALARM_RADIUS, CARRY_SIGHT, shoveStep, nextStrikes, isKinCrime, guardsSpace, escortGoal, pickEscort } from './tension';
 import { warningLevel, patrolsActive, patrolAttacks, patrolRoute, pickBark, BARK_MS, BARK_COOLDOWN_MS, WARNING_NAME, PATROL_SIGHT, type BarkKind, type WarningLevel } from './patrols';
@@ -195,13 +196,13 @@ import { newTutorial, tutorialEvent, TUTORIAL_DONE, type TutorialEvent, type Tut
 import { TREE_HP, ROCK_HP, TREE_DROP, ROCK_DROP, RESOURCE_NAME, emptyStock, gain, type Resource, type Stock } from './harvest';
 
 export type CaveCommand = { op: 'paint'; id: PaintingId } | { op: 'sharpen' | 'fire' | 'shelter' };
-export type GameInput = { cheat?: Cheat | null; god?: boolean; cheatWeather?: Weather | 'auto' | null; cheatSeason?: Season | 'auto' | null; cheatTime?: number | null; cheatDays?: number | null; cheatRaid?: boolean; cheatTeleport?: { x: number; y: number } | null; guardPost?: { id: string; post: GuardPostId } | null; campRole?: { id: string; role: TaskKind } | null; duelChoice?: 'accept' | 'flee' | null; torch?: 'main' | 'off' | null; armor?: ArmorId | null; fly?: boolean; horn?: boolean; drumToggle?: boolean; zoomScale?: number; focus?: boolean; throwSpear?: boolean; caveCommand?: CaveCommand | null; x: number; y: number; sprint: boolean; action: number; attack: number; paused: boolean; weapon: Weapon; sleep: boolean; crouch: boolean; respawn: number; eat: Food | null; club: boolean; craft: ItemId | null; save: number; interaction?: { id: InteractionId; target: string } | null; dialogueChoice?: { target: string; dialogue: string; choice: string } | null; chestTransfer?: { kind: Storable; n: number } | null; chestToggle?: number; build?: BuildCommand | null; tradeOffer?: TradeOffer | null; tradeClose?: boolean; cure?: boolean };
+export type GameInput = { cheatFeud?: FrontId | 'any' | null; cheat?: Cheat | null; god?: boolean; cheatWeather?: Weather | 'auto' | null; cheatSeason?: Season | 'auto' | null; cheatTime?: number | null; cheatDays?: number | null; cheatRaid?: boolean; cheatTeleport?: { x: number; y: number } | null; guardPost?: { id: string; post: GuardPostId } | null; campRole?: { id: string; role: TaskKind } | null; duelChoice?: 'accept' | 'flee' | null; torch?: 'main' | 'off' | null; armor?: ArmorId | null; fly?: boolean; horn?: boolean; drumToggle?: boolean; zoomScale?: number; focus?: boolean; throwSpear?: boolean; caveCommand?: CaveCommand | null; x: number; y: number; sprint: boolean; action: number; attack: number; paused: boolean; weapon: Weapon; sleep: boolean; crouch: boolean; respawn: number; eat: Food | null; club: boolean; craft: ItemId | null; save: number; interaction?: { id: InteractionId; target: string } | null; dialogueChoice?: { target: string; dialogue: string; choice: string } | null; chestTransfer?: { kind: Storable; n: number } | null; chestToggle?: number; build?: BuildCommand | null; tradeOffer?: TradeOffer | null; tradeClose?: boolean; cure?: boolean };
 export type TalkTarget = InteractionContext & { id: string; name: string; profile?: ProfileView | undefined; dialogues?: CampDialogue[] };
 export type DuelStatus = { phase: 'approach' | 'prompt' | 'gather' | 'fight' | 'done'; name: string; rules: string; cause: DuelCause; line?: string; woman?: string };
 export type CampSupplyStatus = { mood: number; level: 'content' | 'ok' | 'hungry'; label: string; mouths: number; days: number | null };
 export type CampRole = { id: string; name: string; role: TaskKind; label: string; away: boolean; lack: string | null };
 export type CampGuard = { id: string; name: string; post: GuardPostId; label: string; away: boolean };
-export type GameStatus = { explored?: Exploration; mapResources?: readonly MapResource[]; danger?: boolean; biome?: Biome; thirst?: number; drinking?: boolean; indoors?: { name: string; x: number; y: number } | null; guards?: CampGuard[]; roles?: CampRole[]; salves?: boolean; supply?: CampSupplyStatus; canPostHere?: boolean; duel?: DuelStatus | null; shamed?: string | null; lore?: LoreState; reputation?: ReputationBook; skull?: number; wolfPelt?: number; sabrePelt?: number; bleeding?: boolean; campAlarm?: boolean; nearDrum?: boolean; hornCooldown?: number; caves?: CaveState; cavePrompt?: string | null; nearPaint?: boolean; x: number; y: number; stamina: number; health: number; berries: number; meat: number; cooked: number; nearFire: boolean; healPulse: number; area: string; message: string; weapon: Weapon; sleeping: boolean; nearBed: boolean; hidden: boolean; crouching: boolean; dead: boolean; wood: number; stone: number; flint: number; fiber: number; xp: number; level: number; owned: ItemId[]; hunger: number; warmth: number; day: number; minutes: number; talk?: TalkTarget | null; companionCount?: number; craftDiscount?: boolean; nearChest?: boolean; chest?: ChestGoods; chestOpen?: boolean; tutorial?: TutorialState; squad?: SquadMember[]; jerky?: number; build?: BuildStatus | null; nearRack?: { hung: number; ready: number } | null; nearTrap?: { meat: number } | null; nearOwnBuild?: boolean; weather?: Weather; season?: Season; boss?: { name: string; hp: number; max: number; down: boolean } | null; trade?: TradeView | null; wares?: Goods; carrion?: number };
+export type GameStatus = { border?: FrontReport[]; explored?: Exploration; mapResources?: readonly MapResource[]; danger?: boolean; biome?: Biome; thirst?: number; drinking?: boolean; indoors?: { name: string; x: number; y: number } | null; guards?: CampGuard[]; roles?: CampRole[]; salves?: boolean; supply?: CampSupplyStatus; canPostHere?: boolean; duel?: DuelStatus | null; shamed?: string | null; lore?: LoreState; reputation?: ReputationBook; skull?: number; wolfPelt?: number; sabrePelt?: number; bleeding?: boolean; campAlarm?: boolean; nearDrum?: boolean; hornCooldown?: number; caves?: CaveState; cavePrompt?: string | null; nearPaint?: boolean; x: number; y: number; stamina: number; health: number; berries: number; meat: number; cooked: number; nearFire: boolean; healPulse: number; area: string; message: string; weapon: Weapon; sleeping: boolean; nearBed: boolean; hidden: boolean; crouching: boolean; dead: boolean; wood: number; stone: number; flint: number; fiber: number; xp: number; level: number; owned: ItemId[]; hunger: number; warmth: number; day: number; minutes: number; talk?: TalkTarget | null; companionCount?: number; craftDiscount?: boolean; nearChest?: boolean; chest?: ChestGoods; chestOpen?: boolean; tutorial?: TutorialState; squad?: SquadMember[]; jerky?: number; build?: BuildStatus | null; nearRack?: { hung: number; ready: number } | null; nearTrap?: { meat: number } | null; nearOwnBuild?: boolean; weather?: Weather; season?: Season; boss?: { name: string; hp: number; max: number; down: boolean } | null; trade?: TradeView | null; wares?: Goods; carrion?: number };
 export type SquadMember = { id: string; name: string; hp: number; max: number; down: number; portrait: string; frame: string };
 type Creature = {
   kind: 'tiger' | 'gazelle' | SnowKind;
@@ -1221,7 +1222,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if (!n) { this.warband = endRaid(this.warband, this.clock); return; }
         this.message = `Ein Rachetrupp aus ${v.name} marschiert auf dein Lager! (${n} Krieger mit Fackeln)`; this.messageUntil = time + 5500; this.persist();
       }
-      const a = this.warband.active; if (!a) { if (this.torchFx.size || this.raidRoutes.size) this.clearRaidFx(); this.raidRoster.clear(); return; }
+      const a = this.warband.active; if (!a) { if (this.torchFx.size || (this.raidRoutes.size && !this.border.active)) this.clearRaidFx(); this.raidRoster.clear(); return; }
       const v = FOLK_HOMES[a.village]!, raiders = this.raiders(), ready = raiders.filter(f => f.combat.phase === 'ready');
       const prevPhase = a.phase; this.warband = advanceRaid(this.warband, this.clock, ready.length);
       if (!this.warband.active) {
@@ -1302,6 +1303,185 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       }
       if (phase === 'return' && home >= ready.length) { this.warband = endRaid(this.warband, this.clock); this.roaming.clear(); this.disbandRaid(); this.message = `Der Kriegstrupp aus ${v.name} ist heimgekehrt`; this.messageUntil = time + 3000; this.persist(); }
     }
+    /** Border feuds between neighbouring peoples (rules in border-wars.ts). Squads are real village warriors and are rebuilt after loading. */
+    border: BorderState = newBorderState(START_MINUTES);
+    borderSquads: [string[], string[]] = [[], []];
+    borderBuilt = false;
+    borderIds = new Set<string>();
+    borderSwing = new Map<string, { next: number; until: number }>();
+    borderPhase = new Map<string, Folk['combat']['phase']>();
+    /** Warriors knocked down by another squad: they get up without blaming the player. */
+    borderNpcFelled = new Set<string>();
+    borderAided = new Set<string>();
+    /** When the player last struck a squad warrior; a fall soon after counts as his help even if an enemy lands the last blow. */
+    borderHurt = new Map<string, number>();
+    spoilsFx: Phaser.GameObjects.Image[] = [];
+    spoilsKey = '';
+    spoilsHinted = false;
+    /** Warriors a village can spare right now: awake, free, unhurt by other duties. */
+    borderFree(village: number) {
+      const duel = this.duelIds(), now = this.time.now;
+      return this.folk.filter(f => f.t.village === village && isWarrior(f.t) && !isChampion(f.t) && f.c.state === 'free' && f.combat.phase === 'ready' && !this.indoors.has(f.c.id) && !duel.has(f.c.id) && !this.raidRoster.has(f.c.id) && !isCarrier(this.carriers, f.c.id) && !((this.folkMood.get(f.c.id)?.armedUntil ?? 0) > now))
+        .sort((a, b) => a.c.id.localeCompare(b.c.id));
+    }
+    /** The feud is over for now: survivors are ordinary villagers again and tend their wounds. */
+    disbandBorder() {
+      for (const id of this.borderIds) {
+        this.roaming.delete(id); this.raidRoutes.delete(id);
+        const f = this.folk.find(o => o.c.id === id);
+        if (f && f.combat.phase === 'ready' && !f.combat.max && f.combat.hp < FIGHTER_HP) f.combat = { ...f.combat, hp: FIGHTER_HP };
+      }
+      this.borderIds.clear(); this.borderSquads = [[], []]; this.borderBuilt = false; this.borderSwing.clear(); this.borderPhase.clear(); this.borderNpcFelled.clear(); this.borderAided.clear(); this.borderHurt.clear();
+    }
+    nearFront(front: FrontId, range: number) { const p = this.player, f = FRONTS[front]; return !!p && !this.inPocket() && Math.hypot(p.x - f.x, p.y - f.y) < range; }
+    /** Both sides send the village that can spare the most warriors; too few awake postpones the clash. */
+    musterClash(front: FrontId, time: number): boolean {
+      const fr = FRONTS[front];
+      const pick = (i: SideIndex) => pickVillage(fr.sides[i], v => (this.warband.active?.village === v ? 0 : this.borderFree(v).length));
+      const a = pick(0), b = pick(1);
+      if (a === undefined || b === undefined) { this.border = postponeClash(this.border, front, this.clock); return false; }
+      this.disbandBorder(); this.border = startClash(this.border, front, [a, b], this.clock);
+      if (this.nearFront(front, 900)) { this.message = `Kriegsrufe am ${fr.name}: ${sideLabel(front, 0)} und ${sideLabel(front, 1)} ziehen gegeneinander`; this.messageUntil = time + 5000; }
+      this.persist(); return true;
+    }
+    /** The player (or his companions) felled a squad warrior: the enemy squad credits him if it saw the blow. */
+    borderHelp(victimSide: SideIndex, victim: Folk, helpers: Folk[], time: number) {
+      const a = this.border.active; if (!a || this.borderAided.has(victim.c.id)) return;
+      const helped = (1 - victimSide) as SideIndex;
+      const seen = helpers.find(h => Math.hypot(h.sprite.x - victim.sprite.x, h.sprite.y - victim.sprite.y) < AID_SIGHT);
+      if (!seen) return;
+      this.borderAided.add(victim.c.id);
+      const r = recordAid(this.border, helped); this.border = r.state; if (!r.rewarded) return;
+      const home = FOLK_HOMES[a.villages[helped]]!;
+      this.reputation = recordBorderAid(this.reputation, villageKey(home.name));
+      this.bark(seen.c.id, seen.sprite, 'greet', time, true, 'Der Fremde kämpft für uns!');
+      this.message = `${home.name} sieht dich an seiner Seite kämpfen · Ehre und Wohlwollen steigen`; this.messageUntil = time + 4000; this.persist();
+    }
+    /** One squad warrior closes in on his nearest standing enemy and strikes; blows wound and knock down, never kill. */
+    borderStrike(side: SideIndex, f: Folk, foes: Folk[], time: number) {
+      const s = f.sprite, sw = this.borderSwing.get(f.c.id) ?? { next: time + 300 + (f.seed % 7) * 90, until: 0 }; this.borderSwing.set(f.c.id, sw);
+      if (time < sw.until) { s.setVelocity(0, 0); return; }
+      const dist = (o: Folk) => Math.hypot(o.sprite.x - s.x, o.sprite.y - s.y);
+      const t = foes.reduce<Folk | undefined>((best, o) => (!best || dist(o) < dist(best) ? o : best), undefined);
+      if (!t) { s.setVelocity(0, 0); s.anims.stop(); s.setFrame(f.facing); s.setDepth(s.y); return; }
+      const dx = t.sprite.x - s.x, dy = t.sprite.y - s.y, d = Math.hypot(dx, dy) || 1;
+      if (d > strikeReach(fightingStyle(f.t.tex))) { this.walkTo(f, t.sprite.x, t.sprite.y, 56, time); return; }
+      s.setVelocity(0, 0); f.facing = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8; s.setDepth(s.y);
+      if (time < sw.next) { s.anims.stop(); s.setFrame(f.facing); return; }
+      sw.next = time + STRIKE_MS + (f.seed % 5) * 60; sw.until = time + 500;
+      s.play(`${folkTex(f)}-attack-${f.facing}`);
+      const dmg = strikeDamage(Math.random); t.combat = hitFighter(t.combat, dmg, time);
+      this.bleed(t.sprite.x, t.sprite.y, dx / d, dy / d, 3 + hitDrops(dmg)); this.sfx('hit', t.sprite.x, t.sprite.y, 0.5);
+      const ts = t.sprite; ts.setTintFill(0xffffff); this.time.delayedCall(90, () => ts.clearTint());
+      if (t.combat.phase === 'downed') {
+        this.borderNpcFelled.add(t.c.id); this.borderPhase.set(t.c.id, 'downed'); this.border = recordFall(this.border, (1 - side) as SideIndex);
+        poseFolk(t); this.bark(f.c.id, s, 'attack', time, true, ['Bleib liegen!', 'Das ist unser Land!', 'Der Nächste!'][f.seed % 3]);
+        if (time - (this.borderHurt.get(t.c.id) ?? -Infinity) < AID_HURT_MS) this.borderHelp((1 - side) as SideIndex, t, [f], time);
+      }
+    }
+    /** Dropped weapons mark the battlefield until someone takes them or they are lost in the grass. */
+    syncSpoilsFx(p: { x: number; y: number }, time: number) {
+      const sp = this.border.spoils, key = sp ? `${sp.front}:${sp.until}` : '';
+      if (key !== this.spoilsKey) {
+        this.spoilsFx.forEach(o => o.destroy()); this.spoilsFx = []; this.spoilsKey = key; this.spoilsHinted = false;
+        if (sp) this.spoilsFx = ([['folk-axe', -8, 2, 1.9], ['spear-proj', 5, -3, 0.5], ['folk-axe', 4, 7, -0.8]] as const).slice(0, sp.n >= 3 ? 3 : 2)
+          .map(([tex, ox, oy, rot]) => this.add.image(sp.x + ox, sp.y + oy, tex).setScale(0.45).setRotation(rot).setDepth(sp.y - 6));
+      }
+      if (sp && !this.spoilsHinted && Math.hypot(p.x - sp.x, p.y - sp.y) < 60) { this.spoilsHinted = true; this.message = 'Zurückgelassene Waffen · AKTION zum Einsammeln'; this.messageUntil = time + 3000; }
+    }
+    spoilsNear(p: { x: number; y: number }) { const sp = this.border.spoils; return !!sp && !this.inPocket() && Math.hypot(p.x - sp.x, p.y - sp.y) < 36; }
+    /** Scavenging the battlefield: free once the winners have left; while they hold the point they keep the weapons. */
+    takeBattleSpoils(time: number) {
+      const sp = this.border.spoils; if (!sp) return;
+      const a = this.border.active;
+      const guard = a && a.front === sp.front && (a.phase === 'fight' || a.phase === 'hold') ? this.folk.find(f => this.borderIds.has(f.c.id) && f.c.state === 'free' && f.combat.phase === 'ready' && Math.hypot(f.sprite.x - sp.x, f.sprite.y - sp.y) < SPOILS_GUARD) : undefined;
+      if (guard) { this.bark(guard.c.id, guard.sprite, 'warn', time, true, 'Finger weg von unserer Beute!'); this.message = 'Die Sieger bewachen die Beute · warte, bis sie abziehen'; this.messageUntil = time + 3000; return; }
+      const r = takeSpoils(this.border); this.border = r.state;
+      this.stock = { ...this.stock, flint: this.stock.flint + r.loot.flint, fiber: this.stock.fiber + r.loot.fiber }; this.xp += r.loot.xp;
+      this.message = `Schlachtfeld geplündert: ${r.loot.flint} Feuerstein, ${r.loot.fiber} Fasern · +${r.loot.xp} EP`; this.messageUntil = time + 4000; this.persist();
+    }
+    /** Squads march to the contested point, fight, hold it and go home; the player may watch, take a side or pick the field clean. */
+    tickBorder(time: number, stopped: boolean, ids: Set<string>) {
+      const p = this.player; if (!p) return;
+      this.border = expireSpoils(this.border, this.clock); this.syncSpoilsFx(p, time);
+      if (input.cheatFeud) {
+        const want = input.cheatFeud; input.cheatFeud = null;
+        const front = want === 'any' ? [...FRONT_IDS].sort((x, y) => Math.hypot(p.x - FRONTS[x].x, p.y - FRONTS[x].y) - Math.hypot(p.x - FRONTS[y].x, p.y - FRONTS[y].y))[0]! : want;
+        this.message = this.border.active ? 'Es wird schon an einer Grenze gekämpft' : this.musterClash(front, time) ? `Fehde am ${FRONTS[front].name}: beide Trupps brechen auf` : 'Zu wenige Krieger sind wach und frei';
+        this.messageUntil = time + 3500;
+      }
+      if (!this.border.active) { const due = dueFront(this.border, this.clock, clockOf(this.clock).minutesOfDay); if (due) this.musterClash(due, time); }
+      const a0 = this.border.active;
+      if (!a0) { if (this.borderIds.size) this.disbandBorder(); return; }
+      const fr = FRONTS[a0.front];
+      if (!this.borderBuilt) {
+        this.borderBuilt = true;
+        this.borderSquads = [this.borderFree(a0.villages[0]).slice(0, SQUAD_MAX).map(f => f.c.id), this.borderFree(a0.villages[1]).slice(0, SQUAD_MAX).map(f => f.c.id)];
+        this.borderIds = new Set([...this.borderSquads[0], ...this.borderSquads[1]]);
+        for (const id of this.borderIds) this.borderPhase.set(id, 'ready');
+        if (!this.borderSquads[0].length || !this.borderSquads[1].length) { this.border = finishClash(this.border, this.clock, Math.random); this.disbandBorder(); this.persist(); return; }
+      }
+      const squad = (i: SideIndex) => this.borderSquads[i].flatMap(id => { const f = this.folk.find(o => o.c.id === id); return f ? [f] : []; });
+      const members: [Folk[], Folk[]] = [squad(0), squad(1)];
+      const standing = (m: Folk[]) => m.filter(f => f.c.state === 'free' && f.combat.phase === 'ready');
+      const ready: [Folk[], Folk[]] = [standing(members[0]), standing(members[1])];
+      // Falls no squad warrior caused are the player's doing: the other side remembers who helped.
+      for (const i of [0, 1] as const) for (const f of members[i]) {
+        const prev = this.borderPhase.get(f.c.id) ?? 'ready', cur = f.c.state === 'free' ? f.combat.phase : 'dead';
+        if (cur === prev) continue;
+        this.borderPhase.set(f.c.id, cur);
+        if (prev === 'ready' && !this.borderNpcFelled.has(f.c.id)) { this.border = recordFall(this.border, i); this.borderHelp(i, f, ready[1 - i]!, time); }
+        else if (prev === 'downed' && cur === 'dead') this.borderHelp(i, f, ready[1 - i]!, time);
+      }
+      this.border = advanceClash(this.border, this.clock, Math.random);
+      const a = this.border.active;
+      if (!a) { this.disbandBorder(); this.persist(); return; }
+      const angry = (f: Folk) => (this.folkMood.get(f.c.id)?.armedUntil ?? 0) > time;
+      const halt = (f: Folk) => { const s = f.sprite; s.setVelocity(0, 0); if (time >= (this.borderSwing.get(f.c.id)?.until ?? 0)) { s.anims.stop(); s.setFrame(f.facing); } s.setDepth(s.y); };
+      this.routeBudget = Math.max(this.routeBudget, 1); let cache: Block[] | undefined; const blocks = () => (cache ??= this.obstacleBlocks());
+      const atPoint: [boolean, boolean] = [true, true]; let met = false, out = 0, home = 0;
+      for (const i of [0, 1] as const) ready[i].forEach((f, k) => {
+        this.roaming.add(f.c.id);
+        if (angry(f)) return;
+        ids.add(f.c.id);
+        const s = f.sprite, foes = ready[1 - i]!, v = FOLK_HOMES[f.t.village];
+        if (stopped) { s.setVelocity(0, 0); s.anims.stop(); return; }
+        if (a.phase === 'march') {
+          if (this.raidTravel(f, lineUp(fr, FOLK_HOMES[a.villages[i]]!, k), 46, time, blocks) < 12) halt(f);
+          if (Math.hypot(s.x - fr.x, s.y - fr.y) > 130) atPoint[i] = false;
+          if (foes.some(o => Math.hypot(o.sprite.x - s.x, o.sprite.y - s.y) < 90)) met = true;
+          return;
+        }
+        if (a.phase === 'fight') { this.borderStrike(i, f, foes, time); return; }
+        out++;
+        if (a.phase === 'hold' && a.winner === i) { if (this.raidTravel(f, lineUp(fr, FOLK_HOMES[a.villages[i]]!, k, 16), 30, time, blocks) < 10) halt(f); return; }
+        if (this.raidTravel(f, { x: f.t.x, y: f.t.y }, 44, time, blocks) < 20 || Math.hypot(s.x - v.x, s.y - v.y) < v.r * 0.6) { home++; halt(f); }
+      });
+      const near = this.nearFront(a.front, 800);
+      if (a.phase === 'march' && (!ready[0].length || !ready[1].length)) { this.border = finishClash(this.border, this.clock, Math.random); this.disbandBorder(); this.persist(); return; }
+      if (a.phase === 'march' && (met || (atPoint[0] && atPoint[1]))) {
+        this.border = beginFight(this.border, this.clock); this.raidRoutes.clear();
+        for (const i of [0, 1] as const) { const f = ready[i][0]; if (f) this.bark(f.c.id, f.sprite, 'attack', time, true, i ? 'Kein Schritt weiter!' : 'Für die Ahnen!'); }
+        if (near) { this.message = `Am ${fr.name} prallen ${sideLabel(a.front, 0)} und ${sideLabel(a.front, 1)} aufeinander!`; this.messageUntil = time + 4500; }
+        this.persist(); return;
+      }
+      if (a.phase === 'fight') {
+        const v = clashVerdict(a, [ready[0].length, ready[1].length], [this.borderSquads[0].length, this.borderSquads[1].length], this.clock);
+        if (v === undefined) return;
+        const fought = [...members[0], ...members[1]].filter(f => this.borderSwing.has(f.c.id) || f.combat.phase === 'downed'), all = fought.length ? fought : [...members[0], ...members[1]];
+        const cx = all.reduce((n, f) => n + f.sprite.x, 0) / all.length, cy = all.reduce((n, f) => n + f.sprite.y, 0) / all.length;
+        this.border = resolveClash(this.border, v, this.clock, { x: cx, y: cy + 10 }); this.raidRoutes.clear();
+        if (v !== 'draw') {
+          const w = ready[v][0], l = ready[1 - v]![0];
+          if (w) this.bark(w.c.id, w.sprite, 'attack', time, true, 'Die Grenze gehört uns!');
+          if (l) this.bark(l.c.id, l.sprite, 'flee', time, true, 'Zurück! Wir kommen wieder!');
+        }
+        if (near) { const label = v === 'draw' ? '' : sideLabel(a.front, v); this.message = v === 'draw' ? `Am ${fr.name} trennen sich beide Seiten ohne Sieger` : `${label.charAt(0).toUpperCase()}${label.slice(1)} halten nun den ${fr.name}`; this.messageUntil = time + 5000; }
+        this.persist(); return;
+      }
+      const lying = [...members[0], ...members[1]].some(f => f.c.state === 'free' && f.combat.phase === 'downed');
+      if (a.phase === 'return' && !lying && home >= out) { this.border = finishClash(this.border, this.clock, Math.random); this.disbandBorder(); this.persist(); }
+    }
     villageLevel = new Map<string, WarningLevel>();
     /** Short speech bubble above a person; respects a per-person cooldown. */
     bark(id: string, sprite: Phaser.GameObjects.Components.Transform, kind: BarkKind, time: number, force = false, line?: string) {
@@ -1328,6 +1508,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       });
       if (!p) return ids;
       this.tickWarband(time, stopped, ids);
+      this.tickBorder(time, stopped, ids);
       const fordGuards = this.fordGuards();
       const duelIds = this.duelIds();
       this.folk.forEach((f, i) => {
@@ -1832,6 +2013,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         raid: { ...this.raid },
         fires: { ...this.fires },
         warband: this.warband,
+        border: this.border,
         escape: this.escape,
         guardPosts: { ...this.guardBook },
         fear: dv.fear,
@@ -1935,6 +2117,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.hiddenBodies = (g.hiddenBodies ?? []).filter(b => (g.fighters ?? []).some(f => f.id === b.id && f.phase === 'dead')).map(b => ({ ...b }));
       this.duels = g.duels ? { shame: { ...g.duels.shame }, cooldown: { ...g.duels.cooldown } } : EMPTY_DUELS; this.duel = null;
       this.warband = g.warband ? { pending: { ...g.warband.pending }, cooldown: { ...g.warband.cooldown }, fury: { ...(g.warband.fury ?? {}) }, squads: { ...(g.warband.squads ?? {}) }, active: g.warband.active ? { ...g.warband.active } : undefined } : EMPTY_WARBANDS; this.raidRoster.clear(); this.clearRaidFx();
+      this.disbandBorder(); this.border = g.border ? restoreClash({ next: { ...g.border.next }, holder: { ...g.border.holder }, wins: Object.fromEntries(Object.entries(g.border.wins).map(([k, w]) => [k, [w[0], w[1]] as [number, number]])), active: g.border.active ? { ...g.border.active, villages: [...g.border.active.villages], falls: [...g.border.active.falls], aid: [...g.border.active.aid] } : undefined, spoils: g.border.spoils ? { ...g.border.spoils } : undefined }, this.clock) : newBorderState(this.clock);
       for (const saved of g.fighters ?? []) { const f = this.folk.find(o => o.c.id === saved.id); if (!f) continue; f.combat = { hp: saved.hp, phase: saved.phase, downUntil: saved.phase === 'downed' ? this.time.now + KNOCKDOWN_MS : 0, max: isChampion(f.t) ? CHAMPION_HP : 60 }; f.corpseHits = saved.corpseHits ?? 0; f.beheaded = saved.beheaded; f.headPosition = saved.headPosition; f.deathClock = saved.deathClock ?? (saved.phase === 'dead' ? this.clock : undefined); f.skullTaken = saved.skullTaken; f.facing = saved.facing; f.sprite.setPosition(saved.x, saved.y); poseFolk(f); }
       for (const order of g.companions ?? []) {
         const actor = this.companionActors().find(a => a.id === order.id); if (!actor) continue;
@@ -2516,6 +2699,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.tickCarriers(time, input.paused || this.dead || this.health <= 0 || this.sleeping);
       if (this.closeness) controlled.add(this.closeness.id);
       for (const id of this.duelIds()) controlled.add(id);
+      for (const id of this.borderIds) controlled.add(id);
       this.tickResidents(time, controlled, input.paused || this.dead || this.health <= 0 || this.sleeping);
       tickCampers(this.campers, this.obstacles, time, input.paused || this.dead || this.health <= 0 || this.sleeping, controlled, isGatheringTime(clockOf(this.clock).minutesOfDay) ? CAMP : undefined);
       for (const id of this.tickPatrols(time, input.paused || this.dead || this.health <= 0 || this.sleeping)) controlled.add(id);
@@ -2752,6 +2936,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         else if(this.nearChest){this.chestOpen=!this.chestOpen;this.message=this.chestOpen?'Vorratskiste geöffnet':'Kiste geschlossen';}
         else if(this.nearBed){input.sleep=true;this.message='Du legst dich schlafen …';}
         else if(sg){sg.img.destroy();this.spearOnGround=undefined;this.hasSpear=true;this.message='Speer aufgehoben';}
+        else if(this.spoilsNear(p)){this.takeBattleSpoils(time);}
         else if(meat){meat.sprite.destroy();this.meatPickups=this.meatPickups.filter(m=>m!==meat);{const y=bonusYield(1,this.party().meat,this.meatCarry);this.meatCarry=y.carry;this.meat+=y.amount;this.message=`Fleisch aufgehoben · +${y.amount}`; if (meat.skorra && this.standingAllies().some(a => a.id === meat.skorra && Math.hypot(a.x - p.x, a.y - p.y) < 160)) { this.meat--; this.trustEvent(meat.skorra, 'hunt'); this.persist(); }}}
         else if(res){res.sprite.destroy();this.resPickups=this.resPickups.filter(r=>r!==res);{const n=pickupAmount(this.owned);for(let i=0;i<n;i++)this.stock=gain(this.stock,res.kind);this.message=`${RESOURCE_NAME[res.kind]} aufgehoben · +${n}`;}}
         else if(fireHouse&&((input.torch==='main'&&this.owned.includes('torch'))||this.fires[fireHouse.id])){this.fireAction(fireHouse,time);if(this.igniting){this.report(time,p);return;}}
@@ -2848,7 +3033,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       const duelIds = this.duelIds();
       const inside = !this.hut && FOLK_HOMES.some(v => Math.hypot(p.x - v.x, p.y - v.y) < v.r);
       let best: Folk | undefined, bd = INTERACTION_RANGE;
-      for(const f of this.folk){if(!this.inCurrentSpace(f.c.id)||f===this.finisher||f.combat.phase!=='downed'||f.c.state!=='free'||f.c.id===this.duel?.id)continue;if(stop){f.combat.downUntil+=Math.min(this.game.loop.delta,100);continue;}const recovered=recoverFighter(f.combat,time);if(recovered!==f.combat){f.combat=recovered;poseFolk(f);this.armFolk(f,time);}}
+      for(const f of this.folk){if(!this.inCurrentSpace(f.c.id)||f===this.finisher||f.combat.phase!=='downed'||f.c.state!=='free'||f.c.id===this.duel?.id)continue;if(stop){f.combat.downUntil+=Math.min(this.game.loop.delta,100);continue;}const recovered=recoverFighter(f.combat,time);if(recovered!==f.combat){f.combat=recovered;poseFolk(f);if(!this.borderNpcFelled.delete(f.c.id))this.armFolk(f,time);}}
       const escorts = new Set<string>();
       if (inside && !stop) for (let vi = 0; vi < FOLK_HOMES.length; vi++) {
         const e = pickEscort(this.folk.filter(o => o.t.village === vi && o.c.state === 'free' && o.combat.phase === 'ready' && isWarrior(o.t) && !this.roaming.has(o.c.id) && Math.hypot(o.sprite.x - p.x, o.sprite.y - p.y) < 220).map(o => ({ id: o.c.id, x: o.sprite.x, y: o.sprite.y })), p);
@@ -2893,6 +3078,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
           m.armedUntil = time + 25000;
           this.bark(f.c.id, s, 'attack', time, true, reputationGreeting(rep, true, time / 997 + f.c.id.length) ?? 'Blutschuld!');
         }
+        // Warriors out on a border feud have eyes only for their enemy until the player attacks them.
+        if (this.borderIds.has(f.c.id) && (m.armedUntil ?? 0) <= time) { m.icon.setVisible(false); m.weapon?.setVisible(false); s.setDepth(s.y); continue; }
         // Villagers who saw an attack draw their weapons and hunt the player for a while.
         const armed = f.c.state === 'free' && (m.armedUntil ?? 0) > time;
         if (!armed) m.weapon?.setVisible(false);
@@ -3198,7 +3385,11 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     witnessDeed(victim: { t: { village: number }; c: { id: string }; sprite: { x: number; y: number } }, kind: DeedKind, fearEv?: FearEvent) {
       const victimVk = villageKey(FOLK_HOMES[victim.t.village]!.name);
       this.noteLore(victim.t.village, kind === 'champion' ? 'champion' : 'contact');
-      const observers: Observer[] = this.folk.filter(o => o !== (victim as unknown) && o.combat.phase !== 'dead' && this.inCurrentSpace(o.c.id)).map(o => ({ id: o.c.id, x: o.sprite.x, y: o.sprite.y, village: villageKey(FOLK_HOMES[o.t.village]!.name), role: isWarrior(o.t) ? 'guard' as const : 'villager' as const, asleep: !!o.sprite.getData('lying'), bound: o.c.state !== 'free' }));
+      // In a border clash the victim's enemies do not hold the blow against the player.
+      const clashSide = this.border.active && this.borderIds.has(victim.c.id) ? sideOfVillage(this.border.active, victim.t.village) : undefined;
+      const clashFoes = clashSide === undefined ? undefined : new Set(this.borderSquads[1 - clashSide]);
+      if (clashSide !== undefined) this.borderHurt.set(victim.c.id, this.time.now);
+      const observers: Observer[] = this.folk.filter(o => o !== (victim as unknown) && o.combat.phase !== 'dead' && this.inCurrentSpace(o.c.id) && !clashFoes?.has(o.c.id)).map(o => ({ id: o.c.id, x: o.sprite.x, y: o.sprite.y, village: villageKey(FOLK_HOMES[o.t.village]!.name), role: isWarrior(o.t) ? 'guard' as const : 'villager' as const, asleep: !!o.sprite.getData('lying'), bound: o.c.state !== 'free' }));
       const deed = { kind, actorId: 'player', victimVillage: victimVk, x: victim.sprite.x, y: victim.sprite.y, clock: this.clock, night: isNight(clockOf(this.clock).minutesOfDay), crouching: this.crouching };
       const out = resolveDeed(deed, witnessesOf(deed, observers));
       const identified = out.villages.some(r => r.identified);
@@ -3937,7 +4128,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       {const tint=playerTint(input.armor,this.health);if (time < this.hitFlash) p.setTint(0xff5050); else if (tint!==null) p.setTint(tint); else p.clearTint();}
     }
     report(time:number,p:Phaser.Physics.Arcade.Sprite){
-      if(time-this.lastReport>100){this.lastReport=time;const terrain=terrainAt(p.x,p.y);onStatus({explored:this.explored,mapResources:this.mapResources,reputation:this.reputation,danger:!this.dead&&(!!this.campAlarm||this.allyFoes().some(f=>f.alive&&f.hostile&&Math.hypot(f.x-p.x,f.y-p.y)<240)),biome:terrain.biome,guards:this.campGuards(),roles:this.campRoles(),salves:campHealActive(this.tasks,this.clock),supply:this.supplyStatus(),canPostHere:canPostHere({x:p.x,y:p.y}),lore:this.lore,bleeding:isBleeding(this.bleedUntil,time),campAlarm:!this.inPocket()&&this.campAlarm,nearDrum:!this.inPocket()&&this.nearDrum,indoors:this.hut?{name:hutTitle(this.hut.house.owner,this.hut.house.name),x:this.hut.house.x,y:this.hut.house.y}:null,hornCooldown:Math.max(0,Math.ceil(this.hornReadyAt-this.clock)),caves:this.caves,cavePrompt:this.cavePrompt,nearPaint:!!this.caves.current&&Math.hypot(p.x-PAINT_WALL.x,p.y-PAINT_WALL.y)<44,x:Math.round(p.x),y:Math.round(p.y),stamina:Math.round(this.stamina),health:Math.round(this.health),berries:this.count,meat:this.meat,cooked:this.cooked,healPulse:this.healPulse,skull:this.stock.skull??0,wood:this.stock.wood,stone:this.stock.stone,flint:this.stock.flint,wolfPelt:this.stock.wolfPelt??0,sabrePelt:this.stock.sabrePelt??0,fiber:this.stock.fiber,xp:this.xp,level:levelFromXp(this.xp),owned:this.owned,hunger:Math.round(this.hunger),warmth:Math.round(this.warmth),thirst:Math.round(this.thirst),drinking:this.drinking,day:clockOf(this.clock).day,minutes:clockOf(this.clock).minutesOfDay,nearFire:this.hut?this.hutWarm(p):this.caves.current?this.caveWarm(p):Math.hypot(p.x-CAMP.x,p.y-CAMP.y-FIRE_DY)<70||[...OSHKORA_OUTPOST_FIRES,...VELKA_FIRES].some(f=>Math.hypot(p.x-f.x,p.y-f.y)<70),hidden:this.hidden,weapon:this.held,sleeping:this.sleeping,nearBed:this.nearBed,crouching:this.crouching,dead:this.dead,area:this.hut?hutTitle(this.hut.house.owner,this.hut.house.name):this.caves.current?CAVES[this.caves.current].name:Math.hypot(p.x-CAMP.x,p.y-CAMP.y)<200?'Höhlenlager':velkaSiteAt(p.x,p.y)?velkaSiteAt(p.x,p.y)!.name:oshkoraAt(p.x,p.y)?oshkoraSettlementAt(p.x,p.y)?.name??'Oshkora':aruunVillageAt(p.x,p.y)?aruunVillageAt(p.x,p.y)!.name:jungleVillageAt(p.x,p.y)?jungleVillageAt(p.x,p.y)!.name:dragonPaddyAt(p.x,p.y)?'Reisterrassen der Drachenterrasse':dragonVillageAt(p.x,p.y)?'Drachenterrasse':aruunLakeAt(p.x,p.y,1.3)?aruunLakeAt(p.x,p.y,1.3)!.name:p.x>=0&&p.x<=WORLD&&p.y>=0&&p.y<mEdge(p.x)+140?'Am Bergmassiv':isFord(p.y)&&Math.abs(p.x-riverX(p.y))<90?'Furt':Math.abs(p.x-riverX(p.y))<130?'Flussufer':BIOME_NAME[terrain.biome],message:time<this.messageUntil?this.message:'',talk:this.talk,companionCount:this.followingCount(),craftDiscount:this.party().craftDiscount,nearChest:this.nearChest,chest:{...this.chest},chestOpen:this.chestOpen,tutorial:{...this.tutorial},squad:this.squad(),jerky:this.jerky,build:this.building?{...this.building}:null,nearRack:this.nearRack?{hung:this.nearRack.meat.length,ready:dryCount(this.nearRack,this.clock)}:null,nearTrap:this.nearTrap?{meat:this.nearTrap.meat}:null,nearOwnBuild:!!this.ownBuildNear(p)||this.traps.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<30),weather:this.weatherNow(p),season:this.noteSeason(time),boss:this.inPocket()?null:(this.duelBoss()??this.bossStatus(p)),duel:this.duelStatus(),shamed:this.inPocket()?null:this.shamedHere(p),trade:this.tradeView(),wares:{...this.wares},carrion:countOf(this.wares,'carrion')});}
+      if(time-this.lastReport>100){this.lastReport=time;const terrain=terrainAt(p.x,p.y);onStatus({border:frontReports(this.border),explored:this.explored,mapResources:this.mapResources,reputation:this.reputation,danger:!this.dead&&(!!this.campAlarm||this.allyFoes().some(f=>f.alive&&f.hostile&&Math.hypot(f.x-p.x,f.y-p.y)<240)),biome:terrain.biome,guards:this.campGuards(),roles:this.campRoles(),salves:campHealActive(this.tasks,this.clock),supply:this.supplyStatus(),canPostHere:canPostHere({x:p.x,y:p.y}),lore:this.lore,bleeding:isBleeding(this.bleedUntil,time),campAlarm:!this.inPocket()&&this.campAlarm,nearDrum:!this.inPocket()&&this.nearDrum,indoors:this.hut?{name:hutTitle(this.hut.house.owner,this.hut.house.name),x:this.hut.house.x,y:this.hut.house.y}:null,hornCooldown:Math.max(0,Math.ceil(this.hornReadyAt-this.clock)),caves:this.caves,cavePrompt:this.cavePrompt,nearPaint:!!this.caves.current&&Math.hypot(p.x-PAINT_WALL.x,p.y-PAINT_WALL.y)<44,x:Math.round(p.x),y:Math.round(p.y),stamina:Math.round(this.stamina),health:Math.round(this.health),berries:this.count,meat:this.meat,cooked:this.cooked,healPulse:this.healPulse,skull:this.stock.skull??0,wood:this.stock.wood,stone:this.stock.stone,flint:this.stock.flint,wolfPelt:this.stock.wolfPelt??0,sabrePelt:this.stock.sabrePelt??0,fiber:this.stock.fiber,xp:this.xp,level:levelFromXp(this.xp),owned:this.owned,hunger:Math.round(this.hunger),warmth:Math.round(this.warmth),thirst:Math.round(this.thirst),drinking:this.drinking,day:clockOf(this.clock).day,minutes:clockOf(this.clock).minutesOfDay,nearFire:this.hut?this.hutWarm(p):this.caves.current?this.caveWarm(p):Math.hypot(p.x-CAMP.x,p.y-CAMP.y-FIRE_DY)<70||[...OSHKORA_OUTPOST_FIRES,...VELKA_FIRES].some(f=>Math.hypot(p.x-f.x,p.y-f.y)<70),hidden:this.hidden,weapon:this.held,sleeping:this.sleeping,nearBed:this.nearBed,crouching:this.crouching,dead:this.dead,area:this.hut?hutTitle(this.hut.house.owner,this.hut.house.name):this.caves.current?CAVES[this.caves.current].name:Math.hypot(p.x-CAMP.x,p.y-CAMP.y)<200?'Höhlenlager':velkaSiteAt(p.x,p.y)?velkaSiteAt(p.x,p.y)!.name:oshkoraAt(p.x,p.y)?oshkoraSettlementAt(p.x,p.y)?.name??'Oshkora':aruunVillageAt(p.x,p.y)?aruunVillageAt(p.x,p.y)!.name:jungleVillageAt(p.x,p.y)?jungleVillageAt(p.x,p.y)!.name:dragonPaddyAt(p.x,p.y)?'Reisterrassen der Drachenterrasse':dragonVillageAt(p.x,p.y)?'Drachenterrasse':aruunLakeAt(p.x,p.y,1.3)?aruunLakeAt(p.x,p.y,1.3)!.name:p.x>=0&&p.x<=WORLD&&p.y>=0&&p.y<mEdge(p.x)+140?'Am Bergmassiv':isFord(p.y)&&Math.abs(p.x-riverX(p.y))<90?'Furt':Math.abs(p.x-riverX(p.y))<130?'Flussufer':BIOME_NAME[terrain.biome],message:time<this.messageUntil?this.message:'',talk:this.talk,companionCount:this.followingCount(),craftDiscount:this.party().craftDiscount,nearChest:this.nearChest,chest:{...this.chest},chestOpen:this.chestOpen,tutorial:{...this.tutorial},squad:this.squad(),jerky:this.jerky,build:this.building?{...this.building}:null,nearRack:this.nearRack?{hung:this.nearRack.meat.length,ready:dryCount(this.nearRack,this.clock)}:null,nearTrap:this.nearTrap?{meat:this.nearTrap.meat}:null,nearOwnBuild:!!this.ownBuildNear(p)||this.traps.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<30),weather:this.weatherNow(p),season:this.noteSeason(time),boss:this.inPocket()?null:(this.duelBoss()??this.bossStatus(p)),duel:this.duelStatus(),shamed:this.inPocket()?null:this.shamedHere(p),trade:this.tradeView(),wares:{...this.wares},carrion:countOf(this.wares,'carrion')});}
     }
   }
   const game=new Phaser.Game({type:Phaser.AUTO,parent,width:Math.max(1,parent.clientWidth),height:Math.max(1,parent.clientHeight),pixelArt:true,roundPixels:true,backgroundColor:'#56654c',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},physics:{default:'arcade',arcade:{debug:false}},scene:Wilderness,audio:{noAudio:true},input:{activePointers:4}});const resizeObserver=new ResizeObserver(()=>{if(parent.clientWidth&&parent.clientHeight)game.scale.resize(parent.clientWidth,parent.clientHeight);});resizeObserver.observe(parent);game.events.once('destroy',()=>resizeObserver.disconnect());(window as unknown as {__game?:Phaser.Game}).__game=game;return game;

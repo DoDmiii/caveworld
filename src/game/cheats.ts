@@ -8,10 +8,12 @@ import { RECIPES, type ItemId } from './progress';
 import { STORABLES, type ChestGoods } from './storage';
 import type { RelationshipState } from './relationships';
 import type { ReputationAxis } from './reputation';
+import { FRONTS, FRONT_IDS, findFront, type FrontId } from './border-wars';
 
 export type Cheat =
   | { kind: 'fly'; on: boolean }
   | { kind: 'raid' }
+  | { kind: 'feud'; front: FrontId | null }
   | { kind: 'tp'; x: number; y: number; place?: string }
   | { kind: 'weather'; weather: Weather | null }
   | { kind: 'time'; minutes: number }
@@ -49,6 +51,8 @@ export const CHEAT_LIST: readonly (readonly [string, string])[] = [
   ['jahreszeit winter|auto', 'Jahreszeit erzwingen'],
   ['tag +3', 'Tage vorspulen'],
   ['raid', 'Rachetrupp losschicken'],
+  ['fehde / fehde wald / fehde yamar', 'Grenzkampf zweier Völker sofort starten'],
+  ['tp grenzstein · tp schädelpfad', 'Zu einem umkämpften Grenzpunkt springen'],
 ];
 
 /** Lowercase, umlauts folded, punctuation dropped, so "Kuba-Lichtung", "kuba lichtung" and "Wüste" all match. */
@@ -61,12 +65,16 @@ function lookup<T>(query: string, entries: readonly (readonly [string, T])[]): T
 
 /** Named teleports land a few steps south of a settlement's centre, clear of its fire. */
 export const PLACE_DY = 40;
+export const FRONT_DY = 110;
 const CAMP_WORDS = ['lager', 'camp', 'heim', 'heimat', 'start', 'hohle'];
 export function findPlace(name: string): { name: string; x: number; y: number } | undefined {
   const q = norm(name);
   if (CAMP_WORDS.includes(q)) return { name: 'Lager', x: CAMP_POS.x, y: CAMP_POS.y - 30 };
   const home = lookup(q, FOLK_HOMES.map(h => [norm(h.name), h] as const));
-  return home && { name: home.name, x: home.x, y: home.y + PLACE_DY };
+  if (home) return { name: home.name, x: home.x, y: home.y + PLACE_DY };
+  // Contested border points: land a little to the south, out of the squads' way.
+  const front = lookup(q, FRONT_IDS.map(id => [norm(FRONTS[id].name), FRONTS[id]] as const));
+  return front && { name: front.name, x: front.x, y: front.y + FRONT_DY };
 }
 
 const TRIBE_WORDS: Record<string, TribeId> = {
@@ -135,6 +143,7 @@ export function parseCheat(raw: string): Cheat | null {
   if (cmd === 'fly') return { kind: 'fly', on: true };
   if (cmd === 'walk') return { kind: 'fly', on: false };
   if (cmd === 'raid') return { kind: 'raid' };
+  if (cmd === 'fehde' || cmd === 'grenzkrieg' || cmd === 'feud') { const front = a ? findFront(norm(a)) : null; return front === undefined ? null : { kind: 'feud', front }; }
   if (cmd === 'tp' && /^-?\d+$/.test(a) && /^-?\d+$/.test(b)) return { kind: 'tp', x: Number(a), y: Number(b) };
   if (cmd === 'tp' && a) { const place = findPlace(words.slice(1).join(' ')); return place ? { kind: 'tp', x: place.x, y: place.y, place: place.name } : null; }
   if (cmd === 'karte' || cmd === 'map') return a === '' ? { kind: 'map', all: true } : ['reset', 'neu', 'zu', 'aus'].includes(a) ? { kind: 'map', all: false } : null;
@@ -197,6 +206,7 @@ export function cheatMessage(c: Cheat): string {
   switch (c.kind) {
     case 'fly': return c.on ? 'Fliegen an' : 'Normal laufen';
     case 'raid': return 'Rachetrupp losgeschickt';
+    case 'feud': return c.front ? `Fehde am ${FRONTS[c.front].name}` : 'Fehde an der nächsten Grenze';
     case 'tp': return `Teleport nach ${c.place ?? `${c.x} ${c.y}`}`;
     case 'weather': return c.weather ? `Wetter: ${WEATHER[c.weather].name}` : 'Wetter wieder natürlich';
     case 'time': return `Uhrzeit: ${String(Math.floor(c.minutes / 60)).padStart(2, '0')}:${String(c.minutes % 60).padStart(2, '0')}`;

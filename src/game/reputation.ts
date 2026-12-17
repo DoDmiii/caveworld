@@ -110,6 +110,9 @@ export const recordGift = (book: ReputationBook, village: string): ReputationBoo
   changeReputation(book, village, { goodwill: 8 });
 export const recordRelease = (book: ReputationBook, village: string): ReputationBook =>
   changeReputation(book, village, { honor: 15, blood: -5 });
+/** The player felled an enemy of this village's squad at a contested border while its warriors watched. */
+export const recordBorderAid = (book: ReputationBook, village: string): ReputationBook =>
+  changeReputation(book, village, { honor: 6, goodwill: 6 });
 export const recordTotem = (book: ReputationBook, village: string): ReputationBook =>
   changeReputation(book, village, { terror: 12, blood: 4 });
 
