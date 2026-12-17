@@ -1,5 +1,5 @@
 // Engine-free: which people's land the player stands on, and when the arrival banner may appear.
-import { BIOME_NAME, type Biome } from './biomes';
+import { BIOME_NAME, CAMP_POS, type Biome } from './biomes';
 import { FOLK_HOMES, VILLAGE_TRIBES, type TribeId } from './tribe-registry';
 
 export const BIOME_TRIBE: Record<Biome, TribeId> = {
@@ -10,6 +10,17 @@ export const BIOME_TRIBE: Record<Biome, TribeId> = {
   dry: 'oshkora',
   jungle: 'afrikaans',
   velka: 'velka',
+};
+
+/** Where each people's crest is carved into the world map: open ground inside their own land, clear of village names. */
+export const TRIBE_SEAT: Record<TribeId, { x: number; y: number }> = {
+  wenja: { x: CAMP_POS.x - 520, y: CAMP_POS.y + 1180 },
+  nordics: { x: 300, y: -1150 },
+  dragon: { x: 2450, y: -1150 },
+  aruun: { x: 2500, y: 780 },
+  oshkora: { x: 60, y: 3380 },
+  afrikaans: { x: 1900, y: 2680 },
+  velka: { x: -1400, y: -480 },
 };
 
 /** Area label the world reports for the player's own cave camp. */

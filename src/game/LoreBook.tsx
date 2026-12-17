@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BookOpen, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TRIBE_IDS, entryView, unlockHint, type LoreState, type TribeId } from "./lore";
+import { KNOWLEDGE_LABEL as STAGE, TRIBE_IDS, entryView, unlockHint, type LoreState, type TribeId } from "./lore";
 import { ReputationCard } from "./ReputationCard";
 import { TribeSigil } from "./TribeSigil";
 import { TRIBE_SIGIL } from "./tribe-sigils";
@@ -10,8 +10,6 @@ import type { ReputationBook } from "./reputation";
 const TAB: Record<TribeId, string> = {
   wenja: "Wenja", nordics: "Nordics", dragon: "Drachen", oshkora: "Oshkora", aruun: "Aruun", velka: "Velka", afrikaans: "Afrikaans",
 };
-
-const STAGE = ["Nur ein Gerücht", "Gesehen", "Kontakt gehabt", "Gut bekannt"] as const;
 
 /** Notizbuch: ein Reiter pro Volk, Seiten schalten sich durch Begegnungen frei. */
 export function LoreBook({ lore, reputation, onClose }: { lore: LoreState; reputation: ReputationBook; onClose: () => void }) {

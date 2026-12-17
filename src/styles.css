@@ -740,3 +740,12 @@ h1 {font-size:28px;font-family:'Barlow Condensed',sans-serif;font-weight:600;mar
 @media (orientation:landscape) and (max-height:600px) {.territory-banner {top:112px;}.territory-banner .tribe-sigil {--sigil-size:60px;}.territory-title {font-size:22px;}}
 @media (prefers-reduced-motion:reduce) {.territory-banner,.tribe-sigil::before {animation:none;}}
 @media (orientation:portrait) and (max-width:600px) {.territory-banner {top:248px;}.territory-banner .tribe-sigil {--sigil-size:76px;}.territory-title {font-size:25px;}}
+.map-sigil {position:absolute;width:13%;aspect-ratio:1;padding:0;border:0;background:none;transform:translate(-50%,-50%);cursor:pointer;opacity:.9;transition:transform .18s ease,opacity .18s ease;}
+.map-sigil .tribe-sigil {--sigil-size:100%;}
+.map-sigil:hover,.map-sigil.is-active,.map-sigil:focus-visible {transform:translate(-50%,-50%) scale(1.18);opacity:1;outline:none;}
+.pause-panel .map-sigil-plaque {position:absolute;left:50%;bottom:6px;transform:translateX(-50%);margin:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 12px 5px;max-width:92%;white-space:nowrap;pointer-events:none;background:var(--glass);border:1px solid color-mix(in oklab,var(--aura) 55%,transparent);border-radius:3px;font-size:10px;line-height:1.2;color:var(--muted-foreground);box-shadow:0 0 12px color-mix(in oklab,var(--aura) 35%,transparent);}
+.map-sigil-plaque strong {font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--foreground);}
+@media (prefers-reduced-motion:reduce) {.map-sigil {transition:none;}}
+.map-sigil::before {content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--background) 70%,transparent),color-mix(in oklab,var(--background) 35%,transparent) 62%,transparent);}
+.map-sigil .tribe-sigil[data-stage="0"] img {filter:grayscale(1) brightness(1.7) contrast(.75) blur(.7px);opacity:.62;}
+.pause-panel .map-sigil-plaque {z-index:3;}

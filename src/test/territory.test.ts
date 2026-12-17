@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BANNER_COOLDOWN_MS, BANNER_SETTLE_MS, newBannerState, stepBanner, territoryAt, type BannerState, type Territory } from '@/game/territory';
 import { TRIBE_IDS } from '@/game/tribe-registry';
-import { BIOME_TRIBE } from '@/game/territory';
+import { BIOME_TRIBE, TRIBE_SEAT } from '@/game/territory';
+import { biomeAt } from '@/game/biomes';
+import { onLand } from '@/game/coast';
 
 /** Stand in one place long enough for the border to count. */
 function settle(state: BannerState, here: Territory, now: number) {
@@ -10,6 +12,14 @@ function settle(state: BannerState, here: Territory, now: number) {
 }
 
 describe('Stammesgebiete', () => {
+  it('setzt jedes Kartenwappen auf festes Land im eigenen Gebiet', () => {
+    for (const tribe of TRIBE_IDS) {
+      const seat = TRIBE_SEAT[tribe];
+      expect(onLand(seat.x, seat.y, 150), tribe).toBe(true);
+      expect(BIOME_TRIBE[biomeAt(seat.x, seat.y)], tribe).toBe(tribe);
+    }
+  });
+
   it('ordnet jedem Volk ein Land zu', () => {
     expect(new Set(Object.values(BIOME_TRIBE))).toEqual(new Set(TRIBE_IDS));
     expect(territoryAt('velka', 'Tundra der Velka')).toEqual({ tribe: 'velka', place: 'Tundra der Velka', village: false });

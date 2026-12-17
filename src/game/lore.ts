@@ -5,6 +5,8 @@ export { TRIBE_IDS, tribeOfVillage, type TribeId } from "./tribe-registry";
 
 /** 0 = nur ein Gerücht, 1 = gesehen, 2 = Kontakt gehabt, 3 = gut bekannt. */
 export type Knowledge = 0 | 1 | 2 | 3;
+/** How well a people is known, in the player's words; shared by notebook and world map. */
+export const KNOWLEDGE_LABEL = ["Nur ein Gerücht", "Gesehen", "Kontakt gehabt", "Gut bekannt"] as const;
 
 export type LoreSection = { level: 1 | 2 | 3; title: string; text: string };
 export type LoreFact = { level: 1 | 2 | 3; label: string; value: string };
