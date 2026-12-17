@@ -22,7 +22,7 @@ import wolfAxe from '@/assets/skins/skin-wolf-axe.png.asset.json';
 import wolfSpear from '@/assets/skins/skin-wolf-spear.png.asset.json';
 import sabreAxe from '@/assets/skins/skin-sabre-axe.png.asset.json';
 import sabreSpear from '@/assets/skins/skin-sabre-spear.png.asset.json';
-import bloodAxe from '@/assets/skins/skin-blood-axe.png.asset.json';
+import bloodAxe from '@/assets/skins/skin-blood-axe-walk-fixed.png.asset.json';
 import bloodSpear from '@/assets/skins/skin-blood-spear.png.asset.json';
 export const ARMED_ANIMS = ['idle', 'walk', 'run', 'attack'] as const;
 export type ArmedAnim = (typeof ARMED_ANIMS)[number];

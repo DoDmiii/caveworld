@@ -1,4 +1,7 @@
 # Roadmap
+## Animation und Banner-Ruhezeit
+- [x] Korrigierte Gehbilder des blutigen Axt-Skins ohne Skalierung übernehmen; alle acht Nordlaufbilder bei echtem Laufen pixelgenau im Spiel geprüft, andere Animationen unverändert.
+- [x] Banner je Ort zwölf Minuten unterdrücken; frühe Rückkehr und neue Orte im Spiel sowie die genaue zwölfminütige Grenze im Regeltest geprüft.
 ## Interaktive Erkundungskarte – abgeschlossen
 - [x] Stufenloser Zoom (1–5×) und Verschieben mit Maus und Touch, Zentrieren, Übersicht und Filter; Gelände ab 2×, Ressourcen ab 3×.
 - [x] Dauerhafte Entdeckung aus der Outdoor-Spielerposition; Lager und kleiner Talbereich bekannt, fremde Namen und Wappen bis zur Entdeckung verborgen, auch die Minikarte verhüllt.
@@ -7,7 +10,7 @@
 ## Stammeswappen – abgeschlossen
 - [x] Weltkarte: ein Wappen je Stammesland, verwittert bis zur ersten Begegnung, Tafel mit Volk und Wissensstand beim Antippen.
 - [x] Sieben gelieferte Wappen freigestellt; Notizbuch mit Steinsiegel, Volks-Aura, Hintergrund-Relief, Mini-Siegeln in den Reitern und verwitterter Silhouette für unbekannte Völker.
-- [x] Gebiets-Banner beim Betreten eines Stammeslandes oder Dorfs (kurzes Verweilen nötig, 90 s Wiederholsperre); Lager, Velgrad, Drachenterrasse, Oshkora und Dschungel am Desktop sowie im Handy-Hoch- und Querformat geprüft; 691 Tests grün.
+- [x] Gebiets-Banner beim Betreten eines Stammeslandes oder Dorfs (kurzes Verweilen nötig, zwölf Minuten Wiederholsperre); Lager, Velgrad, Drachenterrasse, Oshkora und Dschungel am Desktop sowie im Handy-Hoch- und Querformat geprüft; 691 Tests grün.
 - [ ] Später: Wappen über dem Tauschfenster und in der Rufkarte, Gebiets-Gravuren auf der Weltkarte.
 ## Ruf & Legende – abgeschlossen
 - [x] Vier Rufachsen je Dorf, Volks-Titel, private Schattenjäger-Legende und einmaliger Handelsruf pro Dorf/Spieltag engine-frei geregelt.

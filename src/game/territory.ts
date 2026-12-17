@@ -39,8 +39,8 @@ export function territoryAt(biome: Biome, area: string): Territory {
 
 /** A border must be crossed for this long before it counts, so wavy borders do not flicker. */
 export const BANNER_SETTLE_MS = 1200;
-/** The same land or village is not announced again within this time. */
-export const BANNER_COOLDOWN_MS = 90_000;
+/** Each land or village stays silent for a full game day's duration (12 real minutes). */
+export const BANNER_COOLDOWN_MS = 720_000;
 /** How long one banner stays on screen. */
 export const BANNER_SHOW_MS = 4600;
 

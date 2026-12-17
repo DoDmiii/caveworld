@@ -50,6 +50,22 @@ describe('Stammesgebiete', () => {
     expect(c.show).toBeNull();
   });
 
+  it('hält jedes Dorf volle zwölf Minuten ruhig, ohne neue Orte zu unterdrücken', () => {
+    expect(BANNER_COOLDOWN_MS).toBe(12 * 60 * 1000);
+    const village = territoryAt('velka', 'Velgrad');
+    const land = territoryAt('velka', 'Tundra der Velka');
+    const first = settle(newBannerState(), village, 0);
+    const left = settle(first.state, land, 10_000);
+    const early = settle(left.state, village, 600_000);
+    expect(early.show).toBeNull();
+    const neighbor = settle(early.state, territoryAt('velka', 'Ledenez'), 610_000);
+    expect(neighbor.show?.place).toBe('Ledenez');
+    const before = settle(neighbor.state, village, 720_000 - 1);
+    expect(before.show).toBeNull();
+    // The first announcement was at 1200 ms: exactly twelve minutes later is 721200 ms.
+    expect(settle(neighbor.state, village, 720_000).show).toEqual(village);
+  });
+
   it('wiederholt dasselbe Gebiet erst nach der Wartezeit', () => {
     const home = territoryAt('wenjaWest', 'Westliches Grünes Tal der Wenja');
     const north = territoryAt('nordics', 'Schneegebirge der Nordics');
