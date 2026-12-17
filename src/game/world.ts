@@ -9,16 +9,17 @@ import { createFlocks, createFish, tickFlocks, tickFish, guardsNotice, type Floc
 import { FOG_BANKS, FOREST_ART, fogDensity } from './forest-ambience';
 import { discoverBodies, type HiddenBody } from './body-discovery';
 import { indoorGoal } from './indoor-life';
-import { bodyFoundOutcome, witnessesOf, resolveDeed, startRumor, spreadRumors, EMPTY_RUMORS, type RumorState, type DeedKind, type Observer } from './events';
+import { bodyFoundOutcome, witnessesOf, resolveDeed, startRumor, spreadRumors, EMPTY_RUMORS, RUMOR_STRENGTH, type RumorState, type DeedKind, type Observer } from './events';
 import { openEscape, steerAround } from './flee-steer';
 import { EMPTY_CARRIERS, startCarriers, stepCarriers, isCarrier, pruneCarriers, type CarrierState, type CarrierView } from './chase';
 import { EMPTY_LORE, restoreLore, recordLore, tribeOfVillage, LORE, type LoreState, type LoreEvent, type TribeId } from './lore';
 import { EMPTY_FEAR, addFear, addFearAmount, decayFear, fearOf, moraleBreaks, canDemandTribute, demandTribute, fearTier, TRIBUTE_REL_COST, type FearState, type FearEvent } from './fear';
+import { EMPTY_REPUTATION, BLOOD_HOSTILE, barterFactor, bloodWarning, dreadOf, legendTitle, recordDeed, recordDuel, recordGift, recordRelease, recordTotem, recordTrade, rememberSecret, reputationGreeting, reputationOf, type ReputationBook } from './reputation';
 import { DRUM_ICON, TANNERY_ICON, MORTAR_ICON } from './signal-art';
 import { campWarrior, hornReady, recallOrders, alarmThreats, campResponse, campAlarmActive, CAMP_RESPONSE_RANGE, HORN_COOLDOWN_MINUTES, HORN_RECALL_MINUTES, DRUM_REACH } from './signals';
 import { cameraZoom } from './mobile-controls';
 import { eat, roast, cure, FOOD, type Food, type Pantry } from './food';
-import { applyTrade, countOf, stockForDay, tradeError, WARE_IDS, type Goods, type TradeBook, type TradeOffer, type TradeView } from './trade';
+import { applyTrade, countOf, goodsValue, stockForDay, tradeError, WARE_IDS, type Goods, type TradeBook, type TradeOffer, type TradeView } from './trade';
 import { initialMeatBatches, syncRawMeat, type FoodBatch } from './provisions';
 import * as Phaser from 'phaser';
 import { terrainAt, TERRAIN_BLOCKS } from './world-terrain';
@@ -177,13 +178,13 @@ import { getProfile, profileState, PROFILE_IDS, type ProfileStates } from './pro
 import { advanceTrust, trustSteps, TRUST_STEPS, type TrustBook, type TrustEvent } from './trust';
 import { personalDialogues } from './trust-dialogue';
 import { emptyCampSocial, availableCampDialogues, resolveCampDialogue, pairBond, bondLabel, type CampSocial, type CampDialogue } from './camp-dialogue';
-import { partyBonuses, discountedRecipe, bonusYield, BRUK_EXTRA_HP, refusesFight, partyHungerFactor, followRefusal, nukaSnack, companionPace, leashExceeded, uraColdDamage, triesToFlee, ILVAR_ESCAPE_DIST, type PartyBonuses } from './bonuses';
+import { partyBonuses, discountedRecipe, bonusYield, BRUK_EXTRA_HP, refusesFight, partyHungerFactor, followRefusal, nukaSnack, companionPace, leashExceeded, uraColdDamage, triesToFlee, ILVAR_ESCAPE_DIST, YMRA_TRADE_BONUS, type PartyBonuses } from './bonuses';
 import type { ProfileView } from './ProfileDetails';
 
 import { decideReaction, type BehaviorDecision } from './behavior';
 import { EMPTY_WARBANDS, scheduleRaid, launchDue, arrive, advanceRaid, endRaid, retreat, fordRoute, addRevenge, burnTarget, raidGoalsDone, raidSpoils, torchCount, MAX_RAIDERS, MIN_SQUAD, MARCH_LIMIT_MINUTES, CAMP_ARRIVAL, RAID_SIGHT, RAID_TORCH_MS, TORCH_ENGAGE, DEFENDER_ENGAGE, SQUAD_BROKEN_FEAR, RAIDER_HP, type WarbandState } from './warbands';
 import { PERSONAL_SPACE, SHOVE_RANGE, SHOVE_SPEED, SHOVE_MS, SHOVE_DAMAGE, SHOVE_COOLDOWN_MS, KIN_ALARM_RADIUS, CARRY_SIGHT, shoveStep, nextStrikes, isKinCrime, guardsSpace, escortGoal, pickEscort } from './tension';
-import { warningLevel, patrolsActive, patrolAttacks, patrolRoute, pickBark, BARK_MS, BARK_COOLDOWN_MS, WARNING_NAME, type BarkKind, type WarningLevel } from './patrols';
+import { warningLevel, patrolsActive, patrolAttacks, patrolRoute, pickBark, BARK_MS, BARK_COOLDOWN_MS, WARNING_NAME, PATROL_SIGHT, type BarkKind, type WarningLevel } from './patrols';
 import { getVillageRelationship } from './relationships';
 import type { InteractionContext, InteractionId } from './interactions';
 import { EMPTY_RELATIONSHIPS, changeVillageRelationship, changePersonalRelationship, getPersonalRelationship, isAlarmActive, raiseAlarm, type RelationshipState } from './relationships';
@@ -199,7 +200,7 @@ export type DuelStatus = { phase: 'approach' | 'prompt' | 'gather' | 'fight' | '
 export type CampSupplyStatus = { mood: number; level: 'content' | 'ok' | 'hungry'; label: string; mouths: number; days: number | null };
 export type CampRole = { id: string; name: string; role: TaskKind; label: string; away: boolean; lack: string | null };
 export type CampGuard = { id: string; name: string; post: GuardPostId; label: string; away: boolean };
-export type GameStatus = { danger?: boolean; biome?: Biome; thirst?: number; drinking?: boolean; indoors?: { name: string; x: number; y: number } | null; guards?: CampGuard[]; roles?: CampRole[]; salves?: boolean; supply?: CampSupplyStatus; canPostHere?: boolean; duel?: DuelStatus | null; shamed?: string | null; lore?: LoreState; skull?: number; wolfPelt?: number; sabrePelt?: number; bleeding?: boolean; campAlarm?: boolean; nearDrum?: boolean; hornCooldown?: number; caves?: CaveState; cavePrompt?: string | null; nearPaint?: boolean; x: number; y: number; stamina: number; health: number; berries: number; meat: number; cooked: number; nearFire: boolean; healPulse: number; area: string; message: string; weapon: Weapon; sleeping: boolean; nearBed: boolean; hidden: boolean; crouching: boolean; dead: boolean; wood: number; stone: number; flint: number; fiber: number; xp: number; level: number; owned: ItemId[]; hunger: number; warmth: number; day: number; minutes: number; talk?: TalkTarget | null; companionCount?: number; craftDiscount?: boolean; nearChest?: boolean; chest?: ChestGoods; chestOpen?: boolean; tutorial?: TutorialState; squad?: SquadMember[]; jerky?: number; build?: BuildStatus | null; nearRack?: { hung: number; ready: number } | null; nearTrap?: { meat: number } | null; nearOwnBuild?: boolean; weather?: Weather; season?: Season; boss?: { name: string; hp: number; max: number; down: boolean } | null; trade?: TradeView | null; wares?: Goods; carrion?: number };
+export type GameStatus = { danger?: boolean; biome?: Biome; thirst?: number; drinking?: boolean; indoors?: { name: string; x: number; y: number } | null; guards?: CampGuard[]; roles?: CampRole[]; salves?: boolean; supply?: CampSupplyStatus; canPostHere?: boolean; duel?: DuelStatus | null; shamed?: string | null; lore?: LoreState; reputation?: ReputationBook; skull?: number; wolfPelt?: number; sabrePelt?: number; bleeding?: boolean; campAlarm?: boolean; nearDrum?: boolean; hornCooldown?: number; caves?: CaveState; cavePrompt?: string | null; nearPaint?: boolean; x: number; y: number; stamina: number; health: number; berries: number; meat: number; cooked: number; nearFire: boolean; healPulse: number; area: string; message: string; weapon: Weapon; sleeping: boolean; nearBed: boolean; hidden: boolean; crouching: boolean; dead: boolean; wood: number; stone: number; flint: number; fiber: number; xp: number; level: number; owned: ItemId[]; hunger: number; warmth: number; day: number; minutes: number; talk?: TalkTarget | null; companionCount?: number; craftDiscount?: boolean; nearChest?: boolean; chest?: ChestGoods; chestOpen?: boolean; tutorial?: TutorialState; squad?: SquadMember[]; jerky?: number; build?: BuildStatus | null; nearRack?: { hung: number; ready: number } | null; nearTrap?: { meat: number } | null; nearOwnBuild?: boolean; weather?: Weather; season?: Season; boss?: { name: string; hp: number; max: number; down: boolean } | null; trade?: TradeView | null; wares?: Goods; carrion?: number };
 export type SquadMember = { id: string; name: string; hp: number; max: number; down: number; portrait: string; frame: string };
 type Creature = {
   kind: 'tiger' | 'gazelle' | SnowKind;
@@ -608,6 +609,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         for (const f of this.folk.filter(f => f.c.state === 'camp')) this.trustEvent(f.c.id, 'violence');
         this.villageSupplies.get(hut.house.id)?.destroy(); this.villageSupplies.delete(hut.house.id);
         this.hutView?.markLooted(near.id);
+        if (hut.house.owner !== 'camp' && hut.house.village !== undefined) this.witnessDeed({ t: { village: hut.house.village }, c: { id: `house:${hut.house.id}` }, sprite: { x: hut.house.x, y: hut.house.y + 20 } }, 'steal');
         const name = weapon === 'spear' ? 'Steinspeer' : weapon === 'club' ? 'Holzkeule' : 'Steinaxt';
         say(`${hut.house.name} · +4 Holz, +3 Stein, +2 Fasern, +1 Feuerstein · +3 Beeren, +1 Fleisch, +2 Gebratenes${weapon ? ` · ${name}` : ''}`, 3200);
         this.persist(); return;
@@ -1298,8 +1300,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         const on = time < b.until; b.text.setVisible(on);
         if (on) b.text.setPosition(b.sprite.x, b.sprite.y - 24).setDepth(b.sprite.y + 3000);
       }
-      VILLAGES.forEach(v => {
-        const vk = villageKey(v.name), lvl = warningLevel(getVillageRelationship(this.rel, vk), isAlarmActive(this.rel, vk, now));
+      VILLAGES.forEach((v, vi) => {
+        const vk = villageKey(v.name), lvl = Math.max(warningLevel(getVillageRelationship(this.rel, vk), isAlarmActive(this.rel, vk, now)), bloodWarning(this.villageReputation(vi).blood)) as WarningLevel;
         const prev = this.villageLevel.get(vk);
         if (prev !== undefined && prev !== lvl && p && Math.hypot(p.x - v.x, p.y - v.y) < v.r + 500) {
           this.message = `${v.name}: ${WARNING_NAME[lvl]}${patrolsActive(lvl) ? ' · Wachen patrouillieren' : ''}`; this.messageUntil = time + 2400;
@@ -1443,6 +1445,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       const f = this.duelFoe(), v = FOLK_HOMES[d.village]!, vk = villageKey(v.name), fx = DUEL_EFFECTS[outcome], name = this.personName(d.id);
       this.rel = changeVillageRelationship(changePersonalRelationship(this.rel, d.id, fx.rel, vk), vk, fx.rel);
       this.fear = addFearAmount(decayFear(this.fear, clockOf(this.clock).day), vk, fx.fear);
+      this.reputation = recordDuel(this.reputation, vk, outcome);
       this.duels = recordOutcome(this.duels, outcome, vk, d.id, this.clock);
       d.phase = 'done'; d.since = time; d.outcome = outcome;
       if (f && f.combat.phase === 'ready') f.combat = { hp: Math.min(f.combat.hp, 60), phase: 'ready', downUntil: 0 };
@@ -1577,11 +1580,11 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (time > this.nextMock && near.length) { this.nextMock = time + nextMockDelay(Math.random); const o = near[Math.floor(Math.random() * near.length)]!; this.mocker = { id: o.c.id, until: time + 6000 }; }
     }
     /** Autosave mid-duel: the save counts it as running away, so reloading cannot dodge the outcome. */
-    savedDuelView(): { rel: RelationshipState; fear: FearState; duels: DuelBook } {
+    savedDuelView(): { rel: RelationshipState; fear: FearState; reputation: ReputationBook; duels: DuelBook } {
       const d = this.duel;
-      if (!d || d.phase === 'done') return { rel: this.rel, fear: this.fear, duels: this.duels };
+      if (!d || d.phase === 'done') return { rel: this.rel, fear: this.fear, reputation: this.reputation, duels: this.duels };
       const vk = villageKey(FOLK_HOMES[d.village]!.name), fx = DUEL_EFFECTS.fled;
-      return { rel: changeVillageRelationship(changePersonalRelationship(this.rel, d.id, fx.rel, vk), vk, fx.rel), fear: addFearAmount(this.fear, vk, fx.fear), duels: recordOutcome(this.duels, 'fled', vk, d.id, this.clock) };
+      return { rel: changeVillageRelationship(changePersonalRelationship(this.rel, d.id, fx.rel, vk), vk, fx.rel), fear: addFearAmount(this.fear, vk, fx.fear), reputation: recordDuel(this.reputation, vk, 'fled'), duels: recordOutcome(this.duels, 'fled', vk, d.id, this.clock) };
     }
     duelStatus() {
       const d = this.duel; if (!d || d.phase === 'done') return null;
@@ -1637,7 +1640,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (kin.length) biography = { ...biography, relations: [...biography.relations, ...kin.map(note => ({ with: 'kin', note }))] };
       return { biography, state: profileState(biography, state), portrait, trustSteps: trustSteps(biography.id, this.trustProgress[id]), bonds: biography.relations.map(r => ({ with: r.with, value: pairBond(this.campSocial, biography.id, r.with), label: bondLabel(pairBond(this.campSocial, biography.id, r.with)) })) };
     }
-    folkMood = new Map<string, { icon: Phaser.GameObjects.Text; next: number; dec?: BehaviorDecision | undefined; armedUntil?: number; weapon?: Phaser.GameObjects.Image }>();
+    folkMood = new Map<string, { icon: Phaser.GameObjects.Text; next: number; dec?: BehaviorDecision | undefined; armedUntil?: number; weapon?: Phaser.GameObjects.Image; repGreeting?: boolean }>();
+    nextRepGreeting = 0;
     talk: TalkTarget | null = null;
     carried: Folk | undefined = undefined;
     /** A tied-up child on the shoulders (child-life.ts); separate from adult captives. */
@@ -1731,7 +1735,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (!f || !home) return null;
       const tribe = tribeOfVillage(session.village), day = clockOf(this.clock).day, key = String(session.village);
       const stocked = stockForDay(this.tradeBook, key, tribe, home.name, day); this.tradeBook = stocked.book;
-      return { target: f.c.id, name: getProfile(f.c.id)?.name ?? this.personName(f.c.id), village: home.name, tribe, bag: this.tradeBag(), stock: { ...stocked.stock.goods }, ymra: this.tribePids().includes('ymra'), season: seasonAt(this.clock) };
+      const rep = this.villageReputation(session.village);
+      return { target: f.c.id, name: getProfile(f.c.id)?.name ?? this.personName(f.c.id), village: home.name, tribe, bag: this.tradeBag(), stock: { ...stocked.stock.goods }, ymra: this.tribePids().includes('ymra'), season: seasonAt(this.clock), priceFactor: barterFactor(rep), reputationTitle: legendTitle(rep) };
     }
     tickEconomy(time: number, delta: number) {
       if (input.tradeClose) { input.tradeClose = false; this.tradeSession = null; }
@@ -1755,16 +1760,19 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (!session || session.target !== offer.target || !p) return;
       const f = this.folk.find(o => o.c.id === offer.target), home = FOLK_HOMES[session.village];
       if (!f || !home || !this.inCurrentSpace(f.c.id) || f.combat.phase !== 'ready' || f.c.state !== 'free' || Math.hypot(p.x - f.sprite.x, p.y - f.sprite.y) > INTERACTION_RANGE) { this.tradeSession = null; return; }
-      const tribe = tribeOfVillage(session.village), ymra = this.tribePids().includes('ymra'), key = String(session.village);
+      const tribe = tribeOfVillage(session.village), ymra = this.tribePids().includes('ymra'), key = String(session.village), vk = villageKey(home.name);
       this.syncFreshness(time);
       const stocked = stockForDay(this.tradeBook, key, tribe, home.name, clockOf(this.clock).day); this.tradeBook = stocked.book;
-      const bag = this.tradeBag(), error = tradeError(bag, stocked.stock.goods, offer.give, offer.take, tribe, ymra, seasonAt(this.clock));
+      const season = seasonAt(this.clock), priceFactor = barterFactor(this.villageReputation(session.village));
+      const bag = this.tradeBag(), error = tradeError(bag, stocked.stock.goods, offer.give, offer.take, tribe, ymra, season, priceFactor);
       if (error) { this.message = error; this.messageUntil = time + 2400; return; }
       const result = applyTrade(bag, stocked.stock.goods, offer.give, offer.take);
       this.writeTradeBag(result.bag); this.tradeBook = { ...this.tradeBook, [key]: { ...stocked.stock, goods: result.stock } };
       this.syncFreshness(time);
       if (ymra) { const y = this.folk.find(o => PROFILE_IDS[o.c.id] === 'ymra' && o.c.state === 'camp'); if (y) this.trustEvent(y.c.id, 'trade'); }
-      this.message = `Tausch mit ${this.personName(f.c.id)} abgeschlossen`; this.messageUntil = time + 2200;
+      const offered = goodsValue(offer.give, tribe, season) * (ymra ? 1 + YMRA_TRADE_BONUS : 1), requested = goodsValue(offer.take, tribe, season);
+      const reputation = recordTrade(this.reputation, vk, clockOf(this.clock).day, offered, requested); this.reputation = reputation.book;
+      this.message = `Tausch mit ${this.personName(f.c.id)} abgeschlossen${reputation.gained ? ' · dein Handelsruf wächst' : ''}`; this.messageUntil = time + 2200;
       this.sfx('click'); this.persist();
     }
     /** Aktueller Spielstand der Welt; null, solange Speichern keinen Sinn ergibt (tot, schlafend, noch nicht bereit). */
@@ -1809,6 +1817,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         escape: this.escape,
         guardPosts: { ...this.guardBook },
         fear: dv.fear,
+        reputation: Object.fromEntries(Object.entries(dv.reputation).map(([key, value]) => [key, { ...value }])),
         duels: { shame: { ...dv.duels.shame }, cooldown: { ...dv.duels.cooldown } },
         lore: this.lore,
         groundPelts: this.groundPelts.map(p => ({ ...p })),
@@ -1848,7 +1857,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if(error){say(error);return;}
         if(isTrap){const t:Trap={id:`t${gx}_${gy}`,kind:b.kind as TrapKind,x:gx,y:gy,uses:TRAPS[b.kind as TrapKind].uses,meat:0};this.stock=pay(def.cost,this.stock);this.traps=[...this.traps,t];this.spawnTrap(t);say(`${def.name} aufgestellt`);this.persist();return;}
         const s:Placed={id:sid,kind:b.kind as StructureKind,x:gx,y:gy,dir:!isTrap&&'rotates' in def&&def.rotates?b.dir:0,meat:[]};
-        this.stock=pay(def.cost,this.stock);this.structures=[...this.structures,s];this.spawnStructure(s);say(`${def.name} gebaut`);if(s.kind==='totem'){const v=VILLAGES.find(v=>Math.hypot(v.x-gx,v.y-gy)<TOTEM_FEAR_RANGE);if(v){this.fear=addFear(decayFear(this.fear,clockOf(this.clock).day),villageKey(v.name),'totem');say(`Schandpfahl errichtet · ${v.name} erzittert`);}}this.persist();
+        this.stock=pay(def.cost,this.stock);this.structures=[...this.structures,s];this.spawnStructure(s);say(`${def.name} gebaut`);if(s.kind==='totem'){const v=VILLAGES.find(v=>Math.hypot(v.x-gx,v.y-gy)<TOTEM_FEAR_RANGE);if(v){this.fear=addFear(decayFear(this.fear,clockOf(this.clock).day),villageKey(v.name),'totem');this.reputation=recordTotem(this.reputation,villageKey(v.name));say(`Schandpfahl errichtet · ${v.name} erzittert`);}}this.persist();
       }
     }
     /** Wendet einen Spielstand auf die frisch (deterministisch) erzeugte Welt an. */
@@ -1900,6 +1909,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.groundPelts = (g.groundPelts ?? []).map(p => ({ ...p }));
       this.lore = restoreLore(g.lore);
       this.fear = g.fear ? { fear: { ...g.fear.fear }, tributeDay: { ...g.fear.tributeDay }, grudge: { ...g.fear.grudge }, day: g.fear.day } : EMPTY_FEAR;
+      this.reputation = Object.fromEntries(Object.entries(g.reputation ?? {}).map(([key, value]) => [key, { ...value }]));
       this.rumors = g.rumors ? { rumors: g.rumors.rumors.map(r => ({ ...r, reached: [...r.reached] })) } : EMPTY_RUMORS;
       this.carriers = EMPTY_CARRIERS;
       this.hiddenBodies = (g.hiddenBodies ?? []).filter(b => (g.fighters ?? []).some(f => f.id === b.id && f.phase === 'dead')).map(b => ({ ...b }));
@@ -2829,7 +2839,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if (f.c.id === this.closeness?.id) { this.folkMood.get(f.c.id)?.icon.setVisible(false); continue; }
         let m = this.folkMood.get(f.c.id);
         if (!m) { m = { icon: this.add.text(0, 0, '', { fontFamily: 'monospace', fontSize: '11px', color: '#ffe08a', stroke: '#1c1712', strokeThickness: 3 }).setOrigin(0.5, 1).setResolution(3), next: 0 }; this.folkMood.set(f.c.id, m); }
-        const v = FOLK_HOMES[f.t.village], vk = villageKey(v.name);
+        const v = FOLK_HOMES[f.t.village], vk = villageKey(v.name), rep = this.villageReputation(f.t.village);
         const protestUntil = this.closenessProtests.get(f.c.id) ?? 0;
         if (protestUntil > time && !stop && f.c.state === 'free' && (m.armedUntil ?? 0) <= time) {
           const dx = p.x - s.x, dy = p.y - s.y, len = Math.max(1, d);
@@ -2848,6 +2858,11 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         }
         // Carrying one of theirs makes the player an outlaw: warriors charge on sight.
         if (this.carried && f.c.state === 'free' && isWarrior(f.t) && d < CARRY_SIGHT && (m.armedUntil ?? 0) <= time) { m.armedUntil = time + 25000; this.bark(f.c.id, s, 'attack', time, true, 'Lass sie los!'); }
+        // Extreme public blood debt makes every warrior attack on sight, not only Nordic patrols.
+        if (!stop && f.c.state === 'free' && isWarrior(f.t) && rep.blood >= BLOOD_HOSTILE && d <= PATROL_SIGHT && (m.armedUntil ?? 0) <= time) {
+          m.armedUntil = time + 25000;
+          this.bark(f.c.id, s, 'attack', time, true, reputationGreeting(rep, true, time / 997 + f.c.id.length) ?? 'Blutschuld!');
+        }
         // Villagers who saw an attack draw their weapons and hunt the player for a while.
         const armed = f.c.state === 'free' && (m.armedUntil ?? 0) > time;
         if (!armed) m.weapon?.setVisible(false);
@@ -2905,7 +2920,13 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
           if (time > m.next) { m.next = time + 1500 + (f.seed % 900); if (d < 200) this.bark(f.c.id, s, 'flee', time); }
           continue;
         }
+        if (d > 180) m.repGreeting = false;
         if (f.c.state !== 'free' || d > 160) { m.dec = undefined; m.icon.setVisible(false); continue; }
+        if (!stop && d < 110 && !m.repGreeting && time >= this.nextRepGreeting) {
+          m.repGreeting = true;
+          const line = reputationGreeting(rep, isWarrior(f.t), time / 997 + f.c.id.length);
+          if (line) { this.nextRepGreeting = time + BARK_COOLDOWN_MS; this.bark(f.c.id, s, rep.blood >= BLOOD_HOSTILE ? 'attack' : rep.blood >= 40 || rep.honor <= -30 ? 'warn' : rep.terror >= 50 ? 'flee' : 'greet', time, false, line); }
+        }
         if (time > m.next) {
           m.next = time + 400;
           const before = m.dec?.state;
@@ -3118,6 +3139,10 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.message = b === 'hot' ? 'Die Glut ist noch zu heiß · warte etwas' : b === 'no-axe' ? 'Ohne Steinaxt bekommst du die verkohlten Balken nicht weg' : `Wiederaufbau braucht ${repairCostText()}`;
     }
     fear: FearState = EMPTY_FEAR;
+    /** Öffentlicher Ruf je Dorf; private Geheimnisse sind nur für das Notizbuch sichtbar. */
+    reputation: ReputationBook = EMPTY_REPUTATION;
+    villageReputation(village: number) { return reputationOf(this.reputation, villageKey(FOLK_HOMES[village]!.name)); }
+    villageDread(village: number) { return dreadOf(this.villageFear(village), this.villageReputation(village)); }
     /** Notizbuch-Fortschritt pro fremdem Volk. */
     lore: LoreState = EMPTY_LORE;
     /** Vermerkt eine Begegnung im Notizbuch und meldet neue Seiten. */
@@ -3143,12 +3168,15 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       const observers: Observer[] = this.folk.filter(o => o !== (victim as unknown) && o.combat.phase !== 'dead' && this.inCurrentSpace(o.c.id)).map(o => ({ id: o.c.id, x: o.sprite.x, y: o.sprite.y, village: villageKey(FOLK_HOMES[o.t.village]!.name), role: isWarrior(o.t) ? 'guard' as const : 'villager' as const, asleep: !!o.sprite.getData('lying'), bound: o.c.state !== 'free' }));
       const deed = { kind, actorId: 'player', victimVillage: victimVk, x: victim.sprite.x, y: victim.sprite.y, clock: this.clock, night: isNight(clockOf(this.clock).minutesOfDay), crouching: this.crouching };
       const out = resolveDeed(deed, witnessesOf(deed, observers));
+      const identified = out.villages.some(r => r.identified);
+      if (!identified && ['kill', 'finisher', 'execution', 'champion'].includes(kind)) this.reputation = rememberSecret(this.reputation, victimVk);
       if (this.hut && ['kill', 'finisher', 'execution', 'champion'].includes(kind) && !this.hiddenBodies.some(b => b.id === victim.c.id)) {
         this.hiddenBodies.push({ id: victim.c.id, hut: this.hut.house.id, x: victim.sprite.x, y: victim.sprite.y, found: out.villages.length > 0 });
         const f = this.folk.find(f => f.c.id === victim.c.id); if (f) f.deathClock = this.clock;
       }
       const now = Date.now();
       for (const r of out.villages) {
+        if (r.identified) this.reputation = recordDeed(this.reputation, r.village, kind, r.village === victimVk ? 1 : 0.5, true);
         if (r.alarm) this.rel = raiseAlarm(this.rel, r.village, now);
         if (r.relationship) this.rel = changeVillageRelationship(this.rel, r.village, r.relationship);
         if (r.fear) { const vi = FOLK_HOMES.findIndex(v => villageKey(v.name) === r.village); if (vi >= 0) this.frighten(vi, r.village === victimVk && fearEv ? fearEv : r.fear); }
@@ -3179,6 +3207,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (r.state === this.rumors && !r.arrivals.length) return;
       this.rumors = r.state;
       for (const a of r.arrivals) {
+        this.reputation = recordDeed(this.reputation, a.village, a.kind, RUMOR_STRENGTH);
         if (a.relationship) this.rel = changeVillageRelationship(this.rel, a.village, a.relationship);
         if (a.fear) this.fear = addFearAmount(decayFear(this.fear, clockOf(this.clock).day), a.village, a.fear);
         const name = FOLK_HOMES.find(v => villageKey(v.name) === a.village)?.name;
@@ -3347,7 +3376,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         if (o !== f && Math.hypot(o.sprite.x - f.sprite.x, o.sprite.y - f.sprite.y) > radius) continue;
         const m = this.folkMood.get(o.c.id);
         // Morale: frightened warriors (worse at night) break and run instead of fighting; champions never break.
-        if (isWarrior(o.t) && !isChampion(o.t) && moraleBreaks(this.villageFear(o.t.village), isNight(clockOf(this.clock).minutesOfDay))) { if (m) { (m as { panicUntil?: number }).panicUntil = time + 15000; (m as { broken?: number }).broken = time + 15000; } this.bark(o.c.id, o.sprite, 'flee', time); continue; }
+        if (isWarrior(o.t) && !isChampion(o.t) && moraleBreaks(this.villageDread(o.t.village), isNight(clockOf(this.clock).minutesOfDay))) { if (m) { (m as { panicUntil?: number }).panicUntil = time + 15000; (m as { broken?: number }).broken = time + 15000; } this.bark(o.c.id, o.sprite, 'flee', time); continue; }
         if (!isWarrior(o.t)) { if (m) (m as { panicUntil?: number }).panicUntil = time + 20000; if (o !== f) this.bark(o.c.id, o.sprite, 'flee', time); continue; }
         if (m) m.armedUntil = time + 25000;
         if (o !== f) this.bark(o.c.id, o.sprite, 'attack', time);
@@ -3458,7 +3487,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (id === 'challenge') {
         const no = this.challengeRefusal(f); if (no !== null) { if (no) { this.message = no; this.messageUntil = time + 2000; } return; }
         const vk0 = villageKey(FOLK_HOMES[f.t.village].name), w = womanOf(f.c.id), wronged = !!w && (this.couples.affairs[w] ?? 0) > 0;
-        if (Math.random() < acceptChance({ fear: this.villageFear(f.t.village), relationship: getPersonalRelationship(this.rel, f.c.id, vk0), wronged })) { this.bark(f.c.id, f.sprite, 'attack', time, true, 'So sei es. Vor allen Augen!'); this.startDuel(f, 'player', time); this.message = `${this.personName(f.c.id)} nimmt an! · ${this.message}`; }
+        if (Math.random() < acceptChance({ fear: this.villageDread(f.t.village), relationship: getPersonalRelationship(this.rel, f.c.id, vk0), wronged })) { this.bark(f.c.id, f.sprite, 'attack', time, true, 'So sei es. Vor allen Augen!'); this.startDuel(f, 'player', time); this.message = `${this.personName(f.c.id)} nimmt an! · ${this.message}`; }
         else { this.duels = setCooldown(this.duels, f.c.id, this.clock); this.fear = addFearAmount(decayFear(this.fear, clockOf(this.clock).day), vk0, 5); this.bark(f.c.id, f.sprite, 'flee', time, true, 'Nicht heute, Fremder…'); this.message = `${this.personName(f.c.id)} weicht deinem Blick aus und lehnt ab`; this.messageUntil = time + 2600; this.persist(); }
         return;
       }
@@ -3488,6 +3517,8 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (o.carry && this.carried) { this.message = 'Du trägst schon jemanden'; this.messageUntil = time + 1600; return; }
       this.count = o.goods.berries; this.cooked = o.goods.cooked; this.stock.flint = o.goods.flint; this.stock.fiber = o.goods.fiber;
       if (o.rel && f.c.state !== 'camp') this.rel = changeVillageRelationship(changePersonalRelationship(this.rel, f.c.id, o.rel, vk), vk, o.rel);
+      if (id === 'gift' && (o.rel ?? 0) > 0) this.reputation = recordGift(this.reputation, vk);
+      if (id === 'release' && isWarrior(f.t)) this.reputation = recordRelease(this.reputation, vk);
       if (o.alarm) this.rel = raiseAlarm(this.rel, vk, Date.now());
       if (o.state !== f.c.state) {
         f.c = { ...f.c, state: o.state, x: Math.round(f.sprite.x), y: Math.round(f.sprite.y) };
@@ -3495,7 +3526,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
         poseFolk(f);
         if (o.state === 'camp') this.trustEvent(f.c.id, 'joined');
       }
-      this.message = o.message; this.messageUntil = time + 2200;
+      this.message = `${o.message}${id === 'gift' && (o.rel ?? 0) > 0 ? ' · Wohlwollen +8' : ''}`; this.messageUntil = time + 2200;
       if (isKinCrime(id) && f.c.state !== 'camp' && !this.inCampAt(f.sprite.x, f.sprite.y)) this.kinAlarm(f, time);
       this.persist();
     }
@@ -3873,7 +3904,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       {const tint=playerTint(input.armor,this.health);if (time < this.hitFlash) p.setTint(0xff5050); else if (tint!==null) p.setTint(tint); else p.clearTint();}
     }
     report(time:number,p:Phaser.Physics.Arcade.Sprite){
-      if(time-this.lastReport>100){this.lastReport=time;const terrain=terrainAt(p.x,p.y);onStatus({danger:!this.dead&&(!!this.campAlarm||this.allyFoes().some(f=>f.alive&&f.hostile&&Math.hypot(f.x-p.x,f.y-p.y)<240)),biome:terrain.biome,guards:this.campGuards(),roles:this.campRoles(),salves:campHealActive(this.tasks,this.clock),supply:this.supplyStatus(),canPostHere:canPostHere({x:p.x,y:p.y}),lore:this.lore,bleeding:isBleeding(this.bleedUntil,time),campAlarm:!this.inPocket()&&this.campAlarm,nearDrum:!this.inPocket()&&this.nearDrum,indoors:this.hut?{name:hutTitle(this.hut.house.owner,this.hut.house.name),x:this.hut.house.x,y:this.hut.house.y}:null,hornCooldown:Math.max(0,Math.ceil(this.hornReadyAt-this.clock)),caves:this.caves,cavePrompt:this.cavePrompt,nearPaint:!!this.caves.current&&Math.hypot(p.x-PAINT_WALL.x,p.y-PAINT_WALL.y)<44,x:Math.round(p.x),y:Math.round(p.y),stamina:Math.round(this.stamina),health:Math.round(this.health),berries:this.count,meat:this.meat,cooked:this.cooked,healPulse:this.healPulse,skull:this.stock.skull??0,wood:this.stock.wood,stone:this.stock.stone,flint:this.stock.flint,wolfPelt:this.stock.wolfPelt??0,sabrePelt:this.stock.sabrePelt??0,fiber:this.stock.fiber,xp:this.xp,level:levelFromXp(this.xp),owned:this.owned,hunger:Math.round(this.hunger),warmth:Math.round(this.warmth),thirst:Math.round(this.thirst),drinking:this.drinking,day:clockOf(this.clock).day,minutes:clockOf(this.clock).minutesOfDay,nearFire:this.hut?this.hutWarm(p):this.caves.current?this.caveWarm(p):Math.hypot(p.x-CAMP.x,p.y-CAMP.y-FIRE_DY)<70||[...OSHKORA_OUTPOST_FIRES,...VELKA_FIRES].some(f=>Math.hypot(p.x-f.x,p.y-f.y)<70),hidden:this.hidden,weapon:this.held,sleeping:this.sleeping,nearBed:this.nearBed,crouching:this.crouching,dead:this.dead,area:this.hut?hutTitle(this.hut.house.owner,this.hut.house.name):this.caves.current?CAVES[this.caves.current].name:Math.hypot(p.x-CAMP.x,p.y-CAMP.y)<200?'Höhlenlager':velkaSiteAt(p.x,p.y)?velkaSiteAt(p.x,p.y)!.name:oshkoraAt(p.x,p.y)?oshkoraSettlementAt(p.x,p.y)?.name??'Oshkora':aruunVillageAt(p.x,p.y)?aruunVillageAt(p.x,p.y)!.name:jungleVillageAt(p.x,p.y)?jungleVillageAt(p.x,p.y)!.name:dragonPaddyAt(p.x,p.y)?'Reisterrassen der Drachenterrasse':dragonVillageAt(p.x,p.y)?'Drachenterrasse':aruunLakeAt(p.x,p.y,1.3)?aruunLakeAt(p.x,p.y,1.3)!.name:p.x>=0&&p.x<=WORLD&&p.y>=0&&p.y<mEdge(p.x)+140?'Am Bergmassiv':isFord(p.y)&&Math.abs(p.x-riverX(p.y))<90?'Furt':Math.abs(p.x-riverX(p.y))<130?'Flussufer':BIOME_NAME[terrain.biome],message:time<this.messageUntil?this.message:'',talk:this.talk,companionCount:this.followingCount(),craftDiscount:this.party().craftDiscount,nearChest:this.nearChest,chest:{...this.chest},chestOpen:this.chestOpen,tutorial:{...this.tutorial},squad:this.squad(),jerky:this.jerky,build:this.building?{...this.building}:null,nearRack:this.nearRack?{hung:this.nearRack.meat.length,ready:dryCount(this.nearRack,this.clock)}:null,nearTrap:this.nearTrap?{meat:this.nearTrap.meat}:null,nearOwnBuild:!!this.ownBuildNear(p)||this.traps.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<30),weather:this.weatherNow(p),season:this.noteSeason(time),boss:this.inPocket()?null:(this.duelBoss()??this.bossStatus(p)),duel:this.duelStatus(),shamed:this.inPocket()?null:this.shamedHere(p),trade:this.tradeView(),wares:{...this.wares},carrion:countOf(this.wares,'carrion')});}
+      if(time-this.lastReport>100){this.lastReport=time;const terrain=terrainAt(p.x,p.y);onStatus({reputation:this.reputation,danger:!this.dead&&(!!this.campAlarm||this.allyFoes().some(f=>f.alive&&f.hostile&&Math.hypot(f.x-p.x,f.y-p.y)<240)),biome:terrain.biome,guards:this.campGuards(),roles:this.campRoles(),salves:campHealActive(this.tasks,this.clock),supply:this.supplyStatus(),canPostHere:canPostHere({x:p.x,y:p.y}),lore:this.lore,bleeding:isBleeding(this.bleedUntil,time),campAlarm:!this.inPocket()&&this.campAlarm,nearDrum:!this.inPocket()&&this.nearDrum,indoors:this.hut?{name:hutTitle(this.hut.house.owner,this.hut.house.name),x:this.hut.house.x,y:this.hut.house.y}:null,hornCooldown:Math.max(0,Math.ceil(this.hornReadyAt-this.clock)),caves:this.caves,cavePrompt:this.cavePrompt,nearPaint:!!this.caves.current&&Math.hypot(p.x-PAINT_WALL.x,p.y-PAINT_WALL.y)<44,x:Math.round(p.x),y:Math.round(p.y),stamina:Math.round(this.stamina),health:Math.round(this.health),berries:this.count,meat:this.meat,cooked:this.cooked,healPulse:this.healPulse,skull:this.stock.skull??0,wood:this.stock.wood,stone:this.stock.stone,flint:this.stock.flint,wolfPelt:this.stock.wolfPelt??0,sabrePelt:this.stock.sabrePelt??0,fiber:this.stock.fiber,xp:this.xp,level:levelFromXp(this.xp),owned:this.owned,hunger:Math.round(this.hunger),warmth:Math.round(this.warmth),thirst:Math.round(this.thirst),drinking:this.drinking,day:clockOf(this.clock).day,minutes:clockOf(this.clock).minutesOfDay,nearFire:this.hut?this.hutWarm(p):this.caves.current?this.caveWarm(p):Math.hypot(p.x-CAMP.x,p.y-CAMP.y-FIRE_DY)<70||[...OSHKORA_OUTPOST_FIRES,...VELKA_FIRES].some(f=>Math.hypot(p.x-f.x,p.y-f.y)<70),hidden:this.hidden,weapon:this.held,sleeping:this.sleeping,nearBed:this.nearBed,crouching:this.crouching,dead:this.dead,area:this.hut?hutTitle(this.hut.house.owner,this.hut.house.name):this.caves.current?CAVES[this.caves.current].name:Math.hypot(p.x-CAMP.x,p.y-CAMP.y)<200?'Höhlenlager':velkaSiteAt(p.x,p.y)?velkaSiteAt(p.x,p.y)!.name:oshkoraAt(p.x,p.y)?oshkoraSettlementAt(p.x,p.y)?.name??'Oshkora':aruunVillageAt(p.x,p.y)?aruunVillageAt(p.x,p.y)!.name:jungleVillageAt(p.x,p.y)?jungleVillageAt(p.x,p.y)!.name:dragonPaddyAt(p.x,p.y)?'Reisterrassen der Drachenterrasse':dragonVillageAt(p.x,p.y)?'Drachenterrasse':aruunLakeAt(p.x,p.y,1.3)?aruunLakeAt(p.x,p.y,1.3)!.name:p.x>=0&&p.x<=WORLD&&p.y>=0&&p.y<mEdge(p.x)+140?'Am Bergmassiv':isFord(p.y)&&Math.abs(p.x-riverX(p.y))<90?'Furt':Math.abs(p.x-riverX(p.y))<130?'Flussufer':BIOME_NAME[terrain.biome],message:time<this.messageUntil?this.message:'',talk:this.talk,companionCount:this.followingCount(),craftDiscount:this.party().craftDiscount,nearChest:this.nearChest,chest:{...this.chest},chestOpen:this.chestOpen,tutorial:{...this.tutorial},squad:this.squad(),jerky:this.jerky,build:this.building?{...this.building}:null,nearRack:this.nearRack?{hung:this.nearRack.meat.length,ready:dryCount(this.nearRack,this.clock)}:null,nearTrap:this.nearTrap?{meat:this.nearTrap.meat}:null,nearOwnBuild:!!this.ownBuildNear(p)||this.traps.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<30),weather:this.weatherNow(p),season:this.noteSeason(time),boss:this.inPocket()?null:(this.duelBoss()??this.bossStatus(p)),duel:this.duelStatus(),shamed:this.inPocket()?null:this.shamedHere(p),trade:this.tradeView(),wares:{...this.wares},carrion:countOf(this.wares,'carrion')});}
     }
   }
   const game=new Phaser.Game({type:Phaser.AUTO,parent,width:Math.max(1,parent.clientWidth),height:Math.max(1,parent.clientHeight),pixelArt:true,roundPixels:true,backgroundColor:'#56654c',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},physics:{default:'arcade',arcade:{debug:false}},scene:Wilderness,audio:{noAudio:true},input:{activePointers:4}});const resizeObserver=new ResizeObserver(()=>{if(parent.clientWidth&&parent.clientHeight)game.scale.resize(parent.clientWidth,parent.clientHeight);});resizeObserver.observe(parent);game.events.once('destroy',()=>resizeObserver.disconnect());(window as unknown as {__game?:Phaser.Game}).__game=game;return game;

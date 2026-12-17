@@ -1,5 +1,10 @@
 # Roadmap
-## Velka-Orte – aktueller Auftrag
+## Ruf & Legende – abgeschlossen
+- [x] Vier Rufachsen je Dorf, Volks-Titel, private Schattenjäger-Legende und einmaliger Handelsruf pro Dorf/Spieltag engine-frei geregelt.
+- [x] Sichtzeugen, Gerüchte, Duelle, Schandpfähle, Diebstahl, Geschenke, Freilassungen und Tauschhandel angebunden; Wachsamkeit, Sichtangriffe, Moral, Begrüßungen und Tauschwerte reagieren.
+- [x] Notizbuch, echter Winterpelztausch mit 20 % Rabatt, Wachangriff bei Blutschuld, unentdeckte Tat ohne öffentliche Folgen und Neuladen im Spiel geprüft; 686 Tests grün, keine Seitenfehler.
+
+## Velka-Orte – abgeschlossen
 - [x] Fünf feste Orte mit Originalgebäuden, passenden Brandruinen, Palisaden, Toren und Dorf-Requisiten.
 - [x] Betretbare Hütten, animierte Feuer mit Wärme/Licht, Karte und stabile Dorfnummern.
 - [x] Alle fünf Orte, Feueranimationen, Hütteneintritt/Neuladen, echtes Fackelanzünden, Vollbrand, Originalruine, Wiederaufbau, offenes Tor und Karte geprüft; 667 Tests grün.
@@ -13,7 +18,8 @@
 - [ ] Später: wandernde Händlergruppen und eskortierbare Karawanen; Gift-/Harz-/Talisman-Verarbeitung und eigene Winterpelz-Ausrüstung.
 
 ## Langzeit-Antrieb (Plan, ohne die offene Welt einzuschränken; Reihenfolge nach Nutzen)
-- [ ] Ruf und Legende (zuerst): jedes Volk merkt sich, wer du bist (Retter, Schlächter, Händler, Dieb) auf Basis von Zeugen und Gerüchten; Titel, Aufnahme oder Kopfgeld, Lieder über dich. Baut auf Zeugen/Gerüchten auf.
+- [x] Ruf und Legende – Grundlagen: jedes Volk bildet aus Zeugen und Gerüchten einen Titel; vier Rufachsen steuern Begrüßungen, Moral, Wachen und Handel.
+- [ ] Ruf später: besondere Aufnahme oder Kopfgeldjäger und Lieder über den Spieler.
 - [ ] Stammespolitik ohne den Spieler: Dörfer wachsen, rivalisieren, erobern Außenposten, Fehden (zum Beispiel Velka gegen Nordics ums Yamar-Erbe); der Spieler kann eingreifen oder zusehen.
 - [x] Schritt C – Jahreszeiten: 6 Spieltage je Jahreszeit, Winterkälte und Schnee im Tal, kahle Sträucher, weniger Lagerertrag, Winterpreise, Anzeige; Cheats wetter/zeit/jahreszeit/tag. Winter, Schnee, Uhrzeit und Vorspulen live geprüft; 662 Tests grün.
 - [ ] Jahreszeiten später: echte Schneedecke und zugefrorene Bachränder (Grafik), Frost-Schrittgeräusche, Winterwanderung der Tiere.

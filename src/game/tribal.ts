@@ -33,7 +33,7 @@ export function resolveInteraction(id: InteractionId, s: InteractionSubject): Ou
       return { ...base, rel: 3, message: s.relationship >= 25 ? 'Grüßt dich freundlich zurück' : 'Nickt dir knapp zu' };
     case 'gift':
       if (g.berries > 0) g.berries--; else if (g.flint > 0) g.flint--; else return { ...base, message: 'Du hast nichts zum Verschenken' };
-      return { ...base, rel: 15, message: 'Nimmt dein Geschenk dankbar an · Ruf +15' };
+      return { ...base, rel: 15, message: 'Nimmt dein Geschenk dankbar an · Beziehung +15' };
     case 'trade':
       if (g.fiber >= 2) g.fiber -= 2; else if (g.flint > 0) g.flint--; else return { ...base, message: 'Du hast keine Tauschgüter' };
       g.cooked++;

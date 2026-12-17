@@ -25,6 +25,22 @@ describe('save', () => {
     expect(loadSave()?.game).toEqual(game);
   });
 
+  it('retains every reputation axis and private legend through world and HUD writes', () => {
+    const reputation = {
+      frostheim: { terror: 100, honor: -100, goodwill: 100, blood: 100, secrets: 999999, arson: 999999, duels: 999999, trades: 999999, tradeDay: 10000 },
+      velgrad: { terror: 12, honor: 40, goodwill: 8, blood: 0, secrets: 0, arson: 1, duels: 1, trades: 1, tradeDay: 3 },
+    };
+    expect(saveGame({ game: { ...game, reputation } })).toBe(true);
+    expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 0 } })).toBe(true);
+    expect(loadSave()?.game?.reputation).toEqual(reputation);
+  });
+
+  it('loads old saves without reputation and defaults newly introduced entry fields', () => {
+    expect(loadSave()?.game?.reputation).toBeUndefined();
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, savedAt: 1, game: { ...game, reputation: { frostheim: { blood: 20 } } } }));
+    expect(loadSave()?.game?.reputation?.['frostheim']).toEqual({ terror: 0, honor: 0, goodwill: 0, blood: 20, secrets: 0, arson: 0, duels: 0, trades: 0, tradeDay: -1 });
+  });
+
   it('retains capped corpse hits through world and HUD writes, and accepts old corpses', () => {
     const fighters = [{ id: 'nordic-m0', hp: 0, phase: 'dead' as const, x: 1000, y: 620, facing: 2, deathClock: 100, corpseHits: 8 }];
     expect(saveGame({ game: { ...game, fighters } })).toBe(true);

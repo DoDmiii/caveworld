@@ -105,6 +105,15 @@ const GameSchema = z.object({
     grudge: z.record(z.string().max(40), z.number().int().min(0).max(10)),
     day: z.number().int().min(0),
   }).optional(),
+  // Öffentlicher Ruf je Dorf; private Geheimnisse wirken nie auf NPCs. Optional für alte Spielstände.
+  reputation: z.record(z.string().max(40), z.object({
+    terror: z.number().int().min(0).max(100).default(0),
+    honor: z.number().int().min(-100).max(100).default(0),
+    goodwill: z.number().int().min(0).max(100).default(0),
+    blood: z.number().int().min(0).max(100).default(0),
+    secrets: count.default(0), arson: count.default(0), duels: count.default(0), trades: count.default(0),
+    tradeDay: z.number().int().min(-1).max(10000).default(-1),
+  })).optional(),
   rumors: z.object({ rumors: z.array(z.object({ id: z.string().max(80), kind: z.enum(['attack', 'kill', 'finisher', 'steal', 'capture', 'execution', 'champion', 'arson']), origin: z.string().max(40), bornAt: z.number().min(0), reached: z.array(z.string().max(40)).max(FOLK_HOMES.length) })).max(30) }).optional(),
   relationships: z.object({
     village: z.record(z.string(), z.number().int().min(-100).max(100)).default({}),
