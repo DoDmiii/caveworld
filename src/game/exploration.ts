@@ -14,6 +14,8 @@ export function cellAt(x: number, y: number) {
   if (x < MAP.x || y < MAP.y || x >= MAP.x + MAP.w || y >= MAP.y + MAP.h) return -1;
   return Math.floor((y - MAP.y) / EXPLORE_CELL) * EXPLORE_COLS + Math.floor((x - MAP.x) / EXPLORE_CELL);
 }
+/** Every cell known, as the `karte` cheat sets it. */
+export const fullExploration = (): number[] => Array.from({ length: EXPLORE_COUNT }, (_, i) => i);
 export function initialExploration(): number[] {
   const cells: number[] = [];
   for (let id = 0; id < EXPLORE_COUNT; id++) {

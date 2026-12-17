@@ -1,4 +1,4 @@
-import { initialExploration, revealAround, resourcePatches, type Exploration, type MapResource } from './exploration';
+import { fullExploration, initialExploration, revealAround, resourcePatches, type Exploration, type MapResource } from './exploration';
 import { CAVES, CAVE_IDS, CAVE_SIZE, CAVE_SPAWN, CAVE_EXIT, PAINT_WALL, PAINTINGS, caveAt, caveWalkable, caveDeposits, newCaves, mineDeposit, paint, sharpen, caveDamageFactor, caveSprintFactor, caveColdFactor, type CaveState, type CaveId, type PaintingId } from './caves';
 import { renderCave } from './cave-render';
 import { FIST_FINISHER } from './wedge';
@@ -15,7 +15,7 @@ import { openEscape, steerAround } from './flee-steer';
 import { EMPTY_CARRIERS, startCarriers, stepCarriers, isCarrier, pruneCarriers, type CarrierState, type CarrierView } from './chase';
 import { EMPTY_LORE, restoreLore, recordLore, tribeOfVillage, LORE, type LoreState, type LoreEvent, type TribeId } from './lore';
 import { EMPTY_FEAR, addFear, addFearAmount, decayFear, fearOf, moraleBreaks, canDemandTribute, demandTribute, fearTier, TRIBUTE_REL_COST, type FearState, type FearEvent } from './fear';
-import { EMPTY_REPUTATION, BLOOD_HOSTILE, barterFactor, bloodWarning, dreadOf, legendTitle, recordDeed, recordDuel, recordGift, recordRelease, recordTotem, recordTrade, rememberSecret, reputationGreeting, reputationOf, type ReputationBook } from './reputation';
+import { EMPTY_REPUTATION, BLOOD_HOSTILE, barterFactor, bloodWarning, dreadOf, legendTitle, recordDeed, recordDuel, recordGift, recordRelease, recordTotem, recordTrade, rememberSecret, reputationGreeting, reputationOf, setTribeReputation, type ReputationBook } from './reputation';
 import { DRUM_ICON, TANNERY_ICON, MORTAR_ICON } from './signal-art';
 import { campWarrior, hornReady, recallOrders, alarmThreats, campResponse, campAlarmActive, CAMP_RESPONSE_RANGE, HORN_COOLDOWN_MINUTES, HORN_RECALL_MINUTES, DRUM_REACH } from './signals';
 import { cameraZoom } from './mobile-controls';
@@ -139,7 +139,7 @@ import { woundFrom, bleedDamage, isBleeding, limpFactor, hitstopMs } from './wou
 import { WATERHOLES, OUTCROPS, inOutcropShade, heatLevel, tickThirst, thirstDamage, heatStaminaFactor, THIRST_WARN } from './desert';
 import { weatherAt, regionOf, WEATHER, weatherColdFactor, fireStrength, isWet, setWeatherOverride, type Weather } from './weather';
 import { seasonAt, seasonTemp, seasonTint, isSnowy, berryYield, setSeasonOverride, SEASON, SEASON_FORAGE, type Season } from './seasons';
-import { minutesUntil } from './cheats';
+import { minutesUntil, fillChest, pacify, type Cheat } from './cheats';
 import { headStage } from './decay';
 import { pickCarcass, isFresh, FEED_REACH, FEED_ALERT_RATE, feedingSight, type Carcass } from './scavenge';
 import skullAsset from '@/assets/severed_skull.png.asset.json';
@@ -195,7 +195,7 @@ import { newTutorial, tutorialEvent, TUTORIAL_DONE, type TutorialEvent, type Tut
 import { TREE_HP, ROCK_HP, TREE_DROP, ROCK_DROP, RESOURCE_NAME, emptyStock, gain, type Resource, type Stock } from './harvest';
 
 export type CaveCommand = { op: 'paint'; id: PaintingId } | { op: 'sharpen' | 'fire' | 'shelter' };
-export type GameInput = { cheatWeather?: Weather | 'auto' | null; cheatSeason?: Season | 'auto' | null; cheatTime?: number | null; cheatDays?: number | null; cheatRaid?: boolean; cheatTeleport?: { x: number; y: number } | null; guardPost?: { id: string; post: GuardPostId } | null; campRole?: { id: string; role: TaskKind } | null; duelChoice?: 'accept' | 'flee' | null; torch?: 'main' | 'off' | null; armor?: ArmorId | null; fly?: boolean; horn?: boolean; drumToggle?: boolean; zoomScale?: number; focus?: boolean; throwSpear?: boolean; caveCommand?: CaveCommand | null; x: number; y: number; sprint: boolean; action: number; attack: number; paused: boolean; weapon: Weapon; sleep: boolean; crouch: boolean; respawn: number; eat: Food | null; club: boolean; craft: ItemId | null; save: number; interaction?: { id: InteractionId; target: string } | null; dialogueChoice?: { target: string; dialogue: string; choice: string } | null; chestTransfer?: { kind: Storable; n: number } | null; chestToggle?: number; build?: BuildCommand | null; tradeOffer?: TradeOffer | null; tradeClose?: boolean; cure?: boolean };
+export type GameInput = { cheat?: Cheat | null; god?: boolean; cheatWeather?: Weather | 'auto' | null; cheatSeason?: Season | 'auto' | null; cheatTime?: number | null; cheatDays?: number | null; cheatRaid?: boolean; cheatTeleport?: { x: number; y: number } | null; guardPost?: { id: string; post: GuardPostId } | null; campRole?: { id: string; role: TaskKind } | null; duelChoice?: 'accept' | 'flee' | null; torch?: 'main' | 'off' | null; armor?: ArmorId | null; fly?: boolean; horn?: boolean; drumToggle?: boolean; zoomScale?: number; focus?: boolean; throwSpear?: boolean; caveCommand?: CaveCommand | null; x: number; y: number; sprint: boolean; action: number; attack: number; paused: boolean; weapon: Weapon; sleep: boolean; crouch: boolean; respawn: number; eat: Food | null; club: boolean; craft: ItemId | null; save: number; interaction?: { id: InteractionId; target: string } | null; dialogueChoice?: { target: string; dialogue: string; choice: string } | null; chestTransfer?: { kind: Storable; n: number } | null; chestToggle?: number; build?: BuildCommand | null; tradeOffer?: TradeOffer | null; tradeClose?: boolean; cure?: boolean };
 export type TalkTarget = InteractionContext & { id: string; name: string; profile?: ProfileView | undefined; dialogues?: CampDialogue[] };
 export type DuelStatus = { phase: 'approach' | 'prompt' | 'gather' | 'fight' | 'done'; name: string; rules: string; cause: DuelCause; line?: string; woman?: string };
 export type CampSupplyStatus = { mood: number; level: 'content' | 'ok' | 'hungry'; label: string; mouths: number; days: number | null };
@@ -305,6 +305,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if(input.save!==this.lastSaveReq){this.lastSaveReq=input.save;this.persist();this.message='Spielstand gespeichert';this.messageUntil=time+1800;}
       else if(time-this.lastAutosave>15000){this.lastAutosave=time;this.persist();}
       if(this.health<=0&&!this.dead){this.dead=true;this.playDeath(p);}
+      this.tickCheat(time);
       if(this.dead){p.setVelocity(0,0);if(input.respawn!==this.lastRespawn){this.lastRespawn=input.respawn;this.dead=false;this.health=100;this.hunger=50;this.warmth=80;this.exitCave();p.setPosition(CAMP.x,CAMP.y-30);p.anims.stop();this.persist();}this.report(time,p);return;}
       let dx=input.x,dy=input.y;
       if(k?.['A']?.isDown||k?.['LEFT']?.isDown)dx=-1;if(k?.['D']?.isDown||k?.['RIGHT']?.isDown)dx=1;
@@ -660,6 +661,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (input.save !== this.lastSaveReq) { this.lastSaveReq = input.save; this.persist(); this.message = 'Spielstand gespeichert'; this.messageUntil = time + 1800; }
       else if (time - this.lastAutosave > 15000) { this.lastAutosave = time; this.persist(); }
       if (this.health <= 0 && !this.dead) { this.dead = true; this.playDeath(p); }
+      this.tickCheat(time);
       if (this.dead) { p.setVelocity(0, 0); if (input.respawn !== this.lastRespawn) { this.lastRespawn = input.respawn; this.dead = false; this.health = 100; this.hunger = 50; this.warmth = 80; this.exitHut(); p.setPosition(CAMP.x, CAMP.y - 30); p.anims.stop(); this.persist(); } this.report(time, p); return; }
       if (this.sleeping) {
         if (!input.paused) { this.clock += SLEEP_CLOCK_PER_SEC * dt; this.tickTrust(0); this.tickTasks(); }
@@ -1177,6 +1179,21 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       this.fear = addFearAmount(decayFear(this.fear, clockOf(this.clock).day), villageKey(name), SQUAD_BROKEN_FEAR);
       this.message = `Der Rachetrupp aus ${name} ist zerschlagen! Beute: ${sp.flint} Feuerstein, ${sp.fiber} Fasern, ${sp.cooked} Braten · +${sp.xp} EP`; this.messageUntil = time + 5500;
     }
+    /** Console cheats that change the player or saved state; names and values are resolved in cheats.ts. God mode is never saved. */
+    tickCheat(time: number) {
+      if (input.god) { this.health = 100; this.bleedUntil = 0; this.hunger = Math.max(this.hunger, 60); this.thirst = Math.max(this.thirst, 60); this.warmth = Math.max(this.warmth, 60); }
+      const c = input.cheat; if (!c) return; input.cheat = null;
+      if (c.kind === 'map') this.explored = c.all ? fullExploration() : initialExploration();
+      else if (c.kind === 'heal') { this.health = 100; this.stamina = 100; this.bleedUntil = 0; }
+      else if (c.kind === 'fed') { this.hunger = 100; this.thirst = 100; this.warmth = 100; }
+      else if (c.kind === 'give') { const bag = this.tradeBag(); this.writeTradeBag({ ...bag, [c.ware]: countOf(bag, c.ware) + c.n }); this.syncFreshness(time); }
+      else if (c.kind === 'item') { if (!this.owned.includes(c.item)) this.owned = [...this.owned, c.item]; if (c.item === 'spear' || c.item === 'bundle') this.hasSpear = true; }
+      else if (c.kind === 'chest') this.chest = fillChest(this.chest);
+      else if (c.kind === 'rep') this.reputation = setTribeReputation(this.reputation, c.tribe, c.axes);
+      else if (c.kind === 'peace') { this.rel = pacify(this.rel); this.reputation = setTribeReputation(this.reputation, null, { blood: 0 }); for (const m of this.folkMood.values()) m.armedUntil = 0; }
+      else return;
+      this.persist();
+    }
     /** Cheat "raid": a squad from the angriest (or nearest) village sets off right now. */
     cheatRaid(time: number) {
       const p = this.player; if (!p || this.warband.active) { this.message = 'Es ist schon ein Kriegstrupp unterwegs'; this.messageUntil = time + 2000; return; }
@@ -1687,7 +1704,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
     /** Sound effect, quieter the further (x, y) is from the player. */
     sfx(id: SoundId, x?: number, y?: number, gain = 1) { const p = this.player; const g = x === undefined || y === undefined || !p ? 1 : distanceGain(Math.hypot(x - p.x, y - p.y)); if (g > 0) onSound?.({ id, gain: g * gain }); }
     punch(dmg: number, finisher = false) { if (!this.physics.world.isPaused) { this.physics.pause(); this.anims.pauseAll(); this.time.delayedCall(hitstopMs(dmg, finisher), () => { this.physics.resume(); this.anims.resumeAll(); }); } this.cameras.main.shake(finisher ? 260 : 110, finisher ? 0.012 : Math.min(0.008, 0.002 + dmg * 0.0003)); if (finisher) { this.cameras.main.zoomTo(this.cameras.main.zoom * 1.08, 120, 'Sine.easeOut', true); this.time.delayedCall(500, () => this.cameras.main.zoomTo(this.cameras.main.zoom / 1.08, 300, 'Sine.easeIn', true)); } }
-    hurtPlayer(dmg: number, time: number, kind: SoundId = 'hit', dx?: number, dy?: number, blood: BloodKind = kind === 'punch' ? 'blunt' : 'weapon') { this.sfx(kind, undefined, undefined, 0.8); if (dx !== undefined && dy !== undefined && this.player) { const d = sprayDir(dx, dy); this.bleed(this.player.x, this.player.y, d.x, d.y, hitDrops(dmg, blood)); } this.health = Math.max(0, this.health - dmg); this.bleedUntil = woundFrom(this.bleedUntil, dmg, Math.random(), time, this.owned.includes('bandage')); this.punch(dmg); }
+    hurtPlayer(dmg: number, time: number, kind: SoundId = 'hit', dx?: number, dy?: number, blood: BloodKind = kind === 'punch' ? 'blunt' : 'weapon') { if (input.god) return; this.sfx(kind, undefined, undefined, 0.8); if (dx !== undefined && dy !== undefined && this.player) { const d = sprayDir(dx, dy); this.bleed(this.player.x, this.player.y, d.x, d.y, hitDrops(dmg, blood)); } this.health = Math.max(0, this.health - dmg); this.bleedUntil = woundFrom(this.bleedUntil, dmg, Math.random(), time, this.owned.includes('bandage')); this.punch(dmg); }
     attackPending = false;
     lastDamage = 0;
     target: Creature | undefined = undefined;
@@ -2523,6 +2540,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       const k=this.keys; let dx=input.x,dy=input.y;
       if(k?.['A']?.isDown||k?.['LEFT']?.isDown)dx=-1;if(k?.['D']?.isDown||k?.['RIGHT']?.isDown)dx=1;
       if(k?.['W']?.isDown||k?.['UP']?.isDown)dy=-1;if(k?.['S']?.isDown||k?.['DOWN']?.isDown)dy=1;
+      this.tickCheat(time);
       if(this.dead){
         p.setVelocity(0,0);
         if(input.respawn!==this.lastRespawn){

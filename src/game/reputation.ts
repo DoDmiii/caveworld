@@ -1,7 +1,7 @@
 // Engine-free public reputation and personal legend rules.
 // Only identified deeds and arrived rumors change public axes. Secret deeds never reach NPC reactions.
 import type { DeedKind } from "./events";
-import { FOLK_HOMES, TRIBES, type TribeId } from "./tribe-registry";
+import { FOLK_HOMES, TRIBES, TRIBE_IDS, type TribeId } from "./tribe-registry";
 
 export type ReputationEntry = {
   terror: number;
@@ -220,4 +220,31 @@ export function reputationGreeting(
     lines = ["Der Feigling wagt sich zurück?", "Wir erinnern uns an deine Flucht."];
   if (!lines.length) return null;
   return lines[Math.abs(Math.floor(seed)) % lines.length] ?? null;
+}
+
+export type ReputationAxis = "terror" | "honor" | "goodwill" | "blood";
+const AXES: readonly ReputationAxis[] = ["terror", "honor", "goodwill", "blood"];
+
+/** Sets public axes outright in every settlement of one people (`null`: all peoples). Only the cheat console uses this. */
+export function setTribeReputation(
+  book: ReputationBook,
+  tribe: TribeId | null,
+  axes: Partial<Record<ReputationAxis, number>>,
+): ReputationBook {
+  let next = book;
+  for (const id of tribe ? [tribe] : TRIBE_IDS) {
+    for (const v of TRIBES[id].villages) {
+      const home = FOLK_HOMES[v];
+      if (!home) continue;
+      const key = home.name.toLowerCase();
+      const old = reputationOf(next, key);
+      const delta: ReputationDelta = {};
+      for (const axis of AXES) {
+        const value = axes[axis];
+        if (value !== undefined) delta[axis] = value - old[axis];
+      }
+      next = changeReputation(next, key, delta);
+    }
+  }
+  return next;
 }

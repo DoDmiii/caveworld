@@ -11,10 +11,10 @@ import { CampManager } from './CampManager';
 import { CAVES, CAVE_IDS, PAINTINGS, PAINTING_IDS } from './caves';
 import { WEATHER } from './weather';
 import { SEASON } from './seasons';
-import { CHEAT_HELP, cheatMessage, parseCheat } from './cheats';
+import { CHEAT_HELP, CHEAT_LIST, cheatMessage, parseCheat } from './cheats';
 import { HORN_ICON, DRUM_ICON, TANNERY_ICON, MORTAR_ICON } from './signal-art';
 import { TouchControls } from './TouchControls';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { TUTORIAL_STEPS, TUTORIAL_DONE, tutorialLabel } from './tutorial';
 import { ChevronDown, Flame, Footprints, Heart, Map, Maximize, Pause, Play, X, Zap, Hand, VolumeX, Backpack, Moon, Sword, Save, Drumstick, Snowflake, Droplet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -320,12 +320,13 @@ export default function GameView(){
 }
 
 function CheatConsole({input}:{input:GameInput}){
- const [open,setOpen]=useState(false);const [text,setText]=useState('');const [msg,setMsg]=useState('');
+ const [open,setOpen]=useState(false);const [text,setText]=useState('');const [msg,setMsg]=useState('');const [help,setHelp]=useState(false);
  useEffect(()=>{const f=(e:KeyboardEvent)=>{if((e.target as HTMLElement|null)?.dataset?.['cheat']){e.stopImmediatePropagation();if(e.key==='Escape')setOpen(false);}};window.addEventListener('keydown',f,true);window.addEventListener('keyup',f,true);return()=>{window.removeEventListener('keydown',f,true);window.removeEventListener('keyup',f,true);};},[]);
  useEffect(()=>{const k=(e:KeyboardEvent)=>{if(e.key==='#'&&!e.repeat&&e.target===document.body){e.preventDefault();setOpen(o=>!o);}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);},[]);
- const run=()=>{const c=parseCheat(text);if(!c)setMsg(`Unbekannt: ${CHEAT_HELP}`);else{if(c.kind==='fly')input.fly=c.on;else if(c.kind==='raid')input.cheatRaid=true;else if(c.kind==='tp')input.cheatTeleport={x:c.x,y:c.y};else if(c.kind==='weather')input.cheatWeather=c.weather??'auto';else if(c.kind==='season')input.cheatSeason=c.season??'auto';else if(c.kind==='time')input.cheatTime=c.minutes;else input.cheatDays=c.days;setMsg(cheatMessage(c));}setText('');};
+ const run=()=>{const c=parseCheat(text);if(!c)setMsg(`Unbekannt · ${CHEAT_HELP}`);else if(c.kind==='help'){setHelp(h=>!h);setMsg('');}else{if(c.kind==='fly')input.fly=c.on;else if(c.kind==='raid')input.cheatRaid=true;else if(c.kind==='tp')input.cheatTeleport={x:c.x,y:c.y};else if(c.kind==='weather')input.cheatWeather=c.weather??'auto';else if(c.kind==='season')input.cheatSeason=c.season??'auto';else if(c.kind==='time')input.cheatTime=c.minutes;else if(c.kind==='day')input.cheatDays=c.days;else if(c.kind==='god')input.god=c.on;else input.cheat=c;setMsg(cheatMessage(c));}setText('');};
  return <div style={{position:'absolute',right:4,bottom:44,zIndex:50,display:'flex',gap:4,alignItems:'center',opacity:open?1:0.35}}>
-  {open&&<form onSubmit={e=>{e.preventDefault();run();}} style={{display:'flex',gap:4,alignItems:'center'}}><span className="text-xs text-muted-foreground">{msg}</span><input autoFocus value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>e.stopPropagation()} placeholder="wetter regen · zeit 22 · jahreszeit winter" title={CHEAT_HELP} className="h-7 w-56 max-w-[60vw] rounded border border-border bg-background px-2 text-xs text-foreground"/></form>}
+  {open&&help&&<dl aria-label="Cheat-Befehle" className="absolute right-0 bottom-9 grid max-h-[55dvh] w-[min(92vw,30rem)] grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 overflow-y-auto rounded border border-border bg-background/95 p-3 text-xs text-foreground shadow-lg">{CHEAT_LIST.map(([cmd,what])=><Fragment key={cmd}><dt className="font-mono text-primary">{cmd}</dt><dd className="text-muted-foreground">{what}</dd></Fragment>)}</dl>}
+  {open&&<form onSubmit={e=>{e.preventDefault();run();}} style={{display:'flex',gap:4,alignItems:'center'}}><span className="text-xs text-muted-foreground">{msg}</span><input autoFocus value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>e.stopPropagation()} placeholder="hilfe · tp velgrad · gib holz 20" title={CHEAT_HELP} className="h-7 w-56 max-w-[60vw] rounded border border-border bg-background px-2 text-xs text-foreground"/></form>}
   <button type="button" aria-label="Cheat-Konsole" title="Cheat-Konsole" onClick={()=>setOpen(o=>!o)} className="h-6 w-6 rounded text-xs text-muted-foreground">⌘</button>
  </div>;
 }
