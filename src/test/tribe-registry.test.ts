@@ -32,7 +32,7 @@ describe('Phase 0 culture registry compatibility', () => {
       const home = FOLK_HOMES[t.village];
       expect(t.x).toBe(home.x + t.dx);
       expect(t.y).toBe(home.y + t.dy);
-      expect(villageTribe(t.village)).toBe(t.village >= 14 ? 'afrikaans' : t.village < 3 ? 'nordics' : t.village === 3 ? 'dragon' : t.village === 4 || t.village >= 10 ? 'oshkora' : t.village >= 8 ? 'dragon' : 'aruun');
+      expect(villageTribe(t.village)).toBe(t.village >= 18 ? 'velka' : t.village >= 14 ? 'afrikaans' : t.village < 3 ? 'nordics' : t.village === 3 ? 'dragon' : t.village === 4 || t.village >= 10 ? 'oshkora' : t.village >= 8 ? 'dragon' : 'aruun');
     }
   });
   it('assigns existing villages once without equating culture and biome', () => {

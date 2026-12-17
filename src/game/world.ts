@@ -30,6 +30,7 @@ import { OSHKORA_TEXTURES, OSHKORA_HOUSES, OSHKORA_FENCES, oshkoraAt, oshkoraGro
 import { ARUUN_VILLAGE_TEXTURES, ARUUN_HOUSES, ARUUN_PROPS, ARUUN_FIRES, aruunVillageAt, aruunVillageGround } from './aruun-villages';
 import { ARUUN_RESIDENT_HUTS } from './aruun-people';
 import { JUNGLE_RESIDENT_HUTS } from './jungle-people';
+import { VELKA_RESIDENT_HUTS } from './velka-people';
 import { DRAGON_OUTPOST_HOUSES, DRAGON_OUTPOST_PROPS, DRAGON_OUTPOST_FIRES, dragonOutpostAt } from './dragon-outposts';
 import { OSHKORA_OUTPOST_HOUSES, OSHKORA_OUTPOST_PROPS, OSHKORA_OUTPOST_FIRES } from './oshkora-outposts';
 import { VELKA_TEXTURES, VELKA_HOUSES, VELKA_WALLS, VELKA_WALL_BLOCKS, VELKA_GATES, VELKA_PROPS, VELKA_FIRES, velkaGround } from './velka-villages';
@@ -365,7 +366,7 @@ export function createWorld(parent: HTMLElement, input: GameInput, onStatus: (s:
       if (time > this.residentsAt) {
         this.residentsAt = time + 1000;
         this.residentHomes = assignResidents(FLAMMABLE_HOUSES, people.map(r => {
-          const hut = r.home !== 'camp' ? ARUUN_RESIDENT_HUTS[r.id] ?? JUNGLE_RESIDENT_HUTS[r.id] : undefined;
+          const hut = r.home !== 'camp' ? ARUUN_RESIDENT_HUTS[r.id] ?? JUNGLE_RESIDENT_HUTS[r.id] ?? VELKA_RESIDENT_HUTS[r.id] : undefined;
           return { id: r.id, home: r.home, ...(hut ? { hut } : {}) };
         }), Object.fromEntries(Object.keys(COUPLES).filter(w => !this.couples.broken.includes(w)).map(w => [w, COUPLES[w]])));
       }

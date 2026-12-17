@@ -3,7 +3,7 @@
 - [x] Fünf feste Orte mit Originalgebäuden, passenden Brandruinen, Palisaden, Toren und Dorf-Requisiten.
 - [x] Betretbare Hütten, animierte Feuer mit Wärme/Licht, Karte und stabile Dorfnummern.
 - [x] Alle fünf Orte, Feueranimationen, Hütteneintritt/Neuladen, echtes Fackelanzünden, Vollbrand, Originalruine, Wiederaufbau, offenes Tor und Karte geprüft; 667 Tests grün.
-- [ ] Velka-Bewohner warten auf ihre Grafiken; keine fremden Figuren als Ersatz.
+- [x] Velka-Bewohner: zehn Original-Atlanten, 26 Bewohner in fünf Orten (Velgrad 10, Ledenez 6, Zorjana 6, Storosch 2, Medwedlager 2), elf Paare, eigene Hütten, Axt- und Speerkämpfer; Älteste mit Stab bleiben unbewaffnet. Velka- und Afrikaans-Kinder mit eigenen Knie-, Fessel- und Schlafbildern. Alle Orte besucht, Nachtruhe und Neuladen geprüft; Kämpfe gegen Velka nicht live geprüft.
 
 ## Bisherige Wirtschaft
 - [x] Schritt A – Regionale Waren für Oshkora, Drachenmenschen, Aruun, Afrikaans und Nordics; Velka-Waren sind für die späteren Bewohner vorbereitet.
@@ -117,7 +117,7 @@
 
 - [x] Afrikaans: sechs Original-Atlanten, 15 Bewohner in vier Dörfern, eigene Steckbriefe/Paare/Hütten und vorhandene Tagesabläufe anbinden.
 - [x] Afrikaans-Notizbuch Stufen 0–3 und Aruun/Yamar-Vorgeschichte ergänzen, Freischaltung und Speicherung prüfen.
-- [x] Afrikaans: 604 Gesamtprüfungen plus neue Wiederherstellungsprüfung bestanden; vier Dörfer besucht, Bikos Steckbrief und vier echte Grüße, volle Notizbuchseite nach Neuladen sowie Handy-Hoch-/Querformat geprüft; Biko und Amina nachts in eigenen Betten der Ratshütte gesehen. Afrikaans-Kinder bleiben bis zu passenden Grafiken unsichtbar; Kämpfe und Brände nicht live geprüft.
+- [x] Afrikaans: 604 Gesamtprüfungen plus neue Wiederherstellungsprüfung bestanden; vier Dörfer besucht, Bikos Steckbrief und vier echte Grüße, volle Notizbuchseite nach Neuladen sowie Handy-Hoch-/Querformat geprüft; Biko und Amina nachts in eigenen Betten der Ratshütte gesehen. Afrikaans-Kinder inzwischen mit eigenen Grafiken sichtbar; Kämpfe und Brände nicht live geprüft.
 
 ## Schritt B – Lagerleben
 - [x] Paare im Lager teilen sich fest eine Schlafhütte (im Spiel geprüft).

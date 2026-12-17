@@ -21,17 +21,18 @@ export const NAMES: Record<string, string[]> = {
   nordic: ['Keno', 'Alva', 'Brann', 'Sigra', 'Torin', 'Yrsa', 'Haki', 'Runa'],
   dragon: ['Hu', 'Lin', 'Khao', 'Toma', 'Yuk', 'Hiko', 'Dorin', 'Neya'],
   aruun: ['Tuu', 'Neli', 'Oru', 'Sela', 'Lunn', 'Mika'],
+  velka: ['Mirko', 'Zora', 'Borek', 'Vlasta', 'Radim', 'Lada', 'Jarek', 'Milka'],
   afrikaans: ['Kito', 'Lela', 'Mosi', 'Zuri', 'Sefu', 'Adia'],
   oshkora: ['Haddar', 'Nuzza', 'Qeb', 'Hela', 'Tarak', 'Tilan', 'Usur', 'Meruk'],
 };
-export const tribeOf = (id: string) => (id === PLAYER ? 'wenja' : id.startsWith('jungle') ? 'afrikaans' : id.startsWith('aruun') ? 'aruun' : id.startsWith('desert') ? 'oshkora' : id.startsWith('dragon') ? 'dragon' : 'nordic');
+export const tribeOf = (id: string) => (id === PLAYER ? 'wenja' : id.startsWith('jungle') ? 'afrikaans' : id.startsWith('velka') ? 'velka' : id.startsWith('aruun') ? 'aruun' : id.startsWith('desert') ? 'oshkora' : id.startsWith('dragon') ? 'dragon' : 'nordic');
 
-/** Nordics are strictly blond; Wenja fathers give dark curls, dragon folk black hair. */
+/** Nordics are strictly blond; Wenja fathers give dark curls, dragon folk and Velka black hair. */
 export function hairFor(mother: string, father: string): Hair {
   const f = tribeOf(father), m = tribeOf(mother);
   if (f === 'wenja' || m === 'wenja') return 'dunkel';
   if (f === 'afrikaans' || m === 'afrikaans' || f === 'aruun' || m === 'aruun' || f === 'oshkora' || m === 'oshkora') return 'dunkel';
-  if (f === 'dragon' || m === 'dragon') return 'schwarz';
+  if (f === 'dragon' || m === 'dragon' || f === 'velka' || m === 'velka') return 'schwarz';
   return 'blond';
 }
 export type ForeignTrait = 'hair' | 'skin' | 'eyes';
@@ -43,7 +44,7 @@ function phenotypeFor(mother: string, father: string): Phenotype {
   return {
     hair: hairFor(mother, father),
     skin: tribes.has('wenja') ? 'hell' : tribes.has('aruun') || tribes.has('oshkora') || tribes.has('afrikaans') ? 'dunkel' : tribes.has('dragon') ? 'gebräunt' : 'hell',
-    eyes: tribes.has('wenja') ? 'grau' : tribes.has('aruun') ? 'blau' : 'dunkel',
+    eyes: tribes.has('wenja') ? 'grau' : tribes.has('aruun') || tribes.has('velka') ? 'blau' : 'dunkel',
   };
 }
 
@@ -73,7 +74,7 @@ export function advanceDay(s: ReproState, day: number, couples: Record<string, s
     if (day - preg.day < GESTATION_DAYS) continue;
     delete pregnant[mother];
     const motherTribe = tribeOf(mother);
-    const tribe = motherTribe === 'dragon' || motherTribe === 'aruun' || motherTribe === 'oshkora' || motherTribe === 'afrikaans' ? motherTribe : 'nordic';
+    const tribe = motherTribe === 'dragon' || motherTribe === 'aruun' || motherTribe === 'oshkora' || motherTribe === 'afrikaans' || motherTribe === 'velka' ? motherTribe : 'nordic';
     const list = NAMES[tribe];
     if (!list?.length) continue;
     // Count same-day births too, so twins of a tribe never share a name or sex slot.

@@ -24,7 +24,7 @@
 - Keep Oshkora side settlements (Salzlagune, Hirten-Oase, Ockergrube, Akazienrast) in engine-free oshkora-outposts.ts with geography in biomes.ts; new ones only append FOLK_HOMES indices so old saves keep every village.
 - Keep Afrikaans jungle villages (Kuba-Lichtung, Mosi-Ufer, Simbani, Zambe-Kral) engine-free in jungle-villages.ts with geography in biomes.ts; huts burn as owner 'jungle' by stable ID with appended FOLK_HOMES indices 14–17; old indices never move.
 
-- Keep Afrikaans adult identities, households and couples engine-free in jungle-people.ts and six shared uploaded atlases in jungle-folk.ts; repeated looks keep independent saves, and unsupported child artwork is withheld instead of borrowing another culture.
+- Keep Afrikaans adult identities, households and couples engine-free in jungle-people.ts and six shared uploaded atlases in jungle-folk.ts; repeated looks keep independent saves, and their children use the uploaded Afrikaans child sheets, never another culture's.
 - Jungle atlases preserve the existing 32px folk slots with sleep at 200; missing western death directions mirror the same uploaded character's eastern frames, so no ethnicity changes or visible pixels are rescaled.
 
 - Keep corpse-hit freshness, capped pool growth and sight-only witness decisions engine-free in corpse-hits.ts; world.ts applies visuals without loot/XP and fighter saves retain hit counts.
@@ -37,3 +37,5 @@
 - Keep the season calendar (days per season, temperature shifts, snow cover, berry and forage yields, seasonal prices) engine-free in seasons.ts and derive it from the clock, so nothing is saved; weather.ts picks its table by season. Cheat parsing lives in cheats.ts; forced weather/season are module overrides that never reach the save, and time cheats only move the clock forward.
 
 - Keep Velka settlement layouts, stable appended village slots and thin diagonal palisade footprints engine-free in velka-villages.ts; world.ts only places art, reuses the existing fire/room systems and never substitutes another people’s inhabitants.
+- Keep Velka adult identities, households and couples engine-free in velka-people.ts (no artwork imports) and ten shared uploaded atlases in velka-folk.ts; a look uploaded without an attack row stays unarmed and unpartnered, so no duel or guard duty can need frames that do not exist.
+- Child sheets with uploaded kneel/bound/sleep rows are listed in children.ts (CHILD_POSE_ROWS); child-folk.ts shows those frames unaltered and keeps the tilt/tint stand-in only for older looks.

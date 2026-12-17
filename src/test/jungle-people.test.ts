@@ -64,13 +64,14 @@ describe('Afrikaans inhabitants', () => {
     expect(knowledgeOf(state, 'afrikaans')).toBe(3);
     expect(knowledgeOf(state, 'aruun')).toBe(0);
   });
-  it('keeps dark local offspring and does not borrow unrelated child sprites', () => {
+  it('keeps dark local offspring and shows them with their own uploaded child looks', () => {
     expect(hairFor('jungle-w0', 'jungle-m1')).toBe('dunkel');
     expect(foreignTraits({ mother: 'jungle-w0', father: 'jungle-m1', social: 'jungle-m1' })).toEqual([]);
     expect(foreignTraits({ mother: 'jungle-w0', father: 'player', social: 'jungle-m1' })).toEqual(['skin', 'eyes']);
     const pregnancy = conceive(EMPTY_REPRO, 'jungle-w0', 'jungle-m1', 'jungle-m1', 0, 0);
     const born = advanceDay(pregnancy, 3, {}, () => 1).births[0]?.child;
     expect(born?.name).toBe('Kito');
-    expect(born && childLook(born)).toBeUndefined();
+    expect(born && childLook(born)).toBe('afrikaans-boy');
+    expect(childLook({ mother: 'jungle-w1', father: 'player', hair: 'dunkel', name: 'Lela', girl: true })).toBe('afrikaans-girl');
   });
 });

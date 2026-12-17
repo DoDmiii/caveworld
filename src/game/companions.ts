@@ -40,7 +40,8 @@ export function pickAllyTarget(foes: Foe[], player: Pt, focusId?: string): Foe |
   return live.filter(f => f.hostile).sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0];
 }
 export function companionWeapon(id: string): 'spear' | 'axe' {
-  if (id.startsWith('jungle-m')) return 'spear';
+  if (id.startsWith('jungle-m') || /^velka-m[345]/.test(id)) return 'spear';
+  if (/^velka-m[01]/.test(id)) return 'axe';
   let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0;
   return Math.abs(h) % 2 ? 'spear' : 'axe';
 }

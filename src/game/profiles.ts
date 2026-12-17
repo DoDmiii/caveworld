@@ -1,6 +1,7 @@
 /** Stable biographies, separate from mutable saves and from Phaser. Bonuses are descriptive until step 2. */
 import { ARUUN_PEOPLE, aruunOrigin } from './aruun-people';
 import { JUNGLE_PEOPLE, jungleOrigin } from './jungle-people';
+import { VELKA_PEOPLE, velkaOrigin } from './velka-people';
 import { DRAGON_OUTPOST_PEOPLE, outpostName } from './dragon-outposts';
 import { OSHKORA_OUTPOST_PEOPLE, oshkoraOutpostName } from './oshkora-outposts';
 export const SKILLS = ['hunt', 'tough', 'gather', 'watch', 'fire'] as const;
@@ -128,6 +129,15 @@ export function getProfile(actorId: string): Profile | undefined {
       strength: { label: 'Waldwissen', effect: jungle.strength }, quirk: { label: 'Eigenart', effect: jungle.weakness },
       relations: partner ? [{ with: partner.id, note: `${jungle.female ? 'Gefährtin' : 'Gefährte'} von ${partner.name}.` }] : [] };
   }
+  const velka = VELKA_PEOPLE.find(p => p.id === actorId);
+  if (velka) {
+    const [hunt, tough, gather, watch, fire] = velka.skills;
+    const partner = VELKA_PEOPLE.find(p => p.id === velka.partner);
+    return { id: actorId, name: velka.name, epithet: velka.epithet, role: velka.role, origin: velkaOrigin(velka),
+      skills: skills(hunt, tough, gather, watch, fire), background: velka.background,
+      strength: { label: 'Tundrawissen', effect: velka.strength }, quirk: { label: 'Eigenart', effect: velka.weakness },
+      relations: partner ? [{ with: partner.id, note: `${velka.female ? 'Gefährtin' : 'Gefährte'} von ${partner.name}.` }] : [] };
+  }
   const aruun = ARUUN_PEOPLE.find(p => p.id === actorId);
   if (aruun) {
     const [hunt, tough, gather, watch, fire] = aruun.skills;
@@ -165,4 +175,4 @@ export function profileState(profile: Profile, saved?: ProfileState): ProfileSta
   return saved ? { trust: saved.trust, skills: { ...saved.skills } } : { trust: profile.origin === 'Deine Sippe' ? 100 : 0, skills: { ...profile.skills } };
 }
 export function trustLabel(value: number): string { return value <= 20 ? 'Feindlich' : value <= 50 ? 'Misstrauisch' : value <= 75 ? 'Geduldet' : 'Treu'; }
-export function relationName(id: string): string { return PROFILES.find(p => p.id === id)?.name ?? JUNGLE_PEOPLE.find(p => p.id === id)?.name ?? ARUUN_PEOPLE.find(p => p.id === id)?.name ?? DRAGON_BIOS[id]?.name ?? DESERT_BIOS[id]?.name ?? DRAGON_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? OSHKORA_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? (id === 'tindra' ? 'Tindra' : id === 'couple' ? 'Partnerschaft' : id); }
+export function relationName(id: string): string { return PROFILES.find(p => p.id === id)?.name ?? JUNGLE_PEOPLE.find(p => p.id === id)?.name ?? VELKA_PEOPLE.find(p => p.id === id)?.name ?? ARUUN_PEOPLE.find(p => p.id === id)?.name ?? DRAGON_BIOS[id]?.name ?? DESERT_BIOS[id]?.name ?? DRAGON_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? OSHKORA_OUTPOST_PEOPLE.find(p => p.id === id)?.name ?? (id === 'tindra' ? 'Tindra' : id === 'couple' ? 'Partnerschaft' : id); }
