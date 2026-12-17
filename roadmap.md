@@ -1,4 +1,8 @@
 # Roadmap
+## Stammeswappen – abgeschlossen
+- [x] Sieben gelieferte Wappen freigestellt; Notizbuch mit Steinsiegel, Volks-Aura, Hintergrund-Relief, Mini-Siegeln in den Reitern und verwitterter Silhouette für unbekannte Völker.
+- [x] Gebiets-Banner beim Betreten eines Stammeslandes oder Dorfs (kurzes Verweilen nötig, 90 s Wiederholsperre); Lager, Velgrad, Drachenterrasse, Oshkora und Dschungel am Desktop sowie im Handy-Hoch- und Querformat geprüft; 691 Tests grün.
+- [ ] Später: Wappen über dem Tauschfenster und in der Rufkarte, Gebiets-Gravuren auf der Weltkarte.
 ## Ruf & Legende – abgeschlossen
 - [x] Vier Rufachsen je Dorf, Volks-Titel, private Schattenjäger-Legende und einmaliger Handelsruf pro Dorf/Spieltag engine-frei geregelt.
 - [x] Sichtzeugen, Gerüchte, Duelle, Schandpfähle, Diebstahl, Geschenke, Freilassungen und Tauschhandel angebunden; Wachsamkeit, Sichtangriffe, Moral, Begrüßungen und Tauschwerte reagieren.

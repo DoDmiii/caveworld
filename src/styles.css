@@ -543,7 +543,7 @@ h1 {font-size:28px;font-family:'Barlow Condensed',sans-serif;font-weight:600;mar
 .lore-tabs {display:flex;gap:4px;margin-bottom:12px;}
 .lore-tab {flex:1;min-width:0;white-space:nowrap;padding:8px 4px;font-size:11px;border:1px solid var(--border);border-radius:4px;background:transparent;color:var(--muted-foreground);display:flex;align-items:center;justify-content:center;gap:4px;}
 .lore-tab.is-active {color:var(--foreground);background:var(--glass-soft);border-color:var(--foreground);}
-.lore-page {border:1px solid var(--border);border-radius:5px;padding:16px;background:var(--glass-soft);max-height:52vh;overflow-y:auto;touch-action:pan-y;}
+.lore-page {position:relative;border:1px solid var(--border);border-radius:5px;padding:16px;background:var(--glass-soft);max-height:52vh;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;}
 .lore-page h3 {font-family:'Barlow Condensed',sans-serif;font-size:24px;margin:0;}
 .lore-page h4 {font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 4px;color:var(--foreground);}
 .lore-page p {font-size:13px;line-height:1.55;color:var(--foreground);margin:0;}
@@ -702,3 +702,41 @@ h1 {font-size:28px;font-family:'Barlow Condensed',sans-serif;font-weight:600;mar
  .trade-balance-area{margin-top:8px;padding:8px;}
  .trade-footer{margin-top:8px;}
 }
+
+/* Stammeswappen: gemeißelte Steinsiegel mit der Aura ihres Volkes */
+[data-tribe="wenja"] {--aura:oklch(.8 .035 95);}
+[data-tribe="nordics"] {--aura:oklch(.8 .1 232);}
+[data-tribe="velka"] {--aura:oklch(.72 .17 52);}
+[data-tribe="aruun"] {--aura:oklch(.6 .2 25);}
+[data-tribe="dragon"] {--aura:oklch(.76 .12 165);}
+[data-tribe="oshkora"] {--aura:oklch(.79 .13 80);}
+[data-tribe="afrikaans"] {--aura:oklch(.69 .15 145);}
+.tribe-sigil {position:relative;display:grid;place-items:center;flex:none;width:var(--sigil-size,96px);aspect-ratio:1;}
+.tribe-sigil::before {content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--aura) 62%,transparent),color-mix(in oklab,var(--aura) 18%,transparent) 60%,transparent);animation:sigil-breathe 4.5s ease-in-out infinite;}
+.tribe-sigil img {position:relative;width:100%;height:100%;filter:brightness(1.15) drop-shadow(0 1px 0 color-mix(in oklab,var(--foreground) 40%,transparent)) drop-shadow(0 0 9px color-mix(in oklab,var(--aura) 75%,transparent));}
+.tribe-sigil[data-stage="0"]::before {opacity:.12;animation:none;}
+.tribe-sigil[data-stage="0"] img {filter:brightness(.35) blur(2px);opacity:.75;}
+.tribe-sigil[data-stage="1"]::before {opacity:.4;animation:none;}
+.tribe-sigil[data-stage="1"] img {filter:brightness(.9) blur(.6px);}
+.tribe-sigil[data-stage="2"]::before {opacity:.7;animation:none;}
+.tribe-sigil[data-stage="2"] img {filter:brightness(1.05) drop-shadow(0 0 5px color-mix(in oklab,var(--aura) 55%,transparent));}
+@keyframes sigil-breathe {0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+.lore-crest {display:flex;align-items:center;gap:18px;margin:2px 0 6px;padding:6px 4px 16px;border-bottom:1px solid color-mix(in oklab,var(--aura) 45%,var(--border));}
+.lore-crest .tribe-sigil {--sigil-size:92px;}
+.lore-crest>div {min-width:0;}
+.lore-page>:not(.lore-watermark) {position:relative;}
+.lore-watermark {position:absolute;right:-70px;top:150px;width:320px;height:320px;opacity:.1;pointer-events:none;filter:brightness(2.4);}
+.lore-tab-sigil {width:14px;height:14px;flex:none;filter:brightness(2.6);}
+.lore-tab.is-active .lore-tab-sigil {filter:brightness(3.4);}
+.territory-banner {position:absolute;left:0;right:0;top:clamp(168px,25%,250px);margin:0 auto;width:min(92%,520px);z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 14px;text-align:center;color:var(--foreground);animation:territory-pass 4.6s ease both;}
+.territory-banner::before {content:"";position:absolute;inset:38% 0 0;background:linear-gradient(90deg,transparent,var(--glass) 22%,var(--glass) 78%,transparent);}
+.territory-banner>* {position:relative;}
+.territory-banner .tribe-sigil {--sigil-size:88px;}
+.territory-title {font-family:'Barlow Condensed',sans-serif;font-size:30px;line-height:1.05;font-weight:600;letter-spacing:.2em;text-transform:uppercase;text-indent:.2em;text-shadow:0 2px 6px var(--background),0 0 18px color-mix(in oklab,var(--aura) 60%,transparent);}
+.territory-rule {display:flex;align-items:center;gap:10px;width:100%;font-size:12px;letter-spacing:.08em;color:color-mix(in oklab,var(--aura) 55%,var(--foreground));text-shadow:0 1px 3px var(--background);}
+.territory-rule i {flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--aura));}
+.territory-rule i:last-child {transform:scaleX(-1);}
+@keyframes territory-pass {0%{opacity:0;transform:translateY(-10px) scale(.95)}11%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+@media (orientation:landscape) and (max-height:600px) {.territory-banner {top:112px;}.territory-banner .tribe-sigil {--sigil-size:60px;}.territory-title {font-size:22px;}}
+@media (prefers-reduced-motion:reduce) {.territory-banner,.tribe-sigil::before {animation:none;}}
+@media (orientation:portrait) and (max-width:600px) {.territory-banner {top:248px;}.territory-banner .tribe-sigil {--sigil-size:76px;}.territory-title {font-size:25px;}}

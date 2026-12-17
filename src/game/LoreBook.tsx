@@ -3,6 +3,8 @@ import { BookOpen, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TRIBE_IDS, entryView, unlockHint, type LoreState, type TribeId } from "./lore";
 import { ReputationCard } from "./ReputationCard";
+import { TribeSigil } from "./TribeSigil";
+import { TRIBE_SIGIL } from "./tribe-sigils";
 import type { ReputationBook } from "./reputation";
 
 const TAB: Record<TribeId, string> = {
@@ -34,24 +36,36 @@ export function LoreBook({ lore, reputation, onClose }: { lore: LoreState; reput
               className={`lore-tab shrink-0 min-w-[58px] ${id === tribe ? "is-active" : ""}`}
               onClick={() => setTribe(id)}
             >
-              {known === 0 ? <Lock size={11} /> : null}{" "}
+              {known === 0 ? <Lock size={11} /> : <img className="lore-tab-sigil" src={TRIBE_SIGIL[id]} alt="" />}{" "}
               {known === 0 ? "???" : TAB[id]}
             </Button>
           );
         })}
       </div>
-      <article className="lore-page">
+      <article className="lore-page" data-tribe={tribe}>
+        {view.knowledge > 0 && <img className="lore-watermark" src={TRIBE_SIGIL[tribe]} alt="" aria-hidden="true" />}
         {view.knowledge === 0 ? (
           <>
-            <h3>Unbekanntes Volk</h3>
+            <header className="lore-crest">
+              <TribeSigil tribe={tribe} stage={0} />
+              <div>
+                <h3>Unbekanntes Volk</h3>
+                <p className="lore-sub">Ihr Zeichen ist noch verwittert und kaum zu erkennen.</p>
+              </div>
+            </header>
             <p className="lore-rumor">{t.rumor}</p>
           </>
         ) : (
           <>
-            <h3>{t.name}</h3>
-            <p className="lore-sub">
-              {t.subtitle} · {STAGE[view.knowledge]}
-            </p>
+            <header className="lore-crest">
+              <TribeSigil tribe={tribe} stage={view.knowledge} />
+              <div>
+                <h3>{t.name}</h3>
+                <p className="lore-sub">
+                  {t.subtitle} · {STAGE[view.knowledge]}
+                </p>
+              </div>
+            </header>
             {view.sections.map((s) => (
               <section key={s.title}>
                 <h4>{s.title}</h4>
