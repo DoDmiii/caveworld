@@ -14,7 +14,7 @@ export const BIOME_TRIBE: Record<Biome, TribeId> = {
 
 /** Where each people's crest is carved into the world map: open ground inside their own land, clear of village names. */
 export const TRIBE_SEAT: Record<TribeId, { x: number; y: number }> = {
-  wenja: { x: CAMP_POS.x - 520, y: CAMP_POS.y + 1180 },
+  wenja: { x: CAMP_POS.x - 180, y: CAMP_POS.y + 820 },
   nordics: { x: 300, y: -1150 },
   dragon: { x: 2450, y: -1150 },
   aruun: { x: 2500, y: 780 },

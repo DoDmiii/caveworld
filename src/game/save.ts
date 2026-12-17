@@ -1,3 +1,4 @@
+import { EXPLORE_COUNT } from './exploration';
 // Lokaler Spielstand (localStorage). Engine-frei, damit React-HUD und Phaser-Welt ihn teilen
 // und vitest ihn ohne Phaser testen kann.
 import { z } from 'zod';
@@ -20,6 +21,7 @@ const TradeBookSchema = z.record(z.string().max(40), z.object({ day: z.number().
 const GameSchema = z.object({
   x: coord,
   y: coord,
+  explored: z.array(z.number().int().min(0).max(EXPLORE_COUNT - 1)).max(EXPLORE_COUNT).optional(),
   health: z.number().min(1).max(100),
   stamina: z.number().min(0).max(100),
   // Neu seit Tag/Nacht + Überleben; Defaults, damit ältere Spielstände weiter laden.

@@ -1,4 +1,9 @@
 # Roadmap
+## Interaktive Erkundungskarte – abgeschlossen
+- [x] Stufenloser Zoom (1–5×) und Verschieben mit Maus und Touch, Zentrieren, Übersicht und Filter; Gelände ab 2×, Ressourcen ab 3×.
+- [x] Dauerhafte Entdeckung aus der Outdoor-Spielerposition; Lager und kleiner Talbereich bekannt, fremde Namen und Wappen bis zur Entdeckung verborgen, auch die Minikarte verhüllt.
+- [x] Reale Baum-, Gesteins- und Beerenpositionen als Vorkommen; Höhlenmineralien, Seen, Oasen und Drachenklippen aus den bestehenden Weltregeln, keine erfundenen Abbauplätze.
+- [x] Weiterlaufen, verborgene Nachbardörfer, Neuladen, Filter, Mausrad/Drag, echtes Touch-Pinch und Fingerziehen im Hoch-/Querformat geprüft; 701 Spieltests grün, vollständig erkundeter und alter Spielstand geprüft.
 ## Stammeswappen – abgeschlossen
 - [x] Weltkarte: ein Wappen je Stammesland, verwittert bis zur ersten Begegnung, Tafel mit Volk und Wissensstand beim Antippen.
 - [x] Sieben gelieferte Wappen freigestellt; Notizbuch mit Steinsiegel, Volks-Aura, Hintergrund-Relief, Mini-Siegeln in den Reitern und verwitterter Silhouette für unbekannte Völker.

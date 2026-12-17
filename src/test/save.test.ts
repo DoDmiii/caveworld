@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SAVE_KEY, loadSave, saveGame, clearSave, blockSaving, type GameSave } from '@/game/save';
+import { EXPLORE_COUNT, initialExploration, revealAround, cellAt } from '@/game/exploration';
 
 const game: GameSave = {
   x: 1000, y: 610, health: 80, stamina: 60, hunger: 55, warmth: 70, clock: 1500, berries: 2, meat: 1, cooked: 0,
@@ -14,6 +15,21 @@ const game: GameSave = {
 beforeEach(() => localStorage.clear());
 
 describe('save', () => {
+  it('round-trips a fully explored world through a world write and a HUD write', () => {
+    const explored = Array.from({ length: EXPLORE_COUNT }, (_, i) => i);
+    expect(saveGame({ game: { ...game, explored } })).toBe(true);
+    expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 0 } })).toBe(true);
+    expect(loadSave()?.game?.explored).toEqual(explored);
+  });
+  it('old saves start with home knowledge and keep newly discovered regions after HUD writes', () => {
+    expect(saveGame({ game })).toBe(true);
+    const old = loadSave()!.game!;
+    expect(old.explored).toBeUndefined();
+    const explored = revealAround(old.explored ?? initialExploration(), -1750, -950);
+    expect(saveGame({ game: { ...old, explored: [...explored] } })).toBe(true);
+    expect(saveGame({ ui: { hotbar: [null, null, null], hand: 'none', active: 0 } })).toBe(true);
+    expect(loadSave()?.game?.explored).toContain(cellAt(-1750, -950));
+  });
   it('retains Velka fires at the highest appended home through world and HUD writes', () => {
     const fires = { 'velka:4:0': { litAt: 300, owner: 'velka' as const, village: 22 }, 'Frostheim:0': { litAt: 100, owner: 'nordic' as const, village: 0 } };
     expect(saveGame({ game: { ...game, fires, hut: 'velka:1:0' } })).toBe(true);

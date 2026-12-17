@@ -3,7 +3,8 @@ import { clampZoomScale, pinchZoom, ZOOM_KEY, ZOOM_STEP } from './mobile-control
 import { ZoomIn, ZoomOut, RotateCcw, BookOpen, Shield } from 'lucide-react';
 import { LoreBook } from './LoreBook';
 import { TerritoryBanner } from './TerritoryBanner';
-import { MapSigils } from './MapSigils';
+import { WorldMap } from './WorldMap';
+import { cellAt, initialExploration, type Exploration } from './exploration';
 import { BANNER_SHOW_MS, newBannerState, stepBanner, territoryAt, type Territory } from './territory';
 import { MainMenu } from './MainMenu';
 import { CampManager } from './CampManager';
@@ -54,7 +55,7 @@ import { TradeDialog } from './TradeDialog';
 import { countOf, WARES, type WareId } from './trade';
 import type { TalkTarget } from './world';
 import { loadSave, saveGame, clearSave, blockSaving, type UiSave } from './save';
-import { MAP, CAMP_POS, BIOME_COLOR, biomeAt, riverX, isFord, streamDist, STREAM_HALF, OSHKORA_OUTPOSTS, AFRIKAANS_VILLAGES, VELKA_VILLAGES, VELKA_OUTPOSTS } from './biomes';
+import { MAP, CAMP_POS, BIOME_COLOR, biomeAt, riverX, isFord, streamDist, STREAM_HALF } from './biomes';
 import { coastColor, coastDepth, BEACH_WIDTH } from './coast';
 import { STORABLES, chestTotal, type Storable } from './storage';
 import chestIcon from '@/assets/camp/storage-chest.png.asset.json';
@@ -73,12 +74,12 @@ const BUILD_DEFS: Record<string, { name: string; cost: Partial<Record<string, nu
 const STORABLE_LABEL: Record<Storable, string> = { wood: 'Holz', stone: 'Stein', flint: 'Feuerstein', fiber: 'Fasern', berries: 'Beeren', meat: 'Rohes Fleisch', cooked: 'Gebratenes' };
 const STORABLE_ICON: Record<Storable, string> = { wood: resWood.url, stone: resStone.url, flint: resFlint.url, fiber: resFiber.url, berries: '✦', meat: '🥩', cooked: '🍖' };
 
-const MAP_LABELS = [...[...VELKA_VILLAGES,...VELKA_OUTPOSTS].map(v=>[v.name,v.x,v.y] as const),['Schneegebirge der Nordics',300,-700],['Gebirge der Drachenmenschen',2450,-700],['Westliches Tal der Wenja',500,1300],['Tal der unbekannten Wenja',2450,1200],['Trockengebiet',-350,3200],['Oshkora',420,2960],['Dschungel der Afrikans',2450,3000],...OSHKORA_OUTPOSTS.map(v=>[v.name,v.x,v.y] as const),...AFRIKAANS_VILLAGES.map(v=>[v.name,v.x,v.y] as const)] as const;
 /** Paints the biome layout into a small image for the mini and world map. */
-function renderBiomeMap(){
+function renderBiomeMap(explored?: Exploration){
+ const known=explored?new Set(explored):null;
  const S=32,w=Math.ceil(MAP.w/S),h=Math.ceil(MAP.h/S);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');if(!c)return '';
  const img=c.createImageData(w,h);
- for(let j=0;j<h;j++){const y=MAP.y+j*S;const rx=riverX(y);for(let i=0;i<w;i++){const x=MAP.x+i*S;const cd=coastDepth(x,y),cc=cd<0||cd<BEACH_WIDTH?coastColor(x,y,0.5,cd):undefined;const col=cc&&cd<0?cc:cc&&Math.abs(x-rx)>=64?cc:Math.abs(x-rx)<64?(isFord(y)?[150,170,160]:[70,120,150]):(y<400&&streamDist(x,y)<STREAM_HALF+6?[80,125,145]:BIOME_COLOR[biomeAt(x,y)]);const o=(j*w+i)*4;img.data[o]=col[0] ?? 0;img.data[o+1]=col[1] ?? 0;img.data[o+2]=col[2] ?? 0;img.data[o+3]=255;}}
+ for(let j=0;j<h;j++){const y=MAP.y+j*S;const rx=riverX(y);for(let i=0;i<w;i++){const x=MAP.x+i*S;const cd=coastDepth(x,y),cc=cd<0||cd<BEACH_WIDTH?coastColor(x,y,0.5,cd):undefined;const col=cc&&cd<0?cc:cc&&Math.abs(x-rx)>=64?cc:Math.abs(x-rx)<64?(isFord(y)?[150,170,160]:[70,120,150]):(y<400&&streamDist(x,y)<STREAM_HALF+6?[80,125,145]:BIOME_COLOR[biomeAt(x,y)]);const o=(j*w+i)*4;img.data[o]=col[0] ?? 0;img.data[o+1]=col[1] ?? 0;img.data[o+2]=col[2] ?? 0;img.data[o+3]=255;if(known&&!known.has(cellAt(x,y))){const gray=Math.round((img.data[o]!+img.data[o+1]!+img.data[o+2]!)/3*.42);img.data[o]=gray;img.data[o+1]=gray;img.data[o+2]=gray;}}}
  c.putImageData(img,0,0);return cv.toDataURL();
 }
 
@@ -147,7 +148,7 @@ export default function GameView(){
  useEffect(()=>{if(!banner)return;const t=setTimeout(()=>setBanner(null),BANNER_SHOW_MS);return()=>clearTimeout(t);},[banner]);
  const talkRef=useRef<TalkTarget|null>(null);talkRef.current=status.talk??null;
  const [uiRestored,setUiRestored]=useState(false);
- const [mapUrl,setMapUrl]=useState('');useEffect(()=>{setMapUrl(renderBiomeMap());},[]);const mapBg={backgroundImage:mapUrl?`url(${mapUrl})`:undefined,backgroundSize:'100% 100%',imageRendering:'pixelated' as const};
+ const [mapUrl,setMapUrl]=useState('');useEffect(()=>{setMapUrl(renderBiomeMap());},[]);const [miniMapUrl,setMiniMapUrl]=useState('');useEffect(()=>{setMiniMapUrl(renderBiomeMap(status.explored??initialExploration()));},[status.explored]);const mapBg={backgroundImage:miniMapUrl?`url(${miniMapUrl})`:undefined,backgroundSize:'100% 100%',imageRendering:'pixelated' as const};
  const owns=(id:string)=>id==='fists'||status.owned.includes(id as ItemId);
  const bag=ITEMS.filter(i=>owns(i.id));
  const hold=(id:string)=>{const it=ITEMS.find(i=>i.id===id)??ITEMS[0];if(!it)return;setEquipped(e=>({...e,hand:it.id}));input.current.weapon=it.weapon??'none';input.current.club=it.id==='club';};
@@ -270,7 +271,7 @@ export default function GameView(){
     {ready&&<div className="hotbar" role="toolbar" aria-label="Schnellmenü">{[0,1,2,3].map(n=>{const id=n===0?'fists':hotbar[n-1];const it=id?ITEMS.find(i=>i.id===id):undefined;return <button key={n} className={`hot-slot ${active===n?'is-active':''}`} aria-label={it?.name??`Leerer Slot ${n}`} title={it?.name??'Im Rucksack belegen'} onClick={()=>it?selectSlot(n):setPanel('gear')}>{it?.icon?<img src={it.icon} alt=""/>:<span className="slot-sil">{it?(it.id==='fists'?'●':'✦'):''}</span>}<em>{n===0?'●':n}</em></button>;})}</div>}
     {status.boss&&<div className="boss-bar" role="status"><div className="boss-name">⚔ {status.boss.name}{status.boss.down?" · AM BODEN – FINISHER!":""}</div><div className="boss-track"><div className="boss-fill" style={{width:`${Math.max(0,status.boss.hp/status.boss.max*100)}%`}}/></div></div>}<CheatConsole input={input.current}/><div className="game-bottom"><Button variant="ghost" className="food-quick" title="Beeren essen (+15) · Taste 1" onClick={()=>{input.current.eat='berries';}}><span className="berry-icon">✦</span> {status.berries} <span className="resource-label">BEEREN</span></Button><Button variant="ghost" className="food-quick" title="Rohes Fleisch essen (+20) · Taste 2" onClick={()=>{input.current.eat='meat';}}><span className="berry-icon">🥩</span> {status.meat} <span className="resource-label">ROH</span></Button><Button variant="ghost" className="food-quick" title="Gebratenes Fleisch essen (+45, volle Ausdauer) · Taste 3" onClick={()=>{input.current.eat='cooked';}}><span className="berry-icon">🍖</span> {status.cooked} <span className="resource-label">GEBRATEN</span></Button>{(status.jerky??0)>0&&<Button variant="ghost" className="food-quick" title="Dörrfleisch essen (+30, halbe Ausdauer) · Taste 4" onClick={()=>{input.current.eat='jerky';}}><img src={jerkyIcon.url} alt="" style={{width:16,height:16,imageRendering:'pixelated'}}/> {status.jerky} <span className="resource-label">DÖRR</span></Button>}<span><span className="sun-icon">{isNight(status.minutes)?'☾':'☀'}</span>{status.weather&&status.weather!=='clear'&&<span title={WEATHER[status.weather].name}> {WEATHER[status.weather].icon}</span>}{status.season&&<span title={SEASON[status.season].name} aria-label={SEASON[status.season].name}> {SEASON[status.season].icon}</span>} TAG {status.day} <span className="bottom-dot">·</span> {formatMinutes(status.minutes)}</span><Button variant="ghost" size="icon" aria-label="Vollbild" title="Vollbild" onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen();else void document.querySelector('.game-frame')?.requestFullscreen?.();}}><Maximize/></Button></div>
     {ready&&menu&&!panel&&<MainMenu ready={ready} hasSave={hasSave} volume={volume} sfxVolume={sfxVolume} onVolume={changeVolume} onSfxVolume={changeSfxVolume} onContinue={()=>setMenu(false)} onNewGame={newGame} onNotebook={()=>setPanel('lore')}/>}
-    {(paused||panel)&&<div className="pause-overlay"><div className={`pause-panel ${panel==='gear'?'gear-panel':''} ${panel==='lore'||panel==='camp'?'lore-panel':''}`}><div className="panel-heading"><span className="eyebrow">URZEIT</span><Button variant="ghost" size="icon" aria-label="Schließen" onClick={()=>{setPanel(null);setPaused(false);setOpenSlot(null);}}><X/></Button></div>
+    {(paused||panel)&&<div className="pause-overlay"><div className={`pause-panel ${panel==='gear'?'gear-panel':''} ${panel==='lore'||panel==='camp'?'lore-panel':''} ${panel==='map'?'map-panel':''}`}><div className="panel-heading"><span className="eyebrow">URZEIT</span><Button variant="ghost" size="icon" aria-label="Schließen" onClick={()=>{setPanel(null);setPaused(false);setOpenSlot(null);}}><X/></Button></div>
      {panel==='gear'?<>
       <h2>{tab==='craft'?'Handwerk':'Ausrüstung'}</h2>
       <div className="gear-tabs"><button className={tab==='inv'?'is-on':''} onClick={()=>setTab('inv')}>Rucksack</button><button className={tab==='craft'?'is-on':''} onClick={()=>{setTab('craft');setOpenSlot(null);}}>Handwerk</button></div>
@@ -289,7 +290,7 @@ export default function GameView(){
       <Button className="resume-button" onClick={()=>{setPanel(null);setPaused(false);setOpenSlot(null);}}><Play size={16}/> Weiter erkunden</Button>
      </>:panel==='camp'?<><CampManager supply={status.supply} roles={status.roles??[]} salves={!!status.salves} onRole={(id,role)=>{input.current.campRole={id,role};}} guards={status.guards??[]} canHere={!!status.canPostHere&&!(status.caves?.current||status.indoors)} onAssign={(id,post)=>{input.current.guardPost={id,post};}}/><Button className="resume-button" onClick={()=>{setPanel(null);setPaused(false);}}><Play size={16}/> Weiter erkunden</Button></>:panel==='lore'?<LoreBook lore={status.lore??{}} reputation={status.reputation??{}} onClose={()=>{setPanel(null);setPaused(false);}}/>:panel==='map'?<>
       <h2>Die Urzeit-Welt</h2>
-      <div className="large-map" style={{...mapBg,aspectRatio:`${MAP.w}/${MAP.h}`,height:"auto",maxHeight:"52vh",margin:"0 auto"}}><MapSigils lore={status.lore??{}}/>{MAP_LABELS.map(([n,x,y])=><span key={n} className="large-map-region" style={{left:`${(x-MAP.x)/MAP.w*100}%`,top:`${(y-MAP.y)/MAP.h*100}%`}}>{n}</span>)}{CAVE_IDS.map(id=><span key={id} className="large-map-region" style={{left:`${(CAVES[id].x-MAP.x)/MAP.w*100}%`,top:`${(CAVES[id].y-MAP.y)/MAP.h*100}%`}}>◭ {CAVES[id].name}</span>)}<span className="large-map-fire" style={{left:`${(CAMP_POS.x-MAP.x)/MAP.w*100}%`,top:`${(CAMP_POS.y-MAP.y)/MAP.h*100}%`}}>♨ Lager</span><i className="map-player" style={{left:`${((status.caves?.current?CAVES[status.caves.current].x:status.indoors?status.indoors.x:status.x)-MAP.x)/MAP.w*100}%`,top:`${((status.caves?.current?CAVES[status.caves.current].y:status.indoors?status.indoors.y:status.y)-MAP.y)/MAP.h*100}%`}}/><span className="north-marker">N</span></div><p className="coordinates">POSITION {status.x} / {status.y}</p>
+      <WorldMap status={status} image={mapUrl}/><p className="coordinates">POSITION {status.x} / {status.y}</p>
       <Button className="resume-button" onClick={()=>{setPanel(null);setPaused(false);}}><Play size={16}/> Weiter erkunden</Button>
      </>:panel==='settings'?<>
       <h2>Einstellungen</h2>
